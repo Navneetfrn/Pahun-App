@@ -39,3 +39,10 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Pahun specifics
+
+- Colours: only `#B83A24`, `#F7F5F0`, `#EFECE4` and dark neutral text (see `src/theme`). Don't add new hues.
+- Artisan-side strings go through `useT()` (`src/i18n`); patron screens stay English.
+- Never put secrets in `EXPO_PUBLIC_*` vars. Razorpay secret and Shiprocket credentials live only in `server/`.
+- Share links are `https://pahun.in/<artisan-slug>`.

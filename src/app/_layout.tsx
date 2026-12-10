@@ -1,0 +1,41 @@
+import { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
+import { Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat';
+import { OverlayHost } from '@/components/overlay';
+import { useApp } from '@/store/app';
+import { colors } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 250, fade: true });
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({ Fraunces_500Medium, Fraunces_600SemiBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Montserrat_600SemiBold });
+  const hydrated = useApp((s) => s.hydrated);
+  const ready = fontsLoaded && hydrated;
+
+  useEffect(() => {
+    // The native splash is a plain #EFECE4 screen; the animated logo video takes over in src/app/index.tsx.
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Screen name="index" options={{ animation: 'none', contentStyle: { backgroundColor: colors.panel } }} />
+        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+        <Stack.Screen name="(patron)" options={{ animation: 'fade' }} />
+        <Stack.Screen name="(artisan)" options={{ animation: 'fade' }} />
+        <Stack.Screen name="order/[id]" options={{ gestureEnabled: false }} />
+      </Stack>
+      <OverlayHost />
+    </SafeAreaProvider>
+  );
+}

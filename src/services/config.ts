@@ -1,0 +1,17 @@
+/**
+ * Runtime configuration. Values come from EXPO_PUBLIC_* environment variables
+ * (set in .env locally and in eas.json / EAS environment variables for builds).
+ * Only PUBLIC values belong here: the Razorpay key id is public, the key secret is not
+ * and lives only on the server.
+ */
+const env = process.env;
+
+export const config = {
+  apiUrl: env.EXPO_PUBLIC_API_URL ?? '',
+  razorpayKeyId: env.EXPO_PUBLIC_RAZORPAY_KEY_ID ?? '',
+  /** When true (or no API URL is set) the app runs on bundled sample data and simulated payments. */
+  demoMode: env.EXPO_PUBLIC_DEMO_MODE === 'true' || !env.EXPO_PUBLIC_API_URL,
+  supportEmail: 'hello@pahun.in',
+  privacyUrl: 'https://pahun.in/privacy',
+  termsUrl: 'https://pahun.in/terms',
+};
