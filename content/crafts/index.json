@@ -651,6 +651,92 @@
    ],
    "summary": "Woven shawls whose patterns show the wearer's tribe and status.",
    "photo": "img/nagashawl.jpg"
+  },
+  {
+   "id": "kashmircarpet",
+   "name": "Kashmiri carpet",
+   "state": "Jammu & Kashmir",
+   "region": "Srinagar and the Kashmir valley",
+   "category": "Textile",
+   "gi": "yes",
+   "status": "Practised",
+   "sc": "m",
+   "tags": [],
+   "summary": "Hand-knotted silk and wool carpets woven from a coded pattern called talim."
+  },
+  {
+   "id": "ladakhpashmina",
+   "name": "Changthangi pashmina wool",
+   "state": "Ladakh",
+   "region": "Changthang plateau, Ladakh",
+   "category": "Textile",
+   "gi": "check",
+   "status": "Practised",
+   "sc": "m",
+   "tags": [
+    "tribal"
+   ],
+   "summary": "The fine wool behind pashmina, combed from goats herded by Changpa nomads.",
+   "photo": "img/ladakhpashmina.jpg"
+  },
+  {
+   "id": "apatani",
+   "name": "Apatani weaving",
+   "state": "Arunachal Pradesh",
+   "region": "Ziro valley, Arunachal Pradesh",
+   "category": "Textile",
+   "gi": "check",
+   "status": "Practised",
+   "sc": "m",
+   "tags": [
+    "women",
+    "tribal"
+   ],
+   "summary": "Bold geometric cloth woven by Apatani women on backstrap looms."
+  },
+  {
+   "id": "meghalayacane",
+   "name": "Meghalaya cane and bamboo craft",
+   "state": "Meghalaya",
+   "region": "Khasi, Jaintia and Garo hills",
+   "category": "Grass & cane",
+   "gi": "no",
+   "status": "Widely practised",
+   "sc": "g",
+   "tags": [
+    "tribal",
+    "eco"
+   ],
+   "summary": "Baskets, mats and carriers split and woven from local cane and bamboo."
+  },
+  {
+   "id": "mizopuan",
+   "name": "Mizo puan",
+   "state": "Mizoram",
+   "region": "Aizawl and across Mizoram",
+   "category": "Textile",
+   "gi": "check",
+   "status": "Widely practised",
+   "sc": "g",
+   "tags": [
+    "women"
+   ],
+   "summary": "Handwoven wrap-around cloth with bright stripes and fine woven motifs."
+  },
+  {
+   "id": "risa",
+   "name": "Risa textile",
+   "state": "Tripura",
+   "region": "Across Tripura",
+   "category": "Textile",
+   "gi": "check",
+   "status": "Practised",
+   "sc": "m",
+   "tags": [
+    "women",
+    "tribal"
+   ],
+   "summary": "A handwoven breast cloth with geometric bands, woven by Tripuri women."
   }
  ]
 }

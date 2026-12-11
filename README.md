@@ -180,7 +180,7 @@ Staff add GI crafts, review artisans' uploads and use AI helpers in a browser at
 
 ## Craft catalogue (content pack)
 
-Explore lists 47 Indian crafts across 23 states. Only a 15 KB index ships in the app. Each
+Explore lists 53 Indian crafts across 28 states and union territories. Only a 15 KB index ships in the app. Each
 craft's story, making steps, materials, sources and photo are in `content/crafts/details/` and
 load when someone opens that craft.
 

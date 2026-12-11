@@ -2,6 +2,7 @@ import { Alert, Linking, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { INFO } from '@/data/copy';
+import { MAP_CREDIT } from '@/data/indiaMap';
 import { IMG } from '@/data/images';
 import { LANGS, useT } from '@/i18n';
 import { RATES, type Currency } from '@/lib/money';
@@ -24,6 +25,17 @@ function LanguageSheet() {
     </>
   );
 }
+/** Credits the open licences ask for (map boundaries, craft photos), kept here so screens stay clean. */
+function openCredits() {
+  openSheet(
+    <>
+      <T v="title3">Credits</T>
+      <T v="callout">{MAP_CREDIT}, github.com/datameet/maps.</T>
+      <T v="callout">Craft photos are openly licensed (CC0, CC BY, CC BY-SA or public domain). Each photo's author and licence are shown under it on the craft's page.</T>
+    </>,
+  );
+}
+
 export const openLanguagePicker = () => openSheet(<LanguageSheet />);
 
 export function LangChip() {
@@ -137,6 +149,7 @@ export function SettingsScreen() {
           <ListRow icon="help" title="Help" chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
           <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
           <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
+          {pat && <ListRow icon="file" title="Credits" chevron onPress={openCredits} />}
           <ListRow icon="x" title="Delete account" chevron onPress={confirmDelete} />
           <ListRow icon="logout" iconColor={colors.red} title="Log out" last onPress={logout} />
         </List>

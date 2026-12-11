@@ -6,7 +6,7 @@ import { openAddArtisan } from '@/components/AddArtisan';
 import { ArtisanRow, craftImage } from '@/components/common';
 import { Body, Card, Chip, Header, HItem, HScroll, List, ListRow, Photo, Pill, Screen, T } from '@/components/ui';
 import { CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
-import { INDIA_MAP, MAP_CREDIT, MAP_STATES, type MapState } from '@/data/indiaMap';
+import { INDIA_MAP, MAP_STATES, type MapState } from '@/data/indiaMap';
 import { ARTISANS, type Artisan } from '@/data/sample';
 import { colors, fonts, imageHeight, mapColors, radius, size, space } from '@/theme';
 
@@ -112,7 +112,6 @@ export default function CraftMap() {
             {chosen && <Popped s={chosen} k={k} info={info[chosen.name]} count={info[chosen.name]?.artisans.length ?? 0} onPress={() => choose(chosen.name)} />}
           </Svg>
         </View>
-        <T v="caption" tone="mute" style={st.pad}>{MAP_CREDIT}</T>
 
         <Body>
           <T v="title3">{sel ? 'States' : 'Or pick a state'}</T>
