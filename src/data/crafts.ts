@@ -2,7 +2,7 @@
  * Craft catalogue: the light index only (about 16 KB), bundled so Explore and search work
  * offline. Long stories, making steps, sources and photos live in content/crafts/details and
  * are loaded one craft at a time when someone opens it (see src/services/content.ts).
- * The bundled index is only the starting point: the admin panel (admin/) publishes a newer
+ * The bundled index is only the starting point: the admin panel (Pahun-Admin repo) publishes a newer
  * crafts/index.json to the content host, and src/services/content.ts swaps it in at launch,
  * so new crafts appear without an app update.
  */

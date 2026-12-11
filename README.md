@@ -24,7 +24,6 @@ end before the backend is live ("demo mode").
 | `src/data/copy.ts` | Longer explanations shown behind the ⓘ info buttons |
 | `assets/` | App icon (tasselled "p"), Android adaptive icon, splash video, logo, sample photos |
 | `server/` | Node API starter: OTP, Razorpay Route held payments, Shiprocket, webhooks |
-| `admin/` | Admin panel for the Pahun team: craft catalogue, review queue, AI helpers ([ADMIN.md](ADMIN.md)) |
 | `store/` | Store listing draft, privacy answers, screenshot guide |
 | `web-well-known/` | Files for pahun.in so share links open the app |
 
@@ -176,7 +175,7 @@ privacy questionnaires (answers are in the same file), and send for review.
 ## Admin panel
 
 Staff add GI crafts, review artisans' uploads and use AI helpers in a browser at
-`https://admin.pahun.in` (GitHub Pages, with Supabase for the database, photos and AI). See **[ADMIN.md](ADMIN.md)** for what it does and the setup steps.
+`https://admin.pahun.in`. It lives in its own repo, [Pahun-Admin](https://github.com/Navneetfrn/Pahun-Admin), which is public for GitHub Pages and holds the Supabase setup. This repo stays private.
 
 ## Craft catalogue (content pack)
 
@@ -184,7 +183,7 @@ Explore lists 47 Indian crafts across 23 states. Only a 15 KB index ships in the
 craft's story, making steps, materials, sources and photo are in `content/crafts/details/` and
 load when someone opens that craft.
 
-- **Edit** crafts in the [admin panel](ADMIN.md). Published changes reach the app without a
+- **Edit** crafts in the [admin panel](https://github.com/Navneetfrn/Pahun-Admin). Published changes reach the app without a
   release. (`scripts/crafts-source.py` built the first 47 and is no longer the source of truth.)
   Stories are written in our own words from public sources (GI Registry, PIB, craft
   compendiums, Wikipedia). Crafts marked `gi: "check"` need their GI status confirmed on the
