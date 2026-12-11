@@ -1,22 +1,22 @@
 /**
- * AI helpers for the admin panel, on Claude (Anthropic API). Needs ANTHROPIC_API_KEY.
+ * AI helpers for the admin panel (Supabase Edge Function `ai`). Needs the ANTHROPIC_API_KEY
+ * secret. Only signed-in staff listed in public.admins may call it.
  *
- *  - draftCraft: researches a craft on the web, then writes Pahun's entry in original words,
- *    with the sources it read and a suggested GI Registry application number. The number is a
- *    suggestion only: the admin must check it on the GI Registry before it can be published.
- *  - cleanSubmission: turns an artisan's upload (any of our 16 languages, typos, all caps)
- *    into a clear English title and story in the artisan's own voice, and flags problems.
- *
- * Photo clean-up (background removal, light and colour) runs in the admin's browser, so it
- * needs no key. See admin/js/photo.js.
+ *   { action: "status" }                         -> { ai: boolean }
+ *   { action: "draft-craft", name, state?, notes? } -> research + draft with sources and a
+ *        suggested GI application number (a person must check it before it is published)
+ *   { action: "clean-submission", id }          -> English title and story in the artisan's
+ *        voice, plus problems for the reviewer to check
  */
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { cors, fail, json } from '../_shared/http.ts';
 
-const MODEL = process.env.AI_MODEL || 'claude-opus-5-5';
+const MODEL = Deno.env.get('AI_MODEL') || 'claude-opus-5-5';
 let client: Anthropic | null = null;
 const ai = () => {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('AI is off: set ANTHROPIC_API_KEY on the server');
-  return (client ??= new Anthropic());
+  if (!Deno.env.get('ANTHROPIC_API_KEY')) throw new Error('AI is off: add the ANTHROPIC_API_KEY secret in Supabase');
+  return (client ??= new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') }));
 };
 
 /** The voice every Pahun text follows (matches the copy already in the app). */
@@ -26,7 +26,7 @@ const STYLE = `Pahun's writing style:
 - Facts only when a source supports them. If sources disagree or are unclear, leave it out.
 - Indian English spelling (colour, jewellery).`;
 
-export type CraftDraft = {
+type CraftDraft = {
   name: string;
   state: string;
   region: string;
@@ -99,7 +99,7 @@ function checkStop(m: Anthropic.Beta.BetaMessage) {
   if (m.stop_reason === 'refusal') throw new Error('The AI declined this request. Write this one by hand.');
 }
 
-export async function draftCraft(input: { name: string; state?: string; notes?: string }): Promise<CraftDraft> {
+async function draftCraft(input: { name: string; state?: string; notes?: string }): Promise<CraftDraft> {
   const name = input.name.trim().slice(0, 80);
   if (!name) throw new Error('Type the name of the craft');
 
@@ -156,7 +156,7 @@ Read 3 to 6 good sources (government, museums, craft councils, reputable press, 
   return d;
 }
 
-export type CleanResult = { title: string; story: string; category: string; language: string; issues: string[] };
+type CleanResult = { title: string; story: string; category: string; language: string; issues: string[] };
 
 const cleanSchema = {
   type: 'object',
@@ -171,7 +171,7 @@ const cleanSchema = {
   },
 } as const;
 
-export async function cleanSubmission(input: { title: string; story: string; craft?: string; artisan?: string; price?: number; photo?: string }): Promise<CleanResult> {
+async function cleanSubmission(input: { title: string; story: string; craft?: string; artisan?: string; price?: number; photo?: string }): Promise<CleanResult> {
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
   const m = input.photo && /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(input.photo);
   if (m) content.push({ type: 'image', source: { type: 'base64', media_type: `image/${m[1]}` as 'image/jpeg', data: m[2] } });
@@ -191,3 +191,44 @@ export async function cleanSubmission(input: { title: string; story: string; cra
   checkStop(out);
   return JSON.parse(textOf(out)) as CleanResult;
 }
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
+const service = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+async function photoAsDataUrl(path?: string) {
+  if (!path) return undefined;
+  const { data } = await service.storage.from('uploads').download(path);
+  if (!data) return undefined;
+  const bytes = new Uint8Array(await data.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:${data.type === 'image/png' ? 'image/png' : 'image/jpeg'};base64,${btoa(bin)}`;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  try {
+    // Staff only: the caller's own session must pass public.is_admin().
+    const asCaller = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+    });
+    const { data: isAdmin } = await asCaller.rpc('is_admin');
+    if (!isAdmin) return fail('Please sign in with a staff account', 401);
+
+    const body = await req.json().catch(() => ({}));
+    if (body.action === 'status') return json({ ai: !!Deno.env.get('ANTHROPIC_API_KEY') });
+    if (body.action === 'draft-craft') {
+      return json(await draftCraft({ name: String(body.name ?? ''), state: body.state, notes: body.notes }));
+    }
+    if (body.action === 'clean-submission') {
+      const { data: s } = await service.from('submissions').select('*').eq('id', String(body.id ?? '')).single();
+      if (!s) return fail('Upload not found', 404);
+      const photo = await photoAsDataUrl(s.original?.photos?.[0]);
+      return json(await cleanSubmission({ title: s.original.title, story: s.original.story, craft: s.craft, artisan: s.artisan_name, price: s.original.price, photo }));
+    }
+    return fail('Unknown action');
+  } catch (e) {
+    console.error(e);
+    return fail((e as Error).message);
+  }
+});

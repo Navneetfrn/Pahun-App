@@ -10,8 +10,8 @@ import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { useT } from '@/i18n';
 import { dualPrice } from '@/lib/money';
-import { api } from '@/services/api';
 import { config } from '@/services/config';
+import { slugify, submitForReview } from '@/services/submissions';
 import { useApp } from '@/store/app';
 import { border, colors, radius, size, space } from '@/theme';
 
@@ -26,6 +26,7 @@ export default function Upload() {
   const toggle = useApp((s) => s.toggle);
   const cur = useApp((s) => s.currency);
   const lang = useApp((s) => s.artisanLang);
+  const name = useApp((s) => s.displayName) || 'Artisan';
   const [media, setMedia] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [sending, setSending] = useState(false);
   const [title, setTitle] = useState('');
@@ -49,9 +50,9 @@ export default function Upload() {
     if (sending) return;
     setSending(true);
     try {
-      if (!config.demoMode) {
+      if (config.supabaseUrl) {
         const photos = media.filter((a) => a.base64).map((a) => `data:${a.mimeType === 'image/png' ? 'image/png' : 'image/jpeg'};base64,${a.base64}`);
-        await api('/artisan/submissions', { body: { title: title.trim(), story: story.trim(), price: pr, mode: mode ? 'Made to order' : 'Ready to ship', tell, clean, lang, photos } });
+        await submitForReview({ artisanId: slugify(name), artisanName: name, lang, title: title.trim(), story: story.trim(), price: pr, mode: mode ? 'Made to order' : 'Ready to ship', tell, photos });
       }
       toast(tell ? 'Sent for review · followers are told when it’s live' : 'Sent for review');
     } catch (e) {

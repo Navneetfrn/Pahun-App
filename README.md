@@ -23,7 +23,7 @@ end before the backend is live ("demo mode").
 | `src/theme/` | **The design system**: colours, fonts, type scale, spacing, radii, sizes. See [DESIGN.md](DESIGN.md) |
 | `src/data/copy.ts` | Longer explanations shown behind the ⓘ info buttons |
 | `assets/` | App icon (tasselled "p"), Android adaptive icon, splash video, logo, sample photos |
-| `server/` | Node API starter: OTP, Razorpay Route held payments, Shiprocket, webhooks, admin API |
+| `server/` | Node API starter: OTP, Razorpay Route held payments, Shiprocket, webhooks |
 | `admin/` | Admin panel for the Pahun team: craft catalogue, review queue, AI helpers ([ADMIN.md](ADMIN.md)) |
 | `store/` | Store listing draft, privacy answers, screenshot guide |
 | `web-well-known/` | Files for pahun.in so share links open the app |
@@ -176,7 +176,7 @@ privacy questionnaires (answers are in the same file), and send for review.
 ## Admin panel
 
 Staff add GI crafts, review artisans' uploads and use AI helpers in a browser at
-`https://admin.pahun.in` (hosted with the API on Render via `render.yaml`). See **[ADMIN.md](ADMIN.md)** for what it does and the setup checklist.
+`https://admin.pahun.in` (GitHub Pages, with Supabase for the database, photos and AI). See **[ADMIN.md](ADMIN.md)** for what it does and the setup steps.
 
 ## Craft catalogue (content pack)
 

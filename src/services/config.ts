@@ -13,7 +13,15 @@ export const config = {
    * Where the craft content pack is served (stories, steps, photos). Defaults to the website,
    * so content can be updated without an app release. On web it falls back to ./content/.
    */
-  contentUrl: process.env.EXPO_PUBLIC_CONTENT_URL ?? '',
+  contentUrl:
+    process.env.EXPO_PUBLIC_CONTENT_URL ||
+    (process.env.EXPO_PUBLIC_SUPABASE_URL ? `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/public/content/` : ''),
+  /**
+   * Supabase project behind the admin panel. Published crafts are read from its public storage,
+   * and artisan uploads go to its `submit` function for review. Both values are public.
+   */
+  supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
+  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   razorpayKeyId: process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID ?? '',
   /** When true (or no API URL is set) the app runs on bundled sample data and simulated payments. */
   demoMode: process.env.EXPO_PUBLIC_DEMO_MODE === 'true' || !process.env.EXPO_PUBLIC_API_URL,

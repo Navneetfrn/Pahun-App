@@ -1,4 +1,4 @@
-import { connect, getApiBase, setApiBase, slug } from './api.js';
+import { connect, slug } from './api.js';
 import { fileToDataUrl, openPhotoEditor } from './photo.js';
 
 /* ---------- tiny DOM helper: text is always set as text, never as HTML ---------- */
@@ -93,7 +93,7 @@ function shell(active, content) {
     ),
     h('main', { class: 'main', id: 'main' },
       S.api.mode === 'demo'
-        ? h('div', { class: 'banner' }, h('b', {}, 'Demo mode.'), 'Changes stay in this browser and do not reach the app. AI writing works for “Kinnauri shawl” and the sample uploads.', h('a', { href: '#settings' }, 'Connect the server'))
+        ? h('div', { class: 'banner' }, h('b', {}, 'Demo mode.'), 'Changes stay in this browser and do not reach the app. AI writing works for “Kinnauri shawl” and the sample uploads.')
         : null,
       content,
     ),
@@ -401,7 +401,7 @@ async function craftEditor(id) {
             h('div', { class: 'tag' }, 'START WITH AI'),
             h('div', {}, 'Claude searches the GI Registry and trusted sources, writes the entry in our own words and suggests the GI number. You check it and publish.'),
             h('div', { class: 'grid2' }, field('Craft name', nameIn), field('Notes for the research', notesIn)),
-            h('div', { class: 'row' }, aiBtn, S.api.mode === 'live' && S.me?.ai === false ? h('span', { class: 'small mute' }, 'AI is off: add the Anthropic key on the server.') : null),
+            h('div', { class: 'row' }, aiBtn, S.api.mode === 'live' && S.me?.ai === false ? h('span', { class: 'small mute' }, 'AI is off: add the Anthropic key (see Settings).') : null),
             aiOut,
           ),
           h('section', { class: 'sec', style: 'margin-top:26px' },
@@ -470,7 +470,7 @@ function reviewList() {
 
 function noteDialog(title, presets, okLabel) {
   return new Promise((done) => {
-    const ta = h('textarea', { class: 'input', rows: 4, placeholder: 'Short and kind. The artisan sees this in their language.' });
+    const ta = h('textarea', { class: 'input', rows: 4, placeholder: 'Short and kind. Saved with the upload so the team can follow up with the artisan.' });
     const close = (v) => { box.remove(); done(v); };
     const box = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('div', { class: 'box narrow' },
@@ -543,7 +543,7 @@ function reviewDetail(id) {
     await persist();
     const r = await S.api.publishSubmission(s.id);
     await refresh();
-    toast(`Published.${r.told ? ` ${r.told.toLocaleString('en-IN')} followers told.` : ''} The artisan has been told.`);
+    toast(`Published.${r.told ? ` ${r.told.toLocaleString('en-IN')} followers told.` : ''}${S.api.notifies ? ' The artisan has been told.' : ''}`);
     go('review');
   });
   const changes = act(async () => {
@@ -552,7 +552,7 @@ function reviewDetail(id) {
     await persist();
     await S.api.askChanges(s.id, note);
     await refresh();
-    toast('Sent to the artisan');
+    toast(S.api.notifies ? 'Sent to the artisan' : 'Marked as needing a change. Let the artisan know.');
     go('review');
   });
   const reject = act(async () => {
@@ -560,7 +560,7 @@ function reviewDetail(id) {
     if (!note) return;
     await S.api.rejectSubmission(s.id, note);
     await refresh();
-    toast('Not published. The artisan has been told why.');
+    toast(S.api.notifies ? 'Not published. The artisan has been told why.' : 'Marked as not published.');
     go('review');
   });
 
@@ -600,27 +600,26 @@ function reviewDetail(id) {
 
 /* ---------- settings ---------- */
 function settingsView() {
-  const apiIn = h('input', { class: 'input', value: getApiBase(), placeholder: 'https://api.pahun.in' });
   return shell('settings', [
     h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'Settings'))),
     h('div', { class: 'stack', style: 'max-width:720px' },
       h('div', { class: 'card stack' },
         h('h2', {}, 'Connection'),
-        h('div', {}, S.api.mode === 'live' ? `Connected to ${S.api.base || 'this server'}. Changes go live in the app.` : 'Demo mode: nothing is connected. Changes stay in this browser.'),
-        h('label', { class: 'f' }, 'Pahun API address', apiIn, h('span', { class: 'hint' }, 'Leave empty when this page is opened from the API server itself (…/admin).')),
-        h('div', { class: 'row' },
-          h('button', { class: 'btn', onclick: () => { setApiBase(apiIn.value.trim()); start(); } }, 'Save and reconnect'),
-          S.api.mode === 'demo' ? h('button', { class: 'btn out', onclick: async () => { await S.api.reset(); toast('Demo data reset'); start(); } }, 'Reset demo data') : null),
+        h('div', {}, S.api.mode === 'live' ? `Connected to Supabase (${S.api.base}). Published changes go to the app.` : 'Demo mode: no Supabase project is connected. Changes stay in this browser.'),
+        S.api.mode === 'demo'
+          ? h('div', { class: 'row' }, h('button', { class: 'btn out', onclick: async () => { await S.api.reset(); toast('Demo data reset'); start(); } }, 'Reset demo data'))
+          : h('div', { class: 'small mute' }, 'Add or remove staff in Supabase: Authentication > Users, then the admins table. See ADMIN.md.'),
       ),
       h('div', { class: 'card stack' },
         h('h2', {}, 'AI helpers'),
-        h('div', {}, S.api.mode === 'live' ? (S.me?.ai ? 'On. Writing uses Claude Opus 5.5 with web search.' : 'Off. Set ANTHROPIC_API_KEY on the server to turn it on.') : 'Demo: sample results only.'),
+        h('div', {}, S.api.mode === 'live' ? (S.me?.ai ? 'On. Writing uses Claude Opus 5.5 with web search.' : 'Off. Add the ANTHROPIC_API_KEY secret in GitHub and run the admin workflow again.') : 'Demo: sample results only.'),
         h('div', { class: 'small mute' }, 'Photo clean-up runs in this browser and needs no key. The first background removal downloads the cut-out model once; after that it is cached.'),
       ),
       h('div', { class: 'card panel stack' },
         h('h2', {}, 'How publishing works'),
-        h('div', {}, 'Published crafts are written to the content pack the app reads (content/crafts). Phones check it when Explore opens, so new crafts and edits appear within minutes, with no app update.'),
+        h('div', {}, 'Published crafts are saved to the content pack the app reads (Supabase storage, content/crafts). Phones check it when the app opens, so new crafts and edits appear within minutes, with no app update.'),
         h('div', {}, 'A GI number only shows in the app after someone ticks that they checked it on the GI Registry.'),
+        S.api.notifies ? null : h('div', {}, 'Artisans and followers are not sent notifications yet. That arrives with the Pahun API.'),
       ),
     ),
   ]);
@@ -643,14 +642,9 @@ function loginView(err) {
       h('label', { class: 'f' }, 'Password', pw),
       msg,
       h('button', { class: 'btn', type: 'submit' }, 'Sign in'),
-      h('button', { class: 'btn ghost sm', type: 'button', onclick: () => render(settingsLite()) }, 'Change server'),
+      h('div', { class: 'small mute' }, 'Staff accounts are added by the owner in Supabase.'),
     ));
 }
-function settingsLite() {
-  const apiIn = h('input', { class: 'input', value: getApiBase(), placeholder: 'https://api.pahun.in' });
-  return h('div', { class: 'login' }, h('div', { class: 'card' }, h('h1', {}, 'Server'), h('label', { class: 'f' }, 'Pahun API address', apiIn), h('button', { class: 'btn', onclick: () => { setApiBase(apiIn.value.trim()); start(); } }, 'Connect')));
-}
-
 /* ---------- routing ---------- */
 async function route() {
   const hash = location.hash.slice(1) || 'crafts';
