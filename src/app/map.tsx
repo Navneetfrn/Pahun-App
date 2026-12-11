@@ -216,8 +216,8 @@ function Popped({ s, k, info, count, onPress }: { s: MapState; k: number; info?:
 const STEP = size.hCard + space.md;
 
 /**
- * The state carousel. Cards sit on a gentle curve: the one in the middle is full size and the rest
- * shrink, fade and dip as they move away, like the rim of a wheel. When a state is chosen (on the
+ * The state carousel. Cards sit on a gentle curve: the one in the middle is full size and faces you;
+ * the rest turn away in 3D, shrink, fade and dip as they move off, like the rim of a wheel. When a state is chosen (on the
  * map or here) the strip travels to it, passing every state on the way, like a train pulling in,
  * rather than jumping. Longer trips take a little longer.
  */
@@ -269,8 +269,10 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
         const scale = x.interpolate({ inputRange: range, outputRange: [0.8, 0.9, 1, 0.9, 0.8], extrapolate: 'clamp' });
         const dip = x.interpolate({ inputRange: range, outputRange: [22, 8, 0, 8, 22], extrapolate: 'clamp' });
         const fade = x.interpolate({ inputRange: range, outputRange: [0.55, 0.85, 1, 0.85, 0.55], extrapolate: 'clamp' });
+        // Side cards turn their face toward the middle, like pages of a book being flipped.
+        const turn = x.interpolate({ inputRange: range, outputRange: ['55deg', '40deg', '0deg', '-40deg', '-55deg'], extrapolate: 'clamp' });
         return (
-          <Animated.View key={n} style={[st.wheelItem, { opacity: fade, transform: [{ translateY: dip }, { scale }] }]}>
+          <Animated.View key={n} style={[st.wheelItem, { opacity: fade, transform: [{ perspective: 700 }, { translateY: dip }, { rotateY: turn }, { scale }] }]}>
             <StateCard name={n} info={info[n]} on={sel === n} onPress={() => onPick(n)} />
           </Animated.View>
         );
