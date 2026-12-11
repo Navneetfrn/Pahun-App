@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, Path, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, Image as SvgImage, Path, Pattern, Rect, Text as SvgText } from 'react-native-svg';
 import { router } from 'expo-router';
 import { openAddArtisan } from '@/components/AddArtisan';
 import { ArtisanRow, craftImage } from '@/components/common';
@@ -42,16 +42,63 @@ const fillOf = (info?: StateInfo) => (info?.top ? mapColors[info.top.category] ?
 const idOf = (name: string) => 'st-' + name.replace(/[^a-z]/gi, '');
 
 /**
+ * Some states read better as a pattern of their craft than as a photo. Rajasthan: an indigo
+ * hand-block-print buti (drawn here, so it's ours), like Bagru and Sanganer prints. Jharkhand: a
+ * Sohrai-Khovar style wall motif, white kaolin leaves and black dots on red-ochre earth.
+ */
+const STATE_PATTERN: Record<string, string> = { Rajasthan: 'pat-blockprint', Jharkhand: 'pat-sohrai' };
+
+function Patterns() {
+  const ink = mapColors.Textile; // indigo
+  const petals = [0, 60, 120, 180, 240, 300];
+  const earth = mapColors['Clay & pottery'];
+  const leaf = (x: number, y: number, a: number) => <Ellipse key={`${x}-${y}-${a}`} cx={x} cy={y} rx={3.2} ry={7} fill={colors.bg} transform={`rotate(${a} ${x} ${y})`} />;
+  return (
+    <>
+    <Pattern id="pat-sohrai" patternUnits="userSpaceOnUse" width={52} height={52}>
+      <Rect width={52} height={52} fill={earth} />
+      {/* a curving stem with paired leaves, as painted with a finger or twig */}
+      <Path d="M4 48 C 16 36, 12 22, 26 14 S 44 6, 48 2" stroke={colors.bg} strokeWidth={2} fill="none" strokeLinecap="round" />
+      {leaf(12, 36, -40)}
+      {leaf(19, 33, 40)}
+      {leaf(22, 22, -30)}
+      {leaf(30, 17, 50)}
+      {leaf(36, 10, -20)}
+      {[[8, 10], [16, 6], [40, 30], [46, 40], [34, 44], [44, 20]].map(([x, y]) => <Circle key={`k${x}-${y}`} cx={x} cy={y} r={1.8} fill={colors.ink} />)}
+    </Pattern>
+    <Pattern id="pat-blockprint" patternUnits="userSpaceOnUse" width={44} height={44}>
+      <Rect width={44} height={44} fill={colors.panel} />
+      {/* main flower */}
+      <G transform="translate(22 22)">
+        {petals.map((a) => <Ellipse key={a} cx={0} cy={-7} rx={3.6} ry={6.5} fill={ink} transform={`rotate(${a})`} />)}
+        <Circle r={3.2} fill={colors.panel} />
+        <Circle r={1.6} fill={ink} />
+      </G>
+      {/* small buds on the corners, offset like a half-drop repeat */}
+      {[[0, 0], [44, 0], [0, 44], [44, 44]].map(([x, y]) => (
+        <G key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+          <Circle r={4} fill={ink} />
+          <Circle r={1.6} fill={colors.panel} />
+        </G>
+      ))}
+      {[[22, 3], [22, 41], [3, 22], [41, 22]].map(([x, y]) => <Circle key={`d${x}-${y}`} cx={x} cy={y} r={1.3} fill={ink} />)}
+    </Pattern>
+    </>
+  );
+}
+
+/**
  * One state on the map: a photo of its best-known craft, cut to the state's shape, over the
  * craft-kind colour (seen while the photo loads or if there is none). States with no craft in
  * the guide yet get the warm panel tint, so the whole of India is always drawn.
  */
 function StateShape({ s, info, dim, onPress, scale = 1 }: { s: MapState; info?: StateInfo; dim?: boolean; onPress: () => void; scale?: number }) {
-  const img = info?.top ? craftImage(info.top) : undefined;
+  const pattern = STATE_PATTERN[s.name];
+  const img = !pattern && info?.top ? craftImage(info.top) : undefined;
   const [x0, y0, x1, y1] = s.box;
   return (
     <G onPress={onPress} opacity={dim ? 0.45 : 1}>
-      <Path d={s.d} fill={fillOf(info)} />
+      <Path d={s.d} fill={pattern ? `url(#${pattern})` : fillOf(info)} />
       {img && (
         <SvgImage href={img} x={x0} y={y0} width={Math.max(x1 - x0, 1)} height={Math.max(y1 - y0, 1)} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${idOf(s.name)})`} />
       )}
@@ -96,6 +143,7 @@ export default function CraftMap() {
         <View style={[st.mapBox, { width: mapW, height: mapH }]}>
           <Svg width={mapW} height={mapH} viewBox={`0 0 ${INDIA_MAP.w} ${INDIA_MAP.h}`}>
             <Defs>
+              <Patterns />
               {MAP_STATES.map((s) => <ClipPath key={s.name} id={idOf(s.name)}><Path d={s.d} /></ClipPath>)}
             </Defs>
             {MAP_STATES.map((s) => <StateShape key={s.name} s={s} info={info[s.name]} dim={!!sel && sel !== s.name} onPress={() => choose(s.name)} />)}
