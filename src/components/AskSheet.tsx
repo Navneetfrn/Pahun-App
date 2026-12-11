@@ -1,0 +1,56 @@
+import { useState } from 'react';
+import { closeSheet, openSheet, toast } from './overlay';
+import { Button, Chip, Field, Heading, Row, T, Toggle } from './ui';
+import { INFO } from '@/data/copy';
+import { ARTISANS } from '@/data/sample';
+import { sendAsk } from '@/services/network';
+import { useApp, type AskKind } from '@/store/app';
+
+export const ASK_KINDS: { id: AskKind; label: string; icon: 'msg' | 'play' | 'store' | 'map' }[] = [
+  { id: 'message', label: 'Message', icon: 'msg' },
+  { id: 'call', label: 'Video call', icon: 'play' },
+  { id: 'meet', label: 'Meet at a mela', icon: 'store' },
+  { id: 'visit', label: 'Visit their village', icon: 'map' },
+];
+
+function AskForm({ artisanId, start }: { artisanId: string; start: AskKind }) {
+  const a = ARTISANS[artisanId];
+  const first = a.name.split(' ')[0];
+  const addAsk = useApp((s) => s.addAsk);
+  const [kind, setKind] = useState<AskKind>(start);
+  const [when, setWhen] = useState('');
+  const [text, setText] = useState('');
+  const [stay, setStay] = useState(false);
+  const send = async () => {
+    const r = await sendAsk(a.id, { kind, text, when, stay });
+    addAsk({ id: r.id, kind, with: a.id, text: text || ASK_KINDS.find((k) => k.id === kind)!.label, when: when || undefined, stay: kind === 'visit' && stay, status: 'sent', at: Date.now() });
+    closeSheet();
+    toast(`Sent to ${first}`);
+  };
+  return (
+    <>
+      <Heading text={`Reach out to ${first}`} info={INFO.messages} />
+      <Row wrap gap="xs">
+        {ASK_KINDS.map((k) => <Chip key={k.id} text={k.label} on={kind === k.id} onPress={() => setKind(k.id)} />)}
+      </Row>
+      {kind !== 'message' && (
+        <Field label={kind === 'visit' ? 'When would you visit?' : 'Suggest a time'} value={when} onChangeText={setWhen} placeholder={kind === 'visit' ? 'e.g. mid-February' : 'e.g. Saturday morning'} />
+      )}
+      {kind === 'visit' && (a.hosts ? (
+        <Row>
+          <Heading text="Stay with the family" v="headline" info={INFO.visit} style={{ flex: 1 }} />
+          <Toggle label="Stay with the family" value={stay} onChange={setStay} />
+        </Row>
+      ) : (
+        <T v="footnote" tone="mute">{first} doesn&apos;t host stays yet</T>
+      ))}
+      <Field label="Message" value={text} onChangeText={setText} multiline placeholder={kind === 'visit' ? 'Why you would like to visit' : `Say hello to ${first}`} />
+      <Button icon="msg" title="Send" onPress={send} />
+    </>
+  );
+}
+
+/** Patron -> artisan: message, call, meet-up or village visit. */
+export function openAsk(artisanId: string, kind: AskKind = 'message') {
+  openSheet(<AskForm artisanId={artisanId} start={kind} />);
+}

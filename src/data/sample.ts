@@ -4,7 +4,10 @@
  * and counts on commerce screens are sample content; Learn-guide figures are published
  * estimates from different years (see project notes).
  */
+import type { Cause } from './crafts';
 import type { ImgKey } from './images';
+
+export { CRAFTS, craftById, type Craft, type CraftStatus } from './crafts';
 
 export type Artisan = {
   id: string;
@@ -17,7 +20,12 @@ export type Artisan = {
   img: ImgKey;
   av: ImgKey;
   followers: string;
+  /** Primary craft id (content/crafts/index.json). */
   craft: string;
+  /** Causes this artisan is tagged with, so patrons can find them. Craft and state are tags too. */
+  causes: Cause[];
+  /** Open to patron visits and homestays in their village. */
+  hosts?: boolean;
   slug: string; // share link: pahun.in/<slug>
   lang: string;
   story: string;
@@ -41,41 +49,64 @@ export type Product = {
   timeline: [string, string][];
 };
 
-export type CraftStatus = 'g' | 'm' | 'r';
-export type Craft = {
-  id: string;
-  name: string;
-  region: string;
-  state: string;
-  img?: ImgKey;
-  status: string;
-  sc: CraftStatus;
-  gi: string;
-  count: string;
-  onPahun: number;
-};
-
 export const ARTISANS: Record<string, Artisan> = {
   ananya: {
     id: 'ananya', name: 'Ananya Devi', role: 'Master Mithila & Madhubani artist', state: 'Bihar', loc: 'Madhubani, Bihar, India', village: 'Ranti, Madhubani', years: 32,
-    img: 'ananya_hero', av: 'ananya_av', followers: '12.4k', craft: 'madhubani', slug: 'ananya', lang: 'Maithili',
+    img: 'ananya_hero', av: 'ananya_av', followers: '12.4k', craft: 'madhubani', causes: ['women', 'gi'], hosts: true, slug: 'ananya', lang: 'Maithili',
     story: 'Carrying forward Mithila traditions passed down through generations. Ananya paints the Tree of Life using bamboo twigs, natural leaf and petal dyes on handmade, cow-dung washed paper.',
     origin: 'Mithila painting began on the mud walls of homes in the Mithila region, painted by women for weddings and festivals. In the 1960s artists moved the work onto paper, and it is now practised across Madhubani and Darbhanga districts.',
     awards: [['State award for Madhubani painting', 'Sample entry until a certificate is uploaded'], ['Surajkund Mela, best stall', 'Sample entry']],
   },
   rameshwar: {
     id: 'rameshwar', name: 'Rameshwar Lal', role: 'Blue pottery master', state: 'Rajasthan', loc: 'Jaipur, Rajasthan, India', village: 'Kot Jewar, Jaipur', years: 27,
-    img: 'rameshwar_pottery', av: 'rameshwar_av', followers: '6.1k', craft: 'bluepottery', slug: 'rameshwar', lang: 'Hindi',
+    img: 'rameshwar_pottery', av: 'rameshwar_av', followers: '6.1k', craft: 'bluepottery', causes: ['gi'], hosts: true, slug: 'rameshwar', lang: 'Hindi',
     story: 'Rameshwar shapes quartz-stone paste rather than clay, paints cobalt and copper oxide floral patterns by hand and fires each piece at low temperature.',
     origin: 'Jaipur blue pottery arrived through Persian and Mughal influence and was revived in the 20th century. It uses a quartz paste with no clay, which makes it fragile and slow to make.',
     awards: [['Master craftsperson recognition', 'Sample entry']],
   },
   sita: {
     id: 'sita', name: 'Sita Bai', role: 'Warli painter', state: 'Maharashtra', loc: 'Dahanu, Maharashtra', village: 'Dahanu', years: 19,
-    img: 'm3', av: 'sita_av', followers: '3.2k', craft: 'madhubani', slug: 'sita', lang: 'Marathi',
+    img: 'm3', av: 'sita_av', followers: '3.2k', craft: 'warli', causes: ['women', 'tribal'], slug: 'sita', lang: 'Marathi',
     story: 'Sita paints Warli scenes of harvest and dance in rice-paste white on earth-red grounds.',
     origin: 'Warli painting comes from the Warli community in the hills of the Sahyadri range.',
     awards: [],
+  },
+  // More sample artisans, one per craft family, so craft pages and filters have people to show.
+  lakshmi: {
+    id: 'lakshmi', name: 'Lakshmi Shyam', role: 'Gond painter', state: 'Madhya Pradesh', loc: 'Patangarh, Madhya Pradesh', village: 'Patangarh, Dindori', years: 14,
+    img: 'm2', av: 'm2', followers: '2.8k', craft: 'gond', causes: ['women', 'tribal', 'young'], hosts: true, slug: 'lakshmi', lang: 'Hindi',
+    story: 'Lakshmi fills her birds and trees with fine dashes, the pattern her mother taught her.',
+    origin: 'Gond painting grew from the wall art of the Gond community of central India.', awards: [],
+  },
+  budhram: {
+    id: 'budhram', name: 'Budhram Sori', role: 'Dhokra metal caster', state: 'Chhattisgarh', loc: 'Kondagaon, Chhattisgarh', village: 'Bhelwapadar, Kondagaon', years: 26,
+    img: 'c_dhokra', av: 'c_dhokra', followers: '1.9k', craft: 'dhokra', causes: ['tribal', 'gi'], hosts: true, slug: 'budhram', lang: 'Halbi',
+    story: 'Budhram winds wax threads by hand, so no two of his horses are the same.',
+    origin: 'Dhokra is lost-wax casting practised by tribal metalsmiths for over 4,000 years.', awards: [],
+  },
+  gopal: {
+    id: 'gopal', name: 'Gopal Mohapatra', role: 'Pattachitra chitrakar', state: 'Odisha', loc: 'Raghurajpur, Odisha', village: 'Raghurajpur, Puri', years: 9,
+    img: 'c_patta', av: 'c_patta', followers: '3.4k', craft: 'pattachitra', causes: ['young', 'gi', 'eco'], hosts: true, slug: 'gopal', lang: 'Odia',
+    story: 'Gopal grinds his own conch-shell white and paints Jagannath stories on cloth.',
+    origin: 'Raghurajpur is a heritage village where almost every home paints.', awards: [],
+  },
+  farida: {
+    id: 'farida', name: 'Farida Begum', role: 'Chikankari embroiderer', state: 'Uttar Pradesh', loc: 'Lucknow, Uttar Pradesh', village: 'Old Lucknow', years: 30,
+    img: 'stole', av: 'stole', followers: '4.7k', craft: 'chikankari', causes: ['women', 'gi'], slug: 'farida', lang: 'Urdu',
+    story: 'Farida leads a group of twenty women who embroider from their homes.',
+    origin: 'Chikankari is the white-on-white embroidery of Lucknow.', awards: [],
+  },
+  shabbir: {
+    id: 'shabbir', name: 'Shabbir Hussain', role: 'Bidriware craftsman', state: 'Karnataka', loc: 'Bidar, Karnataka', village: 'Bidar', years: 35,
+    img: 'm1', av: 'm1', followers: '900', craft: 'bidri', causes: ['endangered', 'gi'], slug: 'shabbir', lang: 'Urdu',
+    story: 'Shabbir inlays silver wire by hand into blackened zinc alloy.',
+    origin: 'Bidriware grew under the Bahmani sultans of Bidar.', awards: [],
+  },
+  kamala: {
+    id: 'kamala', name: 'Kamala Kisku', role: 'Kantha embroiderer', state: 'West Bengal', loc: 'Bolpur, West Bengal', village: 'Bolpur, Birbhum', years: 18,
+    img: 'v3', av: 'v3', followers: '2.2k', craft: 'kantha', causes: ['women', 'tribal', 'eco'], hosts: true, slug: 'kamala', lang: 'Bengali',
+    story: 'Kamala stitches stories of village life into layered cotton.',
+    origin: 'Kantha began as women stitching old saris into quilts.', awards: [],
   },
 };
 
@@ -104,17 +135,6 @@ export const PRODUCTS: Record<string, Product> = {
   },
 };
 
-export const CRAFTS: Craft[] = [
-  { id: 'madhubani', name: 'Madhubani painting', region: 'Madhubani, Bihar', state: 'Bihar', img: 'tree', status: 'Widely practised', sc: 'g', gi: 'GI 2007 (application 37)', count: 'No reliable count', onPahun: 212 },
-  { id: 'pattachitra', name: 'Pattachitra', region: 'Raghurajpur, Odisha', state: 'Odisha', img: 'c_patta', status: 'Practised, small cluster', sc: 'm', gi: 'GI tagged', count: 'About 875 artists in 160 families', onPahun: 124 },
-  { id: 'kalamkari', name: 'Kalamkari textiles', region: 'Srikalahasti, Andhra Pradesh', state: 'Andhra Pradesh', img: 'c_kalam', status: 'Practised', sc: 'g', gi: 'GI tagged', count: 'No reliable count', onPahun: 89 },
-  { id: 'bluepottery', name: 'Blue pottery', region: 'Jaipur, Rajasthan', state: 'Rajasthan', img: 'c_blue', status: 'Vulnerable', sc: 'm', gi: 'GI 2008', count: 'About 250 artisans in the main cluster', onPahun: 40 },
-  { id: 'dhokra', name: 'Dhokra metalcraft', region: 'Bastar, Chhattisgarh', state: 'Chhattisgarh', img: 'c_dhokra', status: 'Declining', sc: 'm', gi: 'GI 2014', count: 'No reliable count', onPahun: 61 },
-  { id: 'channapatna', name: 'Channapatna toys', region: 'Channapatna, Karnataka', state: 'Karnataka', img: 'c_channa', status: 'Declining', sc: 'm', gi: 'GI tagged', count: 'About 1,500 active of 2,500 registered; once 9,000–10,000', onPahun: 38 },
-  { id: 'bidri', name: 'Bidriware', region: 'Bidar, Karnataka', state: 'Karnataka', status: 'Endangered', sc: 'r', gi: 'GI 2006', count: 'About 150–500 artisans', onPahun: 12 },
-  { id: 'moradabad', name: 'Moradabad metal craft', region: 'Moradabad, Uttar Pradesh', state: 'Uttar Pradesh', status: 'Declining', sc: 'm', gi: 'GI 2013 (application 161)', count: 'About 2.5 lakh artisans and workers, down from 5 lakh+', onPahun: 27 },
-  { id: 'rogan', name: 'Rogan painting', region: 'Nirona, Kutch, Gujarat', state: 'Gujarat', status: 'Critically endangered', sc: 'r', gi: 'GI status not confirmed', count: 'One extended family (the Khatri family)', onPahun: 0 },
-];
 
 export type Patron = { name: string; badge: string; av: ImgKey; text: string; city: string };
 export const PATRONS: Patron[] = [
@@ -160,7 +180,6 @@ export const SAMPLE_ARTISAN_ORDERS: ArtisanOrder[] = [
   { id: 'PH-2031', product: 'stole', patron: 'Sneha Rao', stage: 2 },
 ];
 
-export const craftById = (id: string) => CRAFTS.find((c) => c.id === id);
 export const artisanBySlug = (slug: string) => Object.values(ARTISANS).find((a) => a.slug === slug.toLowerCase());
 
 /** Patrons following the signed-in artisan (sample). */

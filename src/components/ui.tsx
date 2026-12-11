@@ -92,9 +92,9 @@ export function Half({ children }: { children: ReactNode }) {
 }
 
 /** Horizontal scroller that bleeds to the screen edges. Children get the card width. */
-export function HScroll({ children }: { children: ReactNode }) {
+export function HScroll({ children, tight }: { children: ReactNode; tight?: boolean }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.bleed} contentContainerStyle={st.hscroll}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.bleed} contentContainerStyle={[st.hscroll, tight && st.hscrollTight]}>
       {children}
     </ScrollView>
   );
@@ -363,6 +363,7 @@ const st = StyleSheet.create({
   body: { padding: size.screenPad, paddingBottom: space.xxl, gap: space.lg },
   bleed: { marginHorizontal: -size.screenPad, flexGrow: 0 },
   hscroll: { paddingHorizontal: size.screenPad, gap: space.md },
+  hscrollTight: { gap: space.xs },
   hitem: { width: size.hCard },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: grid.gap },
   half: { width: grid.half },

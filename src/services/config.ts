@@ -8,6 +8,11 @@ const env = process.env;
 
 export const config = {
   apiUrl: env.EXPO_PUBLIC_API_URL ?? '',
+  /**
+   * Where the craft content pack is served (stories, steps, photos). Defaults to the website,
+   * so content can be updated without an app release. On web it falls back to ./content/.
+   */
+  contentUrl: env.EXPO_PUBLIC_CONTENT_URL ?? '',
   razorpayKeyId: env.EXPO_PUBLIC_RAZORPAY_KEY_ID ?? '',
   /** When true (or no API URL is set) the app runs on bundled sample data and simulated payments. */
   demoMode: env.EXPO_PUBLIC_DEMO_MODE === 'true' || !env.EXPO_PUBLIC_API_URL,

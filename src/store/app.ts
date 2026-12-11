@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { Cause } from '@/data/crafts';
 import type { LangCode } from '@/i18n';
 import type { Currency } from '@/lib/money';
 import { SAMPLE_ARTISAN_ORDERS, type ArtisanOrder } from '@/data/sample';
@@ -16,6 +17,20 @@ export const ORDER_STEPS = [
   'You confirm delivery',
   'Payment released to the artisan',
 ] as const;
+
+/** What a patron can ask an artisan for, besides a plain message. */
+export type AskKind = 'message' | 'call' | 'meet' | 'visit';
+export type Ask = {
+  id: string;
+  kind: AskKind;
+  /** Artisan id on the patron side; patron name on the artisan side. */
+  with: string;
+  text: string;
+  when?: string;
+  stay?: boolean;
+  status: 'sent' | 'accepted' | 'declined' | 'new';
+  at: number;
+};
 
 export type PatronOrder = { id: string; items: string[]; gift: boolean; stage: number; awb?: string; createdAt: number };
 
@@ -37,6 +52,18 @@ type AppState = {
   subscribed: boolean;
   thanksSent: number;
   sentUpdates: { id: string; text: string; at: number; reached: number }[];
+  /** Patron: reasons they support (causes and home state), used to suggest artisans. */
+  supportPrefs: { causes: Cause[]; state?: string };
+  /** People connected in My Network: patron names (patron side) or artisan ids (artisan side). */
+  connections: Record<string, boolean>;
+  /** Patron's messages and requests to artisans. */
+  asks: Ask[];
+  /** Artisan's incoming requests from patrons. */
+  inbox: Ask[];
+  addAsk: (a: Ask) => void;
+  answer: (id: string, status: 'accepted' | 'declined') => void;
+  toggleConnection: (key: string) => void;
+  setSupportPrefs: (p: AppState['supportPrefs']) => void;
   addSentUpdate: (u: { id: string; text: string; at: number; reached: number }) => void;
 
   signIn: (role: Role, name?: string) => void;
@@ -77,6 +104,18 @@ export const useApp = create<AppState>()(
       subscribed: false,
       thanksSent: 0,
       sentUpdates: [{ id: 's1', text: 'New Radha Krishna canvas is ready', at: Date.parse('2026-12-02'), reached: 1840 }],
+      supportPrefs: { causes: ['women'], state: 'Bihar' },
+      connections: { 'Rohit Verma': true },
+      asks: [{ id: 'a1', kind: 'visit', with: 'ananya', text: 'Could I visit Ranti in February and watch you paint?', when: 'Feb 2027', stay: true, status: 'accepted', at: Date.parse('2026-12-03') }],
+      inbox: [
+        { id: 'i1', kind: 'visit', with: 'Maya Sharma', text: 'I would love to visit and learn the Tree of Life.', when: '14–15 Feb', stay: true, status: 'new', at: Date.parse('2026-12-09') },
+        { id: 'i2', kind: 'call', with: 'Rohit Verma', text: 'Video call about a large commission?', when: 'Sat, 11 am', status: 'new', at: Date.parse('2026-12-10') },
+        { id: 'i3', kind: 'meet', with: 'Dr. Priya Sen', text: 'See you at your Dilli Haat stall?', when: '18 Dec', status: 'accepted', at: Date.parse('2026-12-05') },
+      ],
+      addAsk: (a) => set((s) => ({ asks: [a, ...s.asks] })),
+      answer: (id, status) => set((s) => ({ inbox: s.inbox.map((a) => (a.id === id ? { ...a, status } : a)) })),
+      toggleConnection: (key) => set((s) => ({ connections: { ...s.connections, [key]: !s.connections[key] } })),
+      setSupportPrefs: (supportPrefs) => set({ supportPrefs }),
       addSentUpdate: (u) => set((s) => ({ sentUpdates: [u, ...s.sentUpdates] })),
 
       signIn: (role, name) => set({ signedIn: true, role, displayName: name ?? (role === 'patron' ? 'Maya Sharma' : 'Ananya Devi') }),

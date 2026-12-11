@@ -11,9 +11,11 @@
  *   POST /webhooks/shiprocket        -> courier status; DELIVERED starts the auto-release clock
  *   POST /orders/:id/confirm-delivery-> patron confirms; the held transfer is released to the artisan
  */
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response } from 'express';
 import { requireUser, sendOtp, sign, userOf } from './auth.js';
-import { db, nextOrderId, uid, type Order, type Role } from './db.js';
+import { db, nextOrderId, uid, type Ask, type Order, type Role } from './db.js';
 import { env } from './env.js';
 import { createHeldOrder, paymentTransfers, releaseTransfer, verifyCheckoutSignature, verifyWebhook } from './razorpay.js';
 import { shipOrder, trackAwb } from './shiprocket.js';
@@ -127,6 +129,74 @@ app.post('/artisan/notify-followers', requireUser, wrap(async (req, res) => {
   const sent = await sendPush(tokens.map((to) => ({ to, title, body, data: { url }, channelId: 'updates' })));
   lastSent.set(artisan.id, Date.now());
   res.json({ sent });
+}));
+
+/* ---------- craft content pack ---------- */
+/** Stories, steps and photos. The website can serve the same folder at pahun.in/content. */
+app.use('/content', express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'content'), { maxAge: '1d' }));
+
+/* ---------- tags: find artisans by craft, state and cause ---------- */
+app.get('/artisans', (req, res) => {
+  const { craft, state, cause } = req.query as Record<string, string | undefined>;
+  const list = [...db.artisans.values()].filter((a) => {
+    const t = db.tags.get(a.id);
+    if (!t) return !craft && !state && !cause;
+    return (!craft || t.craft === craft) && (!state || t.state === state) && (!cause || t.causes.includes(cause));
+  });
+  res.json({ artisans: list.map((a) => ({ id: a.id, name: a.name, verified: a.verified, ...db.tags.get(a.id) })) });
+});
+
+/* ---------- My Network: connections and requests ---------- */
+const link = (a: string, b: string, on: boolean) => {
+  for (const [x, y] of [[a, b], [b, a]]) {
+    if (!db.connections.has(x)) db.connections.set(x, new Set());
+    if (on) db.connections.get(x)!.add(y);
+    else db.connections.get(x)!.delete(y);
+  }
+};
+app.post('/connections/:key', requireUser, (req, res) => { link(userOf(req).id, String(req.params.key), true); res.json({ ok: true }); });
+app.delete('/connections/:key', requireUser, (req, res) => { link(userOf(req).id, String(req.params.key), false); res.json({ ok: true }); });
+app.get('/me/connections', requireUser, (req, res) => res.json({ connections: [...(db.connections.get(userOf(req).id) ?? [])] }));
+
+/** Patron -> artisan: a message, a call, a meet-up at a mela, or a village visit (optionally a homestay). */
+app.post('/artisans/:id/asks', requireUser, wrap(async (req, res) => {
+  const artisan = db.artisans.get(String(req.params.id));
+  if (!artisan) return res.status(404).json({ error: 'Artisan not found' });
+  const kind = String(req.body.kind) as Ask['kind'];
+  if (!['message', 'call', 'meet', 'visit'].includes(kind)) return res.status(400).json({ error: 'Unknown request type' });
+  if (kind === 'visit' && req.body.stay && !db.tags.get(artisan.id)?.hosts) return res.status(400).json({ error: 'This artisan does not host stays yet' });
+  const ask: Ask = {
+    id: uid(), patronId: userOf(req).id, artisanId: artisan.id, kind,
+    text: String(req.body.text ?? '').slice(0, 1000), when: req.body.when ? String(req.body.when).slice(0, 60) : undefined,
+    stay: !!req.body.stay, status: 'new', at: Date.now(),
+  };
+  db.asks.set(ask.id, ask);
+  if (artisan.userId) {
+    const tokens = [...(db.pushTokens.get(artisan.userId) ?? [])];
+    const who = db.users.get(ask.patronId)?.name ?? 'A patron';
+    await sendPush(tokens.map((to) => ({ to, title: `${who} wrote to you`, body: ask.text.slice(0, 120) || kind, data: { url: '/followers' }, channelId: 'updates' })));
+  }
+  res.json({ id: ask.id });
+}));
+
+app.get('/me/asks', requireUser, (req, res) => {
+  const me = userOf(req).id;
+  const artisan = [...db.artisans.values()].find((a) => a.userId === me);
+  res.json({ asks: [...db.asks.values()].filter((a) => a.patronId === me || a.artisanId === artisan?.id) });
+});
+
+/** Artisan answers a request. The patron gets a push. */
+app.patch('/asks/:id', requireUser, wrap(async (req, res) => {
+  const ask = db.asks.get(String(req.params.id));
+  const artisan = [...db.artisans.values()].find((a) => a.userId === userOf(req).id);
+  if (!ask || !artisan || ask.artisanId !== artisan.id) return res.status(404).json({ error: 'Request not found' });
+  const status = String(req.body.status);
+  if (status !== 'accepted' && status !== 'declined') return res.status(400).json({ error: 'Status must be accepted or declined' });
+  ask.status = status;
+  ask.note = req.body.note ? String(req.body.note).slice(0, 500) : undefined;
+  const tokens = [...(db.pushTokens.get(ask.patronId) ?? [])];
+  await sendPush(tokens.map((to) => ({ to, title: artisan.name, body: status === 'accepted' ? 'Accepted your request' : 'Can\'t make it this time', data: { url: '/following' }, channelId: 'updates' })));
+  res.json({ ok: true });
 }));
 
 /* ---------- orders & payments ---------- */

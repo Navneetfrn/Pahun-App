@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { NotifButton } from '@/components/common';
+import { ASK_KINDS, openAsk } from '@/components/AskSheet';
 import { ImpactChart } from '@/components/ImpactChart';
-import { toast } from '@/components/overlay';
+import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { Avatar, Body, Button, Card, Col, Heading, Header, List, ListRow, Photo, Pill, Row, Screen, Stat, T, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { ARTISANS, PRODUCTS, UPDATES, craftById } from '@/data/sample';
+import { craftById } from '@/data/crafts';
+import { ARTISANS, PATRONS, PRODUCTS, UPDATES } from '@/data/sample';
+import { setConnection } from '@/services/network';
 import { setFollow } from '@/services/notifications';
 import { useApp } from '@/store/app';
 import { size, space } from '@/theme';
@@ -15,22 +18,49 @@ import { size, space } from '@/theme';
 const KIND_LABEL = { work: 'New work', fair: 'At a mela', live: 'Live', class: 'Class' } as const;
 const STEPS = ['Paid', 'Being made', 'Shipped', 'Confirm', 'Done'];
 
+const STATUS = { sent: 'Sent', accepted: 'Accepted', declined: 'Declined', new: 'New' } as const;
+
+function pickArtisan(ids: string[]) {
+  openSheet(
+    <>
+      <T v="title3">Who would you like to reach?</T>
+      <List>
+        {ids.map((id, i) => (
+          <ListRow key={id} img={IMG[ARTISANS[id].av]} title={ARTISANS[id].name} sub={ARTISANS[id].hosts ? 'Hosts visits' : ARTISANS[id].role} chevron last={i === ids.length - 1} onPress={() => { closeSheet(); setTimeout(() => openAsk(id, 'visit'), 300); }} />
+        ))}
+      </List>
+    </>,
+  );
+}
+
 /**
- * The patron's own page, like a social profile: who they follow, updates from those
- * artisans (with Support and Share), their sharing impact and their orders.
+ * My Network: the patron's community. Artisans they follow (with updates, messages, calls
+ * and village visits), other patrons they connect with, their impact and their orders.
+ * Framed as patronage: what royal courts once did for artisans, we the people do now.
  */
-export default function Following() {
+export default function MyNetwork() {
   const name = useApp((s) => s.displayName) || 'Patron';
   const follows = useApp((s) => s.follows);
   const toggleFollow = useApp((s) => s.toggleFollow);
   const orders = useApp((s) => s.patronOrders);
+  const connections = useApp((s) => s.connections);
+  const toggleConnection = useApp((s) => s.toggleConnection);
+  const asks = useApp((s) => s.asks);
   const [tab, setTab] = useState(0);
+  const others = PATRONS.filter((p) => p.name !== name);
+  const connected = others.filter((p) => connections[p.name]);
+  const connect = (p: string) => {
+    const on = !connections[p];
+    toggleConnection(p);
+    setConnection(p, on).catch(() => null);
+    toast(on ? `Connected with ${p.split(' ')[0]}` : 'Disconnected');
+  };
   const followed = Object.values(ARTISANS).filter((a) => follows[a.id]);
   const feed = UPDATES.filter((u) => follows[u.artisan]);
 
   return (
     <Screen>
-      <Header back={false} title="Following" info={INFO.following} right={<NotifButton />} />
+      <Header back={false} title="My Network" info={INFO.network} right={<NotifButton />} />
       <Body>
         <Row>
           <Avatar src={IMG.maya} size="xl" />
@@ -39,13 +69,17 @@ export default function Following() {
             <Pill text="Heritage guardian" icon="award" />
           </Col>
         </Row>
+        <Card tone="tint">
+          <Heading text="Today, we are the patrons" v="headline" info={INFO.patronage} />
+          <T v="subhead" tone="mute">Keep crafts alive, together</T>
+        </Card>
         <Row gap="sm">
-          <Stat value={String(followed.length)} label="Following" onPress={() => setTab(1)} />
-          <Stat value="12" label="Shares" />
-          <Stat value="24.8k" label="Reached" onPress={() => setTab(2)} />
+          <Stat value={String(followed.length)} label="Artisans" onPress={() => setTab(1)} />
+          <Stat value={String(connected.length)} label="Patrons" onPress={() => setTab(2)} />
+          <Stat value="24.8k" label="Reached" onPress={() => setTab(5)} />
         </Row>
 
-        <UnderlineTabs items={['Updates', 'Artisans', 'Impact', 'Orders']} value={tab} onChange={setTab} />
+        <UnderlineTabs items={['Updates', 'Artisans', 'Patrons', 'Messages', 'Orders', 'Impact']} value={tab} onChange={setTab} />
 
         {tab === 0 && (
           feed.length ? feed.map((u) => {
@@ -78,16 +112,67 @@ export default function Following() {
         )}
 
         {tab === 1 && (
-          <List>
-            {followed.map((a, i) => (
-              <ListRow key={a.id} img={IMG[a.av]} title={a.name} sub={craftById(a.craft)?.name} last={i === followed.length - 1} onPress={() => router.push(`/artisan/${a.id}`)}
-                right={<Button small kind="soft" title="Following" onPress={() => { toggleFollow(a.id); setFollow(a.id, false).catch(() => null); toast(`Unfollowed ${a.name.split(' ')[0]}`); }} />} />
-            ))}
-            {!followed.length && <ListRow title="Not following anyone yet" last />}
-          </List>
+          <>
+            <List>
+              {followed.map((a, i) => (
+                <ListRow key={a.id} img={IMG[a.av]} title={a.name} sub={craftById(a.craft)?.name} last={i === followed.length - 1} onPress={() => router.push(`/artisan/${a.id}`)}
+                  right={<Button small kind="soft" icon="msg" title="Message" onPress={() => openAsk(a.id)} />} />
+              ))}
+              {!followed.length && <ListRow title="Not following anyone yet" last />}
+            </List>
+            {followed.length > 0 && (
+              <Button small kind="outline" title="Unfollow someone" onPress={() => openSheet(
+                <List>
+                  {followed.map((a, i) => (
+                    <ListRow key={a.id} title={a.name} last={i === followed.length - 1} right={<Button small kind="soft" title="Unfollow" onPress={() => { closeSheet(); toggleFollow(a.id); setFollow(a.id, false).catch(() => null); toast(`Unfollowed ${a.name.split(' ')[0]}`); }} />} />
+                  ))}
+                </List>,
+              )} />
+            )}
+            <Button icon="users" title="Find artisans to support" onPress={() => router.push('/discover')} />
+          </>
         )}
 
         {tab === 2 && (
+          <>
+            <Heading text="Connected" v="headline" info={INFO.connect} />
+            <List>
+              {connected.map((p, i) => (
+                <ListRow key={p.name} img={IMG[p.av]} title={p.name} sub={p.city} last={i === connected.length - 1} right={<Button small kind="soft" title="Connected" icon="check" onPress={() => connect(p.name)} />} />
+              ))}
+              {!connected.length && <ListRow title="No connections yet" last />}
+            </List>
+            <Heading text="Patrons like you" v="headline" />
+            <List>
+              {others.filter((p) => !connections[p.name]).map((p, i, arr) => (
+                <ListRow key={p.name} img={IMG[p.av]} title={p.name} sub={p.text} last={i === arr.length - 1} right={<Button small title="Connect" icon="plus" onPress={() => connect(p.name)} />} />
+              ))}
+            </List>
+            <Button kind="outline" icon="users" title="City patron communities" onPress={() => router.push('/network')} />
+          </>
+        )}
+
+        {tab === 3 && (
+          <>
+            <Row gap="sm">
+              <Button flex small icon="map" title="Plan a visit" onPress={() => pickArtisan(followed.map((a) => a.id))} />
+              <Button flex small kind="outline" icon="play" title="Book a call" onPress={() => followed[0] && openAsk(followed[0].id, 'call')} />
+            </Row>
+            <List>
+              {asks.map((m, i) => {
+                const k = ASK_KINDS.find((x) => x.id === m.kind)!;
+                const who = ARTISANS[m.with]?.name ?? m.with;
+                return (
+                  <ListRow key={m.id} icon={k.icon} title={`${k.label} · ${who}`} sub={[m.when, m.stay ? 'Homestay' : undefined, m.text].filter(Boolean).join(' · ')} last={i === asks.length - 1}
+                    onPress={() => router.push(`/artisan/${m.with}`)} right={<Pill text={STATUS[m.status]} kind={m.status === 'accepted' ? 'solid' : 'outline'} />} />
+                );
+              })}
+              {!asks.length && <ListRow title="No messages yet" last />}
+            </List>
+          </>
+        )}
+
+        {tab === 5 && (
           <>
             <Card>
               <Heading text="People reached" v="headline" info={INFO.impact} />
@@ -97,7 +182,7 @@ export default function Following() {
           </>
         )}
 
-        {tab === 3 && (
+        {tab === 4 && (
           <List>
             {orders.map((o, i) => (
               <ListRow key={o.id} icon="truck" title={PRODUCTS[o.items[0]].name} sub={`${o.id} · ${STEPS[Math.min(o.stage, 4)]}`} chevron last={i === orders.length - 1} onPress={() => router.push(`/order/${o.id}`)} />

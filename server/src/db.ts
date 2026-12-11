@@ -33,6 +33,11 @@ export type Order = {
 };
 export type Address = { name: string; line1: string; city: string; state: string; pincode: string; country: string; phone: string; email?: string };
 
+export type AskKind = 'message' | 'call' | 'meet' | 'visit';
+export type Ask = { id: string; patronId: string; artisanId: string; kind: AskKind; text: string; when?: string; stay?: boolean; status: 'new' | 'accepted' | 'declined'; at: number; note?: string };
+/** Tags used to find artisans: craft and state live on the artisan, causes are listed here. */
+export type ArtisanTags = { craft: string; state: string; causes: string[]; hosts: boolean };
+
 export const db = {
   users: new Map<string, User>(),
   otps: new Map<string, { code: string; expires: number }>(),
@@ -49,6 +54,15 @@ export const db = {
   orders: new Map<string, Order>(),
   /** artisanId -> set of patron user ids */
   follows: new Map<string, Set<string>>(),
+  /** artisanId -> tags (craft, state, causes, hosts visits) */
+  tags: new Map<string, ArtisanTags>([
+    ['ananya', { craft: 'madhubani', state: 'Bihar', causes: ['women', 'gi'], hosts: true }],
+    ['rameshwar', { craft: 'bluepottery', state: 'Rajasthan', causes: ['gi'], hosts: true }],
+  ]),
+  /** userId -> set of connected user or artisan ids (My Network, both directions stored) */
+  connections: new Map<string, Set<string>>(),
+  /** Messages and requests for calls, meet-ups and visits */
+  asks: new Map<string, Ask>(),
   /** userId -> Expo push tokens (one per device) */
   pushTokens: new Map<string, Set<string>>(),
 };

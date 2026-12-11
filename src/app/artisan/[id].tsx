@@ -3,11 +3,14 @@ import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { openVideo } from '@/components/media';
-import { closeSheet, openSheet, toast } from '@/components/overlay';
-import { Avatar, Body, Button, Field, Foot, Grid, Half, Heading, Header, InfoButton, List, ListRow, Photo, Row, Screen, Stat, T, Tile } from '@/components/ui';
+import { openAsk } from '@/components/AskSheet';
+import { toast } from '@/components/overlay';
+import { Avatar, Body, Button, Foot, Grid, Half, Heading, Header, InfoButton, List, ListRow, Photo, Pill, Row, Screen, Stat, T, Tile } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { ARTISANS, PRODUCTS, craftById } from '@/data/sample';
+import { causeLabel, craftById } from '@/data/crafts';
+import { ARTISANS, PRODUCTS } from '@/data/sample';
+import { causesOf } from '@/data/tags';
 import { dualPrice } from '@/lib/money';
 import { setFollow } from '@/services/notifications';
 import { useApp } from '@/store/app';
@@ -30,15 +33,6 @@ export default function ArtisanProfile() {
     setFollow(a.id, !followed).catch(() => null);
     toast(followed ? 'Unfollowed' : `Following ${a.name.split(' ')[0]}`);
   };
-  const message = () =>
-    openSheet(
-      <>
-        <Heading text={`Message ${a.name.split(' ')[0]}`} info={INFO.messages} />
-        <Field label="Message" multiline placeholder="Ask about a custom piece" />
-        <Button title="Send" onPress={() => { closeSheet(); toast('Message sent'); }} />
-      </>,
-    );
-
   return (
     <Screen>
       <Header title={a.name} />
@@ -54,6 +48,10 @@ export default function ArtisanProfile() {
             <InfoButton title="Verified artisan" body={INFO.verified} />
           </Row>
           <T v="callout" tone="mute">{c.name} · {a.state}</T>
+          <Row wrap gap="xs">
+            {causesOf(a).map((x) => <Pill key={x} text={causeLabel(x)} kind="outline" />)}
+            {a.hosts && <Pill text="Hosts visits" icon="home" kind="solid" />}
+          </Row>
         </View>
         <Row gap="sm">
           <Stat value={a.followers} label="Followers" />
@@ -62,7 +60,11 @@ export default function ArtisanProfile() {
         </Row>
         <Row gap="sm">
           <Button flex kind={followed ? 'soft' : 'primary'} icon={followed ? 'check' : 'plus'} title={followed ? 'Following' : 'Follow'} onPress={follow} />
-          <Button flex kind="outline" icon="msg" title="Message" onPress={message} />
+          <Button flex kind="outline" icon="msg" title="Message" onPress={() => openAsk(a.id)} />
+        </Row>
+        <Row gap="sm">
+          <Button flex small kind="soft" icon="play" title="Book a call" onPress={() => openAsk(a.id, 'call')} />
+          <Button flex small kind="soft" icon="map" title="Plan a visit" onPress={() => openAsk(a.id, 'visit')} />
         </Row>
 
         <List>

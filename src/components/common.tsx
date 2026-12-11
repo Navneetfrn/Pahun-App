@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { ARTISANS, type Artisan, type Craft } from '@/data/sample';
 import { IMG } from '@/data/images';
+import { artisanCount } from '@/data/tags';
+import { contentUri } from '@/services/content';
 import { useApp } from '@/store/app';
 import { openSheet } from './overlay';
 import { IconButton, List, ListRow, T, Tile } from './ui';
@@ -40,14 +42,21 @@ export function NotifButton({ badge }: { badge?: number }) {
 
 export const statusKind = (sc: Craft['sc']) => (sc === 'g' ? 'outline' : sc === 'm' ? 'panel' : 'tint') as 'outline' | 'panel' | 'tint';
 
+/** Bundled sample photo first, then the content pack's openly licensed photo, else none. */
+export function craftImage(c: Craft) {
+  if (c.img) return IMG[c.img];
+  const uri = contentUri(c.photo);
+  return uri ? { uri } : undefined;
+}
+
 export function CraftTile({ c }: { c: Craft }) {
   return (
     <Tile
-      src={c.img ? IMG[c.img] : undefined}
+      src={craftImage(c)}
       fallback={c.name.split(' ')[0]}
       title={c.name}
-      sub={c.region.split(',').slice(-1)[0].trim()}
-      badge={c.onPahun ? String(c.onPahun) : undefined}
+      sub={c.state}
+      badge={artisanCount(c.id) ? String(artisanCount(c.id)) : undefined}
       onPress={() => router.push(`/craft/${c.id}`)}
     />
   );

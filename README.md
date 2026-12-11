@@ -154,3 +154,35 @@ privacy questionnaires (answers are in the same file), and send for review.
 - iPhone only (no iPad layout); the app is portrait and supports every current iPhone including 18 Pro Max, and Android phones.
 - The language picker is on the artisan side only; patron screens are in English.
 - In-app account deletion is included (required by both stores).
+
+## Craft catalogue (content pack)
+
+Explore lists 47 Indian crafts across 23 states. Only a 15 KB index ships in the app. Each
+craft's story, making steps, materials, sources and photo are in `content/crafts/details/` and
+load when someone opens that craft.
+
+- **Edit** crafts in `scripts/crafts-source.py`, then run `python3 scripts/crafts-source.py`.
+  Stories are written in our own words from public sources (GI Registry, PIB, craft
+  compendiums, Wikipedia). Crafts marked `gi: "check"` need their GI status confirmed on the
+  [GI Registry search](https://search.ipindia.gov.in/GIRPublicSearch/) before launch.
+- **Photos**: run `node scripts/fetch-craft-photos.mjs` on a computer with internet. It takes
+  the lead photo of each craft's Wikipedia article from Wikimedia Commons, keeps only public
+  domain, CC0, CC BY and CC BY-SA images, saves them to `content/crafts/img/` and records the
+  credit and licence. The app shows the credit under the photo. Look at each photo before
+  publishing, then re-run the Python script so the index knows which crafts have photos.
+- **Host** the `content/` folder on the website at `https://pahun.in/content/` (or let the API
+  serve it at `/content`) and set `EXPO_PUBLIC_CONTENT_URL`. Content can then change without an
+  app release. Without it, the app falls back to a bundled copy loaded as a separate chunk.
+
+## Tags and My Network
+
+- Every artisan is tagged by **craft**, **home state** and **causes** (women-led, tribal,
+  endangered craft, young artisan, natural materials, GI-tagged). Patrons filter by these on
+  the **Find artisans** screen and save their own reasons, which Explore uses to suggest people.
+- **My Network** (centre tab on both sides) replaces Following. Patrons follow artisans,
+  connect with other patrons, and send an artisan a message or a request for a video call, a
+  meet-up at a mela or a visit to their village, with an optional homestay where the artisan
+  hosts. Artisans see requests, accept or decline them, and connect with fellow artisans.
+- API: `GET /artisans?craft=&state=&cause=`, `POST|DELETE /connections/:key`,
+  `POST /artisans/:id/asks`, `GET /me/asks`, `PATCH /asks/:id`. Both sides get a push for new
+  requests and answers. Homestays need a host check by the Pahun team before the first stay.
