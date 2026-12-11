@@ -162,3 +162,21 @@ export const SAMPLE_ARTISAN_ORDERS: ArtisanOrder[] = [
 
 export const craftById = (id: string) => CRAFTS.find((c) => c.id === id);
 export const artisanBySlug = (slug: string) => Object.values(ARTISANS).find((a) => a.slug === slug.toLowerCase());
+
+/** Patrons following the signed-in artisan (sample). */
+export const FOLLOWERS: { patron: Patron; since: string; shares: number }[] = [
+  { patron: PATRONS[4], since: 'Mar 2026', shares: 12 },
+  { patron: PATRONS[0], since: 'Jan 2026', shares: 9 },
+  { patron: PATRONS[1], since: 'Jun 2026', shares: 6 },
+  { patron: PATRONS[2], since: 'Aug 2026', shares: 3 },
+  { patron: PATRONS[3], since: 'Nov 2026', shares: 1 },
+];
+
+/** Updates from artisans, shown to the patrons who follow them. */
+export type Update = { id: string; artisan: string; kind: 'work' | 'fair' | 'live' | 'class'; text: string; img: ImgKey; product?: string; when: string };
+export const UPDATES: Update[] = [
+  { id: 'u1', artisan: 'ananya', kind: 'work', text: 'New: Tree of Life painting', img: 'tree', product: 'tree', when: '2h' },
+  { id: 'u2', artisan: 'rameshwar', kind: 'fair', text: 'At Surajkund, stall B-42', img: 'mela_hero', when: '1d' },
+  { id: 'u3', artisan: 'ananya', kind: 'class', text: 'Beginners class opens in January', img: 'v4', when: '3d' },
+  { id: 'u4', artisan: 'sita', kind: 'work', text: 'New Warli harvest scene', img: 'm3', when: '5d' },
+];

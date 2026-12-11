@@ -1,0 +1,59 @@
+/**
+ * Push notifications (Expo push service -> APNs / FCM).
+ *  - Patrons: get a push when an artisan they follow adds work, announces a fair or goes live.
+ *  - Artisans: send an update to all their followers (server fans it out, see server/src/index.ts).
+ * Tapping a notification opens data.url inside the app (e.g. /artisan/ananya or /share/ananya).
+ */
+import { Platform } from 'react-native';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { api } from './api';
+import { config } from './config';
+import { colors } from '@/theme';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: true }),
+});
+
+/** Ask permission (after the user has seen why) and register this device with the backend. */
+export async function registerForPush(): Promise<string | null> {
+  if (Platform.OS === 'web' || !Device.isDevice) return null;
+  if (Platform.OS === 'android') {
+    // eslint-disable-next-line import/namespace -- re-exported enum the lint resolver can't see
+    await Notifications.setNotificationChannelAsync('updates', { name: 'Artisan updates', importance: Notifications.AndroidImportance.DEFAULT, lightColor: colors.red });
+  }
+  const current = await Notifications.getPermissionsAsync();
+  const status = current.granted ? current : await Notifications.requestPermissionsAsync();
+  if (!status.granted) return null;
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+  if (!projectId || String(projectId).startsWith('REPLACE')) return null; // set by `eas init`
+  const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  if (!config.demoMode) await api('/me/push-token', { body: { token, platform: Platform.OS } });
+  return token;
+}
+
+/** Route taps on notifications into the app. Call once from the root layout. */
+export function listenForNotificationTaps() {
+  const open = (r: Notifications.NotificationResponse | null) => {
+    const url = r?.notification.request.content.data?.url;
+    if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
+  };
+  Notifications.getLastNotificationResponseAsync().then(open);
+  const sub = Notifications.addNotificationResponseReceivedListener(open);
+  return () => sub.remove();
+}
+
+export type FollowerUpdate = { title: string; body: string; productId?: string; askToShare: boolean };
+
+/** Artisan -> all followers. Returns how many devices it reached. */
+export async function notifyFollowers(u: FollowerUpdate): Promise<{ sent: number }> {
+  if (config.demoMode) return { sent: 1840 };
+  return api('/artisan/notify-followers', { body: u });
+}
+
+export async function setFollow(artisanId: string, follow: boolean) {
+  if (config.demoMode) return;
+  await api(`/artisans/${artisanId}/follow`, { method: follow ? 'POST' : 'DELETE' });
+}

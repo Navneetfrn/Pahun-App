@@ -3,7 +3,9 @@ import jwt from 'jsonwebtoken';
 import { env } from './env.js';
 import { db, type User } from './db.js';
 
-export type Authed = Request & { user: User };
+export type Authed = { user: User };
+/** The signed-in user on a request that passed requireUser. */
+export const userOf = (req: object) => (req as Authed).user;
 
 export function sign(u: User) {
   return jwt.sign({ sub: u.id, role: u.role }, env.jwtSecret, { expiresIn: '90d' });
@@ -15,7 +17,7 @@ export function requireUser(req: Request, res: Response, next: NextFunction) {
     const { sub } = jwt.verify(h.replace(/^Bearer /, ''), env.jwtSecret) as { sub: string };
     const u = db.users.get(sub);
     if (!u || u.deletedAt) return res.status(401).json({ error: 'Signed out' });
-    (req as Authed).user = u;
+    (req as unknown as Authed).user = u;
     next();
   } catch {
     res.status(401).json({ error: 'Signed out' });

@@ -1,23 +1,26 @@
 import { useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { LangGrid } from '@/components/LangGrid';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
-import { Body, Button, Field, LinkText, Row, Screen, T, s as ui } from '@/components/ui';
+import { Body, Button, Card, Field, Heading, InfoButton, LinkText, Row, Screen, T } from '@/components/ui';
+import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { requestOtp, verifyOtp } from '@/services/auth';
 import { config } from '@/services/config';
+import { registerForPush } from '@/services/notifications';
 import { useApp, type Role } from '@/store/app';
-import { colors, fonts } from '@/theme';
+import { border, colors, maxFontScale, radius, size, space, type } from '@/theme';
 
 const ROLES: [Role, keyof typeof IMG, string, string][] = [
-  ['artisan', 'ic_artisan', 'I am an Artisan', 'Sell handicrafts directly, share tutorials and join cultural melas.'],
-  ['patron', 'ic_patron', 'I am a Patron', 'Discover authentic art, support artisans and share to your social media.'],
+  ['artisan', 'ic_artisan', 'Artisan', 'I make and sell crafts'],
+  ['patron', 'ic_patron', 'Patron', 'I discover and support'],
 ];
 
 function enter(role: Role) {
   closeSheet();
+  registerForPush().catch(() => null);
   router.replace(role === 'patron' ? '/explore' : '/dash');
 }
 
@@ -25,15 +28,14 @@ function ArtisanOnboarding() {
   const lang = useApp((s) => s.artisanLang);
   const setLang = useApp((s) => s.setLang);
   return (
-    <View>
-      <T v="h3" style={{ marginTop: 4 }}>Tell us about your craft</T>
-      <Field label="Craft" defaultValue="" placeholder="e.g. Madhubani painting" />
-      <Field label="Village and district" placeholder="e.g. Ranti, Madhubani" />
-      <T v="sm" bold style={{ marginBottom: 6 }}>Choose your language · अपनी भाषा चुनें</T>
+    <>
+      <Heading text="About your craft" info={INFO.verifyVisit} />
+      <Field label="Craft" placeholder="Madhubani painting" />
+      <Field label="Village" placeholder="Ranti, Madhubani" />
+      <Heading text="Your language · आपकी भाषा" v="headline" info={INFO.languages} />
       <LangGrid value={lang} onPick={setLang} />
-      <T v="sm" mute style={{ marginVertical: 12 }}>A Pahun team member will visit to verify your craft before your first sale.</T>
-      <Button title="Continue to dashboard" onPress={() => enter('artisan')} />
-    </View>
+      <Button title="Continue" onPress={() => enter('artisan')} />
+    </>
   );
 }
 
@@ -55,9 +57,9 @@ function OtpSheet({ phone, role }: { phone: string; role: Role }) {
     }
   };
   return (
-    <View>
-      <T v="h3" style={{ marginTop: 4 }}>Enter the code</T>
-      <T v="sm" mute>We sent a code to +91 {phone}.{config.demoMode ? ' Demo mode: any 4 digits work.' : ''}</T>
+    <>
+      <Heading text="Enter the code" info={config.demoMode ? INFO.demo : undefined} />
+      <T v="subhead" tone="mute">Sent to +91 {phone}</T>
       <TextInput
         value={code}
         onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))}
@@ -65,12 +67,13 @@ function OtpSheet({ phone, role }: { phone: string; role: Role }) {
         textContentType="oneTimeCode"
         autoComplete="sms-otp"
         autoFocus
+        maxFontSizeMultiplier={maxFontScale}
         placeholder="• • • •"
         accessibilityLabel="One-time code"
-        style={[ui.inp, { textAlign: 'center', fontSize: 24, letterSpacing: 10, marginVertical: 14, fontFamily: fonts.semibold }]}
+        style={st.otp}
       />
-      <Button title={busy ? 'Checking…' : 'Verify & continue'} onPress={verify} disabled={busy || code.length < 4} />
-    </View>
+      <Button title={busy ? 'Checking…' : 'Verify'} onPress={verify} disabled={busy || code.length < 4} />
+    </>
   );
 }
 
@@ -83,7 +86,7 @@ export default function Welcome() {
   const sendCode = async () => {
     const digits = phone.replace(/\D/g, '');
     if (digits.length !== 10) {
-      toast('Enter your 10-digit mobile number');
+      toast('Enter a 10-digit mobile number');
       ref.current?.focus();
       return;
     }
@@ -96,53 +99,60 @@ export default function Welcome() {
   };
 
   const google = () => {
-    if (!config.demoMode) {
-      toast('Google sign-in needs the OAuth client IDs (see README)');
-      return;
-    }
+    if (!config.demoMode) return toast('Google sign-in: add OAuth IDs');
     signIn(role);
     if (role === 'artisan') openSheet(<ArtisanOnboarding />);
     else enter('patron');
   };
 
   return (
-    <Screen edges={['top', 'bottom']}>
-      <Body style={{ paddingTop: 24 }}>
-        <Image source={IMG.logo} style={{ width: 150, height: 82, alignSelf: 'center' }} contentFit="contain" accessibilityLabel="pahun" />
-        <T v="h1" style={{ textAlign: 'center', marginTop: 10 }}>Welcome to pahun</T>
-        <T mute style={{ textAlign: 'center', marginBottom: 18 }}>Empowering artisans, connecting patrons</T>
-        <T bold style={{ marginBottom: 8 }}>Select your role</T>
-        <Row style={{ alignItems: 'stretch' }}>
-          {ROLES.map(([k, img, title, desc]) => {
-            const on = role === k;
-            return (
-              <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setRole(k)}
-                style={{ flex: 1, alignItems: 'center', padding: 12, borderRadius: 14, backgroundColor: on ? colors.tint : colors.panel, borderWidth: on ? 2 : 1, borderColor: on ? colors.red : colors.line }}>
-                <Image source={IMG[img]} style={{ width: 58, height: 52, marginBottom: 6 }} contentFit="contain" />
-                <T bold style={{ textAlign: 'center' }}>{title}</T>
-                <T v="xs" mute style={{ textAlign: 'center', marginTop: 3 }}>{desc}</T>
-              </Pressable>
-            );
-          })}
-        </Row>
-        <View style={{ marginTop: 18 }}>
-          <T v="sm" bold style={{ marginBottom: 5 }}>Mobile number</T>
-          <Row gap={0}>
-            <View style={[ui.inp, { borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRightWidth: 0 }]}>
-              <T v="sm">IN +91</T>
+    <Screen bottom>
+      <Body>
+        <Image source={IMG.logo} style={st.logo} contentFit="contain" accessibilityLabel="pahun" />
+        <View>
+          <T v="largeTitle" center>Welcome</T>
+          <T v="callout" tone="mute" center>Connecting artisans & patrons</T>
+        </View>
+        <Heading text="I am a…" />
+        <Row align="stretch">
+          {ROLES.map(([k, img, title, desc]) => (
+            <View key={k} style={st.grow}>
+              <Card center selected={role === k} onPress={() => setRole(k)}>
+                <Image source={IMG[img]} style={st.roleImg} contentFit="contain" />
+                <T v="headline" center>{title}</T>
+                <T v="footnote" tone="mute" center>{desc}</T>
+              </Card>
             </View>
-            <TextInput ref={ref} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType="telephoneNumber" autoComplete="tel" placeholder="98765 43210" placeholderTextColor={colors.mute}
-              style={[ui.inp, { flex: 1, borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }]} returnKeyType="done" onSubmitEditing={sendCode} accessibilityLabel="Mobile number" />
+          ))}
+        </Row>
+        <View style={st.field}>
+          <T v="headline">Mobile number</T>
+          <Row gap="xs">
+            <View style={st.prefix}><T v="body">+91</T></View>
+            <TextInput ref={ref} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType="telephoneNumber" autoComplete="tel" placeholder="98765 43210"
+              placeholderTextColor={colors.mute} maxFontSizeMultiplier={maxFontScale} style={[st.input, st.grow]} returnKeyType="done" onSubmitEditing={sendCode} accessibilityLabel="Mobile number" />
           </Row>
         </View>
-        <Button title="Send code" onPress={sendCode} style={{ marginTop: 14 }} />
-        <T v="sm" style={{ textAlign: 'center', marginTop: 14 }}>
-          Or continue with <LinkText onPress={google}>Google</LinkText>
-        </T>
-        <T v="xs" mute style={{ textAlign: 'center', marginTop: 24 }}>
-          By continuing you agree to Pahun's terms and privacy policy.
-        </T>
+        <Button title="Send code" onPress={sendCode} />
+        <T v="callout" center>Or continue with <LinkText onPress={google}>Google</LinkText></T>
+        <Row gap="xs" style={st.centerRow}>
+          <T v="footnote" tone="mute">Terms & privacy</T>
+          <InfoInline />
+        </Row>
       </Body>
     </Screen>
   );
 }
+
+const InfoInline = () => <InfoButton title="Terms & privacy" body={INFO.terms} />;
+
+const st = StyleSheet.create({
+  grow: { flex: 1 },
+  logo: { width: '50%', height: size.avatarXl, alignSelf: 'center' },
+  roleImg: { width: size.avatarLg, height: size.avatarLg },
+  field: { gap: space.sm },
+  prefix: { minHeight: size.input, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: border.hairline, borderColor: colors.line, backgroundColor: colors.panel },
+  input: { ...type.body, minHeight: size.input, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: space.md },
+  otp: { ...type.title1, minHeight: size.input + space.md, textAlign: 'center', letterSpacing: space.md, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.md },
+  centerRow: { justifyContent: 'center' },
+});

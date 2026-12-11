@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
-import { colors, fonts } from '@/theme';
+import { border, colors, motion, radius, size, space, type } from '@/theme';
 
 type OverlayState = {
   sheet: ReactNode | null;
@@ -34,9 +34,9 @@ export function OverlayHost() {
     if (!msg) return;
     op.setValue(0);
     Animated.sequence([
-      Animated.timing(op, { toValue: 1, duration: 200, useNativeDriver: true }),
-      Animated.delay(2200),
-      Animated.timing(op, { toValue: 0, duration: 250, useNativeDriver: true }),
+      Animated.timing(op, { toValue: 1, duration: motion.fast, useNativeDriver: true }),
+      Animated.delay(motion.toast),
+      Animated.timing(op, { toValue: 0, duration: motion.base, useNativeDriver: true }),
     ]).start();
   }, [key, msg, op]);
 
@@ -45,17 +45,17 @@ export function OverlayHost() {
       <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={closeSheet} statusBarTranslucent>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <Pressable style={st.scrim} onPress={closeSheet} accessibilityLabel="Close" />
-          <View style={[st.pan, { paddingBottom: Math.max(22, ins.bottom + 8) }]}>
+          <View style={[st.pan, { paddingBottom: Math.max(space.xl, ins.bottom + space.sm) }]}>
             <View style={st.grab} />
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 4 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={st.content}>
               {sheet}
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
       </Modal>
       {msg && (
-        <Animated.View pointerEvents="none" style={[st.toast, { bottom: ins.bottom + 84, opacity: op }]} accessibilityLiveRegion="polite">
-          <Text style={{ color: colors.bg, fontFamily: fonts.medium, fontSize: 13.5 }}>{msg}</Text>
+        <Animated.View pointerEvents="none" style={[st.toast, { bottom: ins.bottom + size.touch * 2, opacity: op }]} accessibilityLiveRegion="polite">
+          <Text maxFontSizeMultiplier={1.4} style={[type.subhead, { color: colors.bg }]}>{msg}</Text>
         </Animated.View>
       )}
     </>
@@ -64,7 +64,8 @@ export function OverlayHost() {
 
 const st = StyleSheet.create({
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
-  pan: { marginTop: 'auto', backgroundColor: colors.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '86%', paddingHorizontal: 16, paddingTop: 8 },
-  grab: { width: 40, height: 4, borderRadius: 9, backgroundColor: colors.line, alignSelf: 'center', marginTop: 4, marginBottom: 10 },
-  toast: { position: 'absolute', left: 16, right: 16, backgroundColor: colors.ink, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 14 },
+  pan: { marginTop: 'auto', backgroundColor: colors.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: size.sheetMax, paddingHorizontal: size.screenPad, paddingTop: space.sm },
+  grab: { width: space.xxl + space.sm, height: space.xs, borderRadius: radius.pill, backgroundColor: colors.line, alignSelf: 'center', marginTop: space.xs, marginBottom: space.md },
+  content: { gap: space.lg, paddingBottom: space.xs },
+  toast: { position: 'absolute', left: size.screenPad, right: size.screenPad, backgroundColor: colors.ink, borderRadius: radius.md, paddingVertical: space.md, paddingHorizontal: space.lg, borderWidth: border.hairline, borderColor: colors.ink },
 });

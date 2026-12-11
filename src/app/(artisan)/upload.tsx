@@ -1,55 +1,54 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { toast } from '@/components/overlay';
 import { LangChip } from '@/components/SettingsScreen';
-import { Body, Button, Field, Foot, Header, Pill, Row, Screen, Segmented, T } from '@/components/ui';
+import { Body, Button, Field, Foot, Header, ListRow, List, Row, Screen, Segmented, T, Toggle } from '@/components/ui';
+import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { useT } from '@/i18n';
 import { dualPrice } from '@/lib/money';
+import { notifyFollowers } from '@/services/notifications';
 import { useApp } from '@/store/app';
-import { colors } from '@/theme';
+import { border, colors, radius, size, space } from '@/theme';
 
 /**
- * Add new work. Photos are uploaded to the backend, which runs background removal and
- * colour correction (production ML model to be chosen; see README) when "Auto-clean" is on.
+ * Add new work. On publish: the backend cleans the photos (if on) and, if "Tell my followers"
+ * is on, sends a push notification to every follower asking them to support and share.
  */
 export default function Upload() {
   const t = useT();
   const clean = useApp((s) => s.toggles.clean);
   const toggle = useApp((s) => s.toggle);
   const cur = useApp((s) => s.currency);
-  const [media, setMedia] = useState<{ uri: string; type: 'image' | 'video' }[]>([]);
+  const name = useApp((s) => s.displayName) || 'Artisan';
+  const addSent = useApp((s) => s.addSentUpdate);
+  const [media, setMedia] = useState<string[]>([]);
   const [title, setTitle] = useState('');
   const [story, setStory] = useState('');
-  const [style, setStyle] = useState('');
-  const [region, setRegion] = useState('');
   const [price, setPrice] = useState('');
   const [mode, setMode] = useState(0);
+  const [tell, setTell] = useState(true);
   const pr = +price.replace(/\D/g, '');
 
   const pick = async (camera: boolean) => {
     const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      toast('Allow access in Settings to add photos');
-      return;
-    }
+    if (!perm.granted) return toast('Allow access in Settings');
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images', 'videos'], quality: 0.85, allowsMultipleSelection: !camera, selectionLimit: 10, videoMaxDuration: 120 };
     const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    if (r.canceled) return;
-    setMedia((m) => [...m, ...r.assets.map((a) => ({ uri: a.uri, type: a.type === 'video' ? ('video' as const) : ('image' as const) }))].slice(0, 10));
-    toast(clean ? 'Added. Background removal and colour correction run when you publish.' : 'Photo added');
+    if (!r.canceled) setMedia((m) => [...m, ...r.assets.map((a) => a.uri)].slice(0, 10));
   };
 
-  const publish = () => {
-    if (!title.trim() || !pr || !media.length) {
-      toast('Add a photo, a title and a price');
-      return;
-    }
-    // TODO(api): POST /artisan/products with multipart media; server queues clean-up and moderation.
-    toast('Published. Followers will see it in their feed.');
+  const publish = async () => {
+    if (!title.trim() || !pr || !media.length) return toast('Add a photo, title and price');
+    // TODO(api): POST /artisan/products (multipart). Server queues photo clean-up and moderation.
+    if (tell) {
+      const r = await notifyFollowers({ title: name, body: `New: ${title.trim()} · Please support and share`, askToShare: true });
+      addSent({ id: String(Date.now()), text: `New: ${title.trim()}`, at: Date.now(), reached: r.sent });
+      toast(`Published · ${r.sent.toLocaleString('en-IN')} followers told`);
+    } else toast('Published');
     setMedia([]); setTitle(''); setStory(''); setPrice('');
     router.navigate('/dash');
   };
@@ -58,35 +57,33 @@ export default function Upload() {
     <Screen>
       <Header back={false} title={t('uploadT')} right={<LangChip />} />
       <Body>
-        <View style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, borderRadius: 14, backgroundColor: colors.panel, padding: 16, alignItems: 'center', gap: 10 }}>
-          {media.length ? (
-            <Row gap={8} style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
-              {media.map((m) => (
-                <Image key={m.uri} source={{ uri: m.uri }} style={{ width: 72, height: 72, borderRadius: 10, borderWidth: 3, borderColor: colors.bg }} contentFit="cover" />
-              ))}
-            </Row>
-          ) : (
-            <Image source={IMG.upload_thumb} style={{ width: 96, height: 96, borderRadius: 12, borderWidth: 3, borderColor: colors.bg }} />
-          )}
-          <Row gap={8}>
-            <Button small kind="ghost" icon="plus" title="Photos & video" onPress={() => pick(false)} style={{ backgroundColor: colors.bg }} />
-            <Button small kind="ghost" icon="eye" title="Camera" onPress={() => pick(true)} style={{ backgroundColor: colors.bg }} />
+        <View style={st.drop}>
+          <Row wrap gap="sm" style={st.center}>
+            {(media.length ? media.map((u) => ({ uri: u })) : [IMG.upload_thumb]).map((src, i) => <Image key={i} source={src} style={st.thumb} contentFit="cover" />)}
           </Row>
-          <T v="xs" mute>Up to 10 photos or videos</T>
+          <Row gap="sm">
+            <Button small kind="outline" icon="plus" title="Photos" onPress={() => pick(false)} />
+            <Button small kind="outline" icon="eye" title="Camera" onPress={() => pick(true)} />
+          </Row>
+          <T v="footnote" tone="mute">Up to 10</T>
         </View>
-        <Pressable onPress={() => toggle('clean')} style={{ flexDirection: 'row', gap: 6, marginVertical: 10 }} accessibilityRole="switch" accessibilityState={{ checked: clean }}>
-          <Pill text="Background removal" icon="wand" kind={clean ? 'outline' : 'panel'} />
-          <Pill text="Colour correction" icon="palette" kind={clean ? 'outline' : 'panel'} />
-        </Pressable>
-        <Field label="Craft title" value={title} onChangeText={setTitle} placeholder="e.g. Hand-painted Madhubani Tree of Life" />
-        <Field label="Craft story & heritage notes" value={story} onChangeText={setStory} multiline placeholder="Why you made it, what the symbols mean, how long it took…" />
-        <Field label="Style & GI tag" value={style} onChangeText={setStyle} placeholder="e.g. Madhubani painting · GI application 37" />
-        <Field label="Region & location" value={region} onChangeText={setRegion} placeholder="e.g. Ranti village, Madhubani, Bihar" />
-        <Field label="Price (₹)" value={price} onChangeText={setPrice} keyboardType="number-pad" placeholder="12000" hint={pr ? `Shown to patrons as ${dualPrice(pr, cur)}` : 'You are always paid in ₹'} />
-        <T v="sm" bold style={{ marginBottom: 6 }}>Sell as</T>
+        <Field label="Title" value={title} onChangeText={setTitle} placeholder="Tree of Life painting" />
+        <Field label="Story" info="Why you made it, what the symbols mean, how long it took." value={story} onChangeText={setStory} multiline />
+        <Field label="Price (₹)" info={INFO.paidInRupees} value={price} onChangeText={setPrice} keyboardType="number-pad" placeholder="12000" />
+        {pr > 0 && <T v="subhead" tone="mute">Patrons see {dualPrice(pr, cur)}</T>}
         <Segmented items={['Ready to ship', 'Made to order']} value={mode} onChange={setMode} />
+        <List>
+          <ListRow icon="wand" title="Clean up photos" right={<Toggle label="Clean up photos" value={clean} onChange={() => toggle('clean')} />} />
+          <ListRow icon="bell" title="Tell my followers" last right={<Toggle label="Tell my followers" value={tell} onChange={setTell} />} />
+        </List>
       </Body>
       <Foot inTabs><Button flex icon="upload" title={t('publish')} onPress={publish} /></Foot>
     </Screen>
   );
 }
+
+const st = StyleSheet.create({
+  center: { justifyContent: 'center' },
+  drop: { alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg, borderWidth: border.strong, borderStyle: 'dashed', borderColor: colors.line, backgroundColor: colors.panel },
+  thumb: { width: size.thumb + space.lg, height: size.thumb + space.lg, borderRadius: radius.md, borderWidth: border.ring, borderColor: colors.bg },
+});

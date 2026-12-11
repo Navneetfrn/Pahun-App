@@ -12,11 +12,12 @@
  *   POST /orders/:id/confirm-delivery-> patron confirms; the held transfer is released to the artisan
  */
 import express, { type Request, type Response } from 'express';
-import { requireUser, sendOtp, sign, type Authed } from './auth.js';
+import { requireUser, sendOtp, sign, userOf } from './auth.js';
 import { db, nextOrderId, uid, type Order, type Role } from './db.js';
 import { env } from './env.js';
 import { createHeldOrder, paymentTransfers, releaseTransfer, verifyCheckoutSignature, verifyWebhook } from './razorpay.js';
 import { shipOrder, trackAwb } from './shiprocket.js';
+import { sendPush } from './push.js';
 
 const app = express();
 
@@ -65,14 +66,67 @@ app.post('/auth/otp/verify', wrap(async (req, res) => {
   if (!u) {
     u = { id: uid(), phone, role, name: role === 'artisan' ? 'New artisan' : 'New patron' };
     db.users.set(u.id, u);
+    // Artisans get a shop record straight away; it can sell once verified and a Razorpay linked account exists.
+    if (role === 'artisan') db.artisans.set(u.id, { id: u.id, userId: u.id, name: u.name, razorpayAccountId: '', pickupLocation: '', verified: false });
   }
   res.json({ token: sign(u), role: u.role, name: u.name });
 }));
 
 app.delete('/me', requireUser, wrap(async (req, res) => {
-  const u = (req as Authed).user;
+  const u = userOf(req);
   u.deletedAt = Date.now(); // a scheduled job purges personal data after open orders settle
   res.json({ ok: true });
+}));
+
+/* ---------- follows & push ---------- */
+app.post('/me/push-token', requireUser, (req, res) => {
+  const u = userOf(req);
+  const token = String(req.body.token ?? '');
+  if (!/^Expo(nent)?PushToken\[.+\]$/.test(token)) return res.status(400).json({ error: 'Invalid push token' });
+  if (!db.pushTokens.has(u.id)) db.pushTokens.set(u.id, new Set());
+  db.pushTokens.get(u.id)!.add(token);
+  res.json({ ok: true });
+});
+
+app.post('/artisans/:id/follow', requireUser, (req, res) => {
+  const id = String(req.params.id);
+  if (!db.artisans.has(id)) return res.status(404).json({ error: 'Artisan not found' });
+  if (!db.follows.has(id)) db.follows.set(id, new Set());
+  db.follows.get(id)!.add(userOf(req).id);
+  res.json({ ok: true, followers: db.follows.get(id)!.size });
+});
+
+app.delete('/artisans/:id/follow', requireUser, (req, res) => {
+  db.follows.get(String(req.params.id))?.delete(userOf(req).id);
+  res.json({ ok: true });
+});
+
+app.get('/me/following', requireUser, (req, res) => {
+  const uid = userOf(req).id;
+  res.json({ artisans: [...db.follows.entries()].filter(([, s]) => s.has(uid)).map(([id]) => id) });
+});
+
+app.get('/artisan/followers', requireUser, (req, res) => {
+  const artisan = [...db.artisans.values()].find((a) => a.userId === userOf(req).id);
+  if (!artisan) return res.status(403).json({ error: 'Not an artisan account' });
+  const ids = [...(db.follows.get(artisan.id) ?? [])];
+  res.json({ count: ids.length, followers: ids.map((id) => ({ id, name: db.users.get(id)?.name })) });
+});
+
+/** Artisan -> push to all followers. Rate-limited to one update per artisan per 12 hours. */
+const lastSent = new Map<string, number>();
+app.post('/artisan/notify-followers', requireUser, wrap(async (req, res) => {
+  const artisan = [...db.artisans.values()].find((a) => a.userId === userOf(req).id);
+  if (!artisan) return res.status(403).json({ error: 'Not an artisan account' });
+  if (Date.now() - (lastSent.get(artisan.id) ?? 0) < 12 * 3600_000) return res.status(429).json({ error: 'One update every 12 hours' });
+  const title = String(req.body.title ?? artisan.name).slice(0, 60);
+  const body = String(req.body.body ?? '').slice(0, 140);
+  if (!body) return res.status(400).json({ error: 'Write a short update' });
+  const url = req.body.askToShare ? `/share/${artisan.id}` : req.body.productId ? `/product/${req.body.productId}` : `/artisan/${artisan.id}`;
+  const tokens = [...(db.follows.get(artisan.id) ?? [])].flatMap((uid) => [...(db.pushTokens.get(uid) ?? [])]);
+  const sent = await sendPush(tokens.map((to) => ({ to, title, body, data: { url }, channelId: 'updates' })));
+  lastSent.set(artisan.id, Date.now());
+  res.json({ sent });
 }));
 
 /* ---------- orders & payments ---------- */
@@ -93,7 +147,7 @@ app.post('/orders', requireUser, wrap(async (req, res) => {
   }));
   const rz = await createHeldOrder({ amountPaise, receipt: id, transfers });
   const order: Order = {
-    id, patronId: (req as Authed).user.id, items, amountPaise, artisanPaise: transfers.reduce((n, t) => n + t.amountPaise, 0),
+    id, patronId: userOf(req).id, items, amountPaise, artisanPaise: transfers.reduce((n, t) => n + t.amountPaise, 0),
     gift: req.body.gift ?? null, status: 'created', razorpayOrderId: rz.id, address: req.body.address,
   };
   db.orders.set(id, order);
@@ -102,7 +156,7 @@ app.post('/orders', requireUser, wrap(async (req, res) => {
 
 app.post('/payments/verify', requireUser, wrap(async (req, res) => {
   const o = db.orders.get(req.body.pahunOrderId);
-  if (!o || o.patronId !== (req as Authed).user.id) return res.status(404).json({ error: 'Order not found' });
+  if (!o || o.patronId !== userOf(req).id) return res.status(404).json({ error: 'Order not found' });
   if (o.razorpayOrderId !== req.body.razorpay_order_id || !verifyCheckoutSignature(req.body.razorpay_order_id, req.body.razorpay_payment_id, req.body.razorpay_signature)) {
     return res.status(400).json({ error: 'Payment could not be verified' });
   }
@@ -120,7 +174,7 @@ async function release(o: Order) {
 
 app.post('/orders/:id/confirm-delivery', requireUser, wrap(async (req, res) => {
   const o = db.orders.get(String(req.params.id));
-  if (!o || o.patronId !== (req as Authed).user.id) return res.status(404).json({ error: 'Order not found' });
+  if (!o || o.patronId !== userOf(req).id) return res.status(404).json({ error: 'Order not found' });
   if (!['shipped', 'delivered'].includes(o.status)) return res.status(409).json({ error: 'Order has not shipped yet' });
   await release(o);
   res.json({ released: true });

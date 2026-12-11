@@ -8,6 +8,7 @@ import { Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fra
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat';
 import { OverlayHost } from '@/components/overlay';
+import { listenForNotificationTaps } from '@/services/notifications';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
 
@@ -22,6 +23,10 @@ export default function RootLayout() {
   useEffect(() => {
     // The native splash is a plain #EFECE4 screen; the animated logo video takes over in src/app/index.tsx.
     if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  useEffect(() => {
+    if (ready) return listenForNotificationTaps();
   }, [ready]);
 
   if (!ready) return null;

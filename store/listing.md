@@ -29,7 +29,8 @@ Pahun means "honoured guest" in Maithili. It is a home for India's artisans and 
 
 FOR PATRONS
 • Explore crafts across India by art form, region or GI tag, with a map of where each craft lives and how many artisans still practise it.
-• Follow artisans like you follow friends. Watch the story behind each piece: why it was made, what its symbols mean and how it was made, day by day.
+• Follow artisans like you follow friends. Get a notification when they add new work, then support them or share it in one tap.
+• Watch the story behind each piece: why it was made, what its symbols mean and how it was made, day by day.
 • Buy now, pre-order a piece made just for you, or send it as a gift with a message and a printed story card.
 • Your payment is held safely by Pahun until you confirm delivery, then released to the artisan.
 • Share an artisan's story on WhatsApp, Instagram, X or Facebook with their own link (pahun.in/name) and see how far your shares travel.
@@ -40,6 +41,7 @@ FOR ARTISANS
 • Use Pahun in your own language: 16 Indian languages are available.
 • Add new work from your phone; photos are cleaned up automatically.
 • See orders, held payments and payouts in one place. Pahun books courier pickups for you.
+• See your followers and send them an update when you add new work, asking them to support and share.
 • Thank the patrons who share your work, announce fairs and run classes.
 
 Every artisan on Pahun is verified by a visit from our team.
@@ -59,8 +61,8 @@ First release.
 `store/screenshots/` holds web-preview captures of the main screens as a guide for which
 screens to show. Replace them with captures from a real device or simulator
 (`xcrun simctl io booted screenshot` on iPhone 18 Pro Max simulator, or Android emulator).
-Suggested order: Explore, artisan profile, story of a piece, checkout with held payment,
-share card, artisan dashboard.
+Suggested order: Following, Explore, artisan profile, story of a piece, checkout with held
+payment, share card, artisan Followers page.
 
 ## App Privacy (App Store) and Data safety (Google Play)
 
@@ -74,6 +76,7 @@ Data collected, linked to the user, not used for tracking:
 | Purchase history | Orders and delivery |
 | Payment info | Handled by Razorpay; Pahun does not store card numbers |
 | Customer support messages | Support |
+| Device push token | Notifications about followed artisans and orders |
 | Messages between patrons and artisans | App functionality |
 
 - No third-party advertising or tracking SDKs. Answer "No" to App Tracking Transparency.

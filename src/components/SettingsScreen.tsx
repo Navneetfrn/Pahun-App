@@ -1,168 +1,157 @@
-import { Alert, Linking, Pressable, View } from 'react-native';
-import { Image } from 'expo-image';
+import { Alert, Linking, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
-import { LANGS, useT } from '@/i18n';
+import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
+import { LANGS, useT } from '@/i18n';
 import { RATES, type Currency } from '@/lib/money';
 import { deleteAccount, signOutRemote } from '@/services/auth';
 import { config } from '@/services/config';
 import { useApp, type ToggleKey } from '@/store/app';
-import { colors } from '@/theme';
+import { colors, radius, size, space } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { LangGrid } from './LangGrid';
 import { closeSheet, openSheet, toast } from './overlay';
-import { Avatar, Body, Card, Chip, Header, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
+import { Avatar, Body, Card, Chip, Col, Header, Heading, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
 
-export function openLanguagePicker() {
-  const Picker = () => {
-    const lang = useApp((s) => s.artisanLang);
-    const setLang = useApp((s) => s.setLang);
-    return (
-      <View>
-        <T v="h3" style={{ marginTop: 4 }}>App language</T>
-        <T v="sm" mute style={{ marginBottom: 10 }}>Choose the language for your Pahun screens. Patron messages are translated into it for you.</T>
-        <LangGrid value={lang} onPick={(c) => { setLang(c); closeSheet(); toast(`${LANGS[c].n} · ${LANGS[c].e}`); }} />
-        <T v="xs" mute style={{ marginTop: 10 }}>Draft translations; each needs a native speaker's review.</T>
-      </View>
-    );
-  };
-  openSheet(<Picker />);
+function LanguageSheet() {
+  const lang = useApp((s) => s.artisanLang);
+  const setLang = useApp((s) => s.setLang);
+  return (
+    <>
+      <Heading text="App language" info={INFO.languages} />
+      <LangGrid value={lang} onPick={(c) => { setLang(c); closeSheet(); toast(`${LANGS[c].n} · ${LANGS[c].e}`); }} />
+    </>
+  );
 }
+export const openLanguagePicker = () => openSheet(<LanguageSheet />);
 
 export function LangChip() {
   const lang = useApp((s) => s.artisanLang);
   return (
-    <Pressable onPress={openLanguagePicker} accessibilityLabel="App language" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.tint, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 }}>
-      <Icon name="globe" size={14} color={colors.red} />
-      <T v="xs" red bold>{LANGS[lang].n}</T>
+    <Pressable onPress={openLanguagePicker} accessibilityRole="button" accessibilityLabel="App language" style={st.lang}>
+      <Icon name="globe" size={size.iconSm} color={colors.red} />
+      <T v="caption" tone="red">{LANGS[lang].n}</T>
     </Pressable>
   );
 }
 
-function openCurrency() {
-  const C = () => {
-    const cur = useApp((s) => s.currency);
-    const setCurrency = useApp((s) => s.setCurrency);
-    return (
-      <View>
-        <T v="h3" style={{ marginTop: 4 }}>Second currency for prices</T>
-        <Row gap={8} style={{ flexWrap: 'wrap' }}>
-          {(Object.keys(RATES) as Currency[]).map((k) => <Chip key={k} text={k} on={k === cur} onPress={() => { setCurrency(k); closeSheet(); toast(`Prices now show ${k} and ₹`); }} />)}
-        </Row>
-        <T v="xs" mute style={{ marginTop: 10 }}>Artisans are always paid in ₹. Rates update daily.</T>
-      </View>
-    );
-  };
-  openSheet(<C />);
+function CurrencySheet() {
+  const cur = useApp((s) => s.currency);
+  const setCurrency = useApp((s) => s.setCurrency);
+  return (
+    <>
+      <Heading text="Second currency" info={INFO.paidInRupees} />
+      <Row wrap gap="sm">
+        {(Object.keys(RATES) as Currency[]).map((k) => <Chip key={k} text={k} on={k === cur} onPress={() => { setCurrency(k); closeSheet(); }} />)}
+      </Row>
+    </>
+  );
 }
 
 export function SettingsScreen() {
-  const st = useApp();
+  const st0 = useApp();
   const t = useT();
-  const pat = st.role === 'patron';
-  const soon = (l: string) => () => toast(`${l} connects to your account once the backend is live`);
+  const pat = st0.role === 'patron';
+  const soon = (l: string) => () => toast(`${l}: available at launch`);
 
-  const tg = (k: ToggleKey, l: string, sub?: string, last?: boolean) => (
-    <ListRow title={l} sub={sub} last={last} right={<Toggle label={l} value={st.toggles[k]} onChange={() => st.toggle(k)} />} />
-  );
-  const soc = (k: ToggleKey, i: IconName, l: string) => (
-    <ListRow icon={i} title={l} right={<Row gap={8}><T v="xs" red={!st.toggles[k]} mute={st.toggles[k]}>{st.toggles[k] ? 'Connected' : 'Link account'}</T><Toggle label={l} value={st.toggles[k]} onChange={() => st.toggle(k)} /></Row>} />
-  );
+  const tg = (k: ToggleKey, l: string, last?: boolean) => <ListRow title={l} last={last} right={<Toggle label={l} value={st0.toggles[k]} onChange={() => st0.toggle(k)} />} />;
+  const soc = (k: ToggleKey, i: IconName, l: string, last?: boolean) => <ListRow icon={i} title={l} last={last} right={<Toggle label={l} value={st0.toggles[k]} onChange={() => st0.toggle(k)} />} />;
 
   const logout = async () => {
     await signOutRemote();
-    st.signOut();
+    st0.signOut();
     router.replace('/welcome');
   };
-  // Required by the App Store and Play: users can delete their account from inside the app.
+  // Both stores require that users can delete their account from inside the app.
   const confirmDelete = () =>
-    Alert.alert('Delete your account?', 'Your profile, follows and saved details are removed. Open orders are completed first and records we must keep by law are retained.', [
+    Alert.alert('Delete your account?', 'Your profile and saved details are removed. Open orders finish first.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => {
-        try { await deleteAccount(); st.signOut(); router.replace('/welcome'); toast('Your account is scheduled for deletion'); }
+        try { await deleteAccount(); st0.signOut(); router.replace('/welcome'); toast('Account scheduled for deletion'); }
         catch (e) { toast((e as Error).message); }
       } },
     ]);
   const switchView = () => {
-    st.switchRole();
+    st0.switchRole();
     const role = useApp.getState().role;
     router.replace(role === 'patron' ? '/explore' : '/dash');
-    toast('Now viewing as ' + (role === 'patron' ? 'patron' : 'artisan'));
+    toast(`Now viewing as ${role}`);
   };
 
   return (
     <Screen>
-      <Header back={false} title={pat ? 'Settings' : t('settings')} right={pat ? undefined : <LangChip />} />
+      <Header back={false} title={pat ? 'Profile' : t('profile')} right={pat ? undefined : <LangChip />} />
       <Body>
-        <Card onPress={soon('Edit profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Avatar src={IMG[pat ? 'maya' : 'ananya_av']} size={56} />
-          <View style={{ flex: 1 }}>
-            <T bold style={{ fontSize: 16 }}>{st.displayName}</T>
-            <T v="xs" mute>{pat ? 'Patron · Heritage guardian' : 'Artisan · Verification visit pending'}</T>
-            <T v="xs" red>Edit profile</T>
-          </View>
-          <Icon name="right" size={16} color={colors.mute} />
+        <Card row onPress={soon('Edit profile')}>
+          <Avatar src={IMG[pat ? 'maya' : 'ananya_av']} size="lg" />
+          <Col gap="xxs" style={st.grow}>
+            <T v="headline">{st0.displayName}</T>
+            <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}</T>
+          </Col>
+          <Icon name="right" size={size.iconSm} color={colors.mute} />
         </Card>
 
-        <T v="h3">Connect social accounts (for amplification)</T>
+        <Heading text="Social accounts" info={INFO.share} />
         <List>
           {soc('ig', 'insta', 'Instagram')}
-          {soc('wa', 'wa', 'WhatsApp Business')}
-          {soc('x', 'xl', 'X / Twitter')}
-          {soc('fb', 'fb', 'Facebook & Pinterest')}
+          {soc('wa', 'wa', 'WhatsApp')}
+          {soc('x', 'xl', 'X')}
+          {soc('fb', 'fb', 'Facebook', true)}
         </List>
 
-        <T v="h3">Preferences</T>
+        <Heading text="Preferences" />
         <List>
-          {tg('notif', 'Notifications', 'Push, SMS, order updates, live mela alerts')}
-          {!pat && <ListRow icon="globe" title={t('lang')} sub="16 Indian languages · captions and messages follow this" right={<Pill text={LANGS[st.artisanLang].n} />} chevron onPress={openLanguagePicker} />}
-          {pat && <ListRow icon="wallet" title="Second currency for prices" sub="Artisans are always paid in ₹" right={<Pill text={st.currency} />} chevron onPress={openCurrency} />}
-          {tg('impact', pat ? 'Artisan impact notifications' : 'Patron share notifications', 'Weekly summary', !pat ? false : false)}
+          {tg('notif', 'Notifications')}
+          {!pat && <ListRow icon="globe" title={t('lang')} right={<Pill text={LANGS[st0.artisanLang].n} />} chevron onPress={openLanguagePicker} />}
+          {pat && <ListRow icon="wallet" title="Second currency" right={<Pill text={st0.currency} />} chevron onPress={() => openSheet(<CurrencySheet />)} />}
           {pat ? (
             <>
-              {tg('wall', 'Show me on patron walls', 'Artisans can thank you publicly')}
-              {tg('fsee', 'Friends see who I follow', undefined, true)}
+              {tg('wall', 'Show me on patron walls')}
+              {tg('fsee', 'Friends see who I follow', true)}
             </>
           ) : (
-            tg('clean', 'Auto-clean photos', 'Background removal and colour correction', true)
+            <ListRow icon="wand" title="Auto-clean photos" last right={<Toggle label="Auto-clean photos" value={st0.toggles.clean} onChange={() => st0.toggle('clean')} />} />
           )}
         </List>
 
-        <T v="h3">{pat ? 'Addresses & payments' : 'Payouts & pickup'}</T>
+        <Heading text={pat ? 'Addresses & payments' : 'Payouts & pickup'} />
         <List>
           {pat ? (
             <>
-              <ListRow icon="home" title="Saved addresses" sub="Add a delivery address" chevron onPress={soon('Saved addresses')} />
-              <ListRow icon="card" title="Saved payments" sub="Managed securely by Razorpay" chevron last onPress={soon('Saved payments')} />
+              <ListRow icon="home" title="Saved addresses" chevron onPress={soon('Saved addresses')} />
+              <ListRow icon="card" title="Saved payments" chevron last onPress={soon('Saved payments')} />
             </>
           ) : (
             <>
-              <ListRow icon="bank" title="Payout account" sub="Bank account for Razorpay Route payouts · paid in ₹" chevron onPress={soon('Payout account')} />
-              <ListRow icon="truck" title="Pickup address" sub="Where the courier collects your parcels" chevron onPress={soon('Pickup address')} />
-              <ListRow icon="shield" title="Verification status" sub="Visit pending · GI-tag craft" chevron last onPress={soon('Verification')} />
+              <ListRow icon="bank" title="Payouts" chevron onPress={() => router.push('/payouts')} />
+              <ListRow icon="truck" title="Pickup address" chevron onPress={soon('Pickup address')} />
+              <ListRow icon="shield" title="Verification" chevron last onPress={soon('Verification')} />
             </>
           )}
         </List>
 
-        <T v="h3">Support & legal</T>
+        <Heading text="Support" />
         <List>
           <ListRow icon="users" title={pat ? 'Switch to artisan view' : 'Switch to patron view'} chevron onPress={switchView} />
-          <ListRow icon="help" title="Help centre" sub={config.supportEmail} chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
-          <ListRow icon="file" title="Terms of service" chevron onPress={() => Linking.openURL(config.termsUrl)} />
-          <ListRow icon="shield" title="Privacy policy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
-          <ListRow icon="x" title="Delete my account" sub="Removes your profile and data" chevron onPress={confirmDelete} />
-          <Pressable onPress={logout} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}>
-            <Icon name="logout" color={colors.red} />
-            <T v="sm" bold red>Log out</T>
-          </Pressable>
+          <ListRow icon="help" title="Help" chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
+          <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
+          <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
+          <ListRow icon="x" title="Delete account" chevron onPress={confirmDelete} />
+          <ListRow icon="logout" iconColor={colors.red} title="Log out" last onPress={logout} />
         </List>
 
-        <View style={{ alignItems: 'center', marginTop: 18 }}>
-          <Image source={IMG.icon} style={{ width: 56, height: 56, borderRadius: 13 }} accessibilityLabel="Pahun app icon" />
-          <T v="xs" mute style={{ marginTop: 6 }}>pahun.in · version {Constants.expoConfig?.version}{config.demoMode ? ' · demo data' : ''}</T>
-        </View>
+        <Col gap="xs" style={st.center}>
+          <Avatar src={IMG.icon} size="lg" />
+          <T v="footnote" tone="mute">pahun.in · v{Constants.expoConfig?.version}{config.demoMode ? ' · demo' : ''}</T>
+        </Col>
       </Body>
     </Screen>
   );
 }
+
+const st = StyleSheet.create({
+  grow: { flex: 1 },
+  center: { alignItems: 'center' },
+  lang: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.tint, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: size.buttonSmall - space.sm },
+});

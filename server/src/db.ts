@@ -47,6 +47,10 @@ export const db = {
     ['vase', { id: 'vase', artisanId: 'rameshwar', name: 'Blue pottery vase pair', inr: 3750, weightKg: 2.5, dims: [35, 30, 30] }],
   ]),
   orders: new Map<string, Order>(),
+  /** artisanId -> set of patron user ids */
+  follows: new Map<string, Set<string>>(),
+  /** userId -> Expo push tokens (one per device) */
+  pushTokens: new Map<string, Set<string>>(),
 };
 
 let seq = 2050;

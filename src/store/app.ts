@@ -36,6 +36,8 @@ type AppState = {
   reminders: Record<string, boolean>;
   subscribed: boolean;
   thanksSent: number;
+  sentUpdates: { id: string; text: string; at: number; reached: number }[];
+  addSentUpdate: (u: { id: string; text: string; at: number; reached: number }) => void;
 
   signIn: (role: Role, name?: string) => void;
   signOut: () => void;
@@ -65,7 +67,7 @@ export const useApp = create<AppState>()(
       artisanLang: 'en',
       currency: 'USD',
       toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true },
-      follows: {},
+      follows: { ananya: true, rameshwar: true },
       cart: [],
       gift: null,
       patronOrders: [{ id: 'PH-2041', items: ['tree'], gift: false, stage: 2, awb: 'IN829104', createdAt: Date.parse('2026-12-01') }],
@@ -74,6 +76,8 @@ export const useApp = create<AppState>()(
       reminders: {},
       subscribed: false,
       thanksSent: 0,
+      sentUpdates: [{ id: 's1', text: 'New Radha Krishna canvas is ready', at: Date.parse('2026-12-02'), reached: 1840 }],
+      addSentUpdate: (u) => set((s) => ({ sentUpdates: [u, ...s.sentUpdates] })),
 
       signIn: (role, name) => set({ signedIn: true, role, displayName: name ?? (role === 'patron' ? 'Maya Sharma' : 'Ananya Devi') }),
       signOut: () => set({ signedIn: false, cart: [] }),

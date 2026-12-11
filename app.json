@@ -57,7 +57,8 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
         "android.permission.ACCESS_FINE_LOCATION",
@@ -114,6 +115,14 @@
           "photosPermission": "Pahun needs your photos so artisans can add pictures and videos of their work.",
           "cameraPermission": "Pahun uses the camera so artisans can photograph their work.",
           "microphonePermission": "Pahun uses the microphone when artisans record a video of their craft."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#B83A24",
+          "defaultChannel": "updates",
+          "icon": "./assets/notification-icon.png"
         }
       ]
     ],

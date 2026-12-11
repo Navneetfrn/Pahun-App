@@ -1,30 +1,119 @@
 /**
- * Pahun design tokens.
- * Colour decision (Dec 2026): only the main red, the off-white ground, the panel beige
- * and a dark neutral for text. Everything else is a tint of these.
+ * Pahun design system: the ONE place for colours, fonts, type sizes, spacing, radii and
+ * component sizes. Screens and components must read from here and never hard-code values.
+ *
+ * Sizes follow platform guidance so the app is easy to read and tap:
+ *  - Apple HIG: 17 pt body text, 44 × 44 pt minimum tap target, support Dynamic Type.
+ *  - Material 3 / Google Play: 16 sp body text, 48 × 48 dp minimum tap target, support font scaling.
+ * We use the larger of the two where they differ, so one scale works on both.
  */
+import { Platform, type TextStyle } from 'react-native';
+
+/* ---------- colour ----------
+ * Decision (Dec 2026): only the main red, the off-white background, the panel beige and a
+ * dark neutral for text. Everything else is a tint of these four.
+ */
+const base = { red: '#B83A24', bg: '#F7F5F0', panel: '#EFECE4', ink: '#1D222B' } as const;
+
 export const colors = {
-  red: '#B83A24', // main actions, highlights
-  redDark: '#9F3420', // pressed state (red mixed with ink)
-  bg: '#F7F5F0', // app background and cards
-  panel: '#EFECE4', // panels, secondary surfaces
-  ink: '#1D222B', // text
-  mute: '#6A6E73', // secondary text (ink at ~64% on bg)
-  line: '#DCDAD5', // hairlines (ink at ~13% on bg)
-  tint: '#F1E3DC', // red at ~10% on bg
-  onRed: '#F7F5F0',
-  scrim: 'rgba(0,0,0,0.4)',
+  ...base,
+  redPressed: '#9F3420', // red mixed with ink
+  mute: '#5E6268', // secondary text; 5.9:1 on bg (WCAG AA)
+  line: '#DCDAD5', // hairlines and borders
+  tint: '#F1E3DC', // red at ~10% on bg: selected states, notes
+  onRed: base.bg, // text and icons on red
+  scrim: 'rgba(29,34,43,0.45)', // behind sheets
+  overlay: 'rgba(29,34,43,0.8)', // text over photos
 } as const;
 
+/* ---------- fonts ---------- */
 export const fonts = {
-  body: 'Inter_400Regular',
+  regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
-  serif: 'Fraunces_600SemiBold',
+  serif: 'Fraunces_600SemiBold', // brand moments: welcome, names, cards
   serifMedium: 'Fraunces_500Medium',
-  label: 'Montserrat_600SemiBold',
+  label: 'Montserrat_600SemiBold', // tagline-style labels
 } as const;
 
-export const radius = { sm: 8, md: 10, lg: 14, xl: 20, pill: 99 } as const;
-export const space = (n: number) => n * 4;
+/* ---------- type scale ----------
+ * Names follow Apple's text styles. Sizes are the platform defaults at standard text size;
+ * users' larger-text settings scale them (capped by maxFontScale so layouts hold).
+ */
+const body = Platform.select({ ios: 17, default: 16 });
+const t = (fontSize: number, lineHeight: number, fontFamily: string, extra: TextStyle = {}): TextStyle => ({ fontSize, lineHeight, fontFamily, color: colors.ink, ...extra });
+
+export const type = {
+  largeTitle: t(34, 41, fonts.serif), // screen hero titles (welcome)
+  title1: t(28, 34, fonts.serif), // artisan/patron names on profile pages
+  title2: t(22, 28, fonts.semibold), // screen titles in headers
+  title3: t(20, 25, fonts.semibold), // section headings
+  headline: t(body, body + 5, fonts.semibold), // card titles, list titles, buttons
+  body: t(body, body + 5, fonts.regular), // paragraphs
+  callout: t(16, 21, fonts.regular), // secondary paragraphs
+  subhead: t(15, 20, fonts.regular), // list subtitles, metadata
+  footnote: t(13, 18, fonts.regular), // small print, captions under images
+  caption: t(12, 16, fonts.medium), // badges and counts; the smallest text we use
+  stat: t(24, 30, fonts.bold), // numbers in stat boxes
+  price: t(20, 25, fonts.bold, { color: colors.red }),
+  label: t(13, 18, fonts.label, { letterSpacing: 1 }),
+} as const;
+export type TypeName = keyof typeof type;
+
+/** Larger-text support: allow scaling up to 1.6× before layouts would break. */
+export const maxFontScale = 1.6;
+
+/* ---------- spacing (4-pt grid) ---------- */
+export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+
+/* ---------- radii ---------- */
+export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
+
+/* ---------- component sizes ---------- */
+export const size = {
+  touch: 48, // minimum tap target (Material 48 dp ≥ Apple 44 pt)
+  button: 52, // primary button height
+  buttonSmall: 44, // compact button (still meets Apple's 44 pt)
+  input: 52,
+  iconSm: 18,
+  icon: 24,
+  iconLg: 28,
+  info: 18, // the ⓘ info button glyph; its tap area is still `touch`
+  avatarSm: 40,
+  avatar: 48,
+  avatarLg: 64,
+  avatarXl: 96, // profile pages
+  thumb: 64, // list thumbnails
+  tabCenter: 56, // the highlighted centre tab
+  hCard: 168, // width of cards in horizontal scrollers
+  badge: 20, // count badge on icons
+  sheetMax: '88%', // bottom sheet max height
+  screenPad: space.lg,
+  cardPad: space.md,
+} as const;
+
+/** Image heights so every picture of the same kind is the same size. */
+export const imageHeight = {
+  hero: 220, // top image of a product/craft/artisan page
+  cover: 160, // profile cover photo
+  banner: 180, // feature cards (mela, class)
+  tile: 112, // grid tiles
+  card: 96, // horizontal scroller cards
+  strip: 96, // map strip
+} as const;
+
+/** Grid: two columns with a standard gap. */
+export const grid = { gap: space.md, half: '48.4%' as const } as const;
+
+export const border = { hairline: 1, strong: 1.5, selected: 2, ring: 3 } as const;
+
+export const shadow = {
+  card: { shadowColor: base.ink, shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  raised: { shadowColor: base.ink, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+} as const;
+
+export const motion = { fast: 150, base: 250, toast: 2400 } as const;
+
+export const theme = { colors, fonts, type, space, radius, size, imageHeight, grid, border, shadow, motion, maxFontScale } as const;
+export default theme;

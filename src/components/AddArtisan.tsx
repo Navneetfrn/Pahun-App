@@ -1,22 +1,16 @@
-import { View } from 'react-native';
+import { INFO } from '@/data/copy';
 import { closeSheet, openSheet, toast } from './overlay';
-import { Button, Field, T } from './ui';
+import { Button, Field, Heading } from './ui';
 
-/** Patrons can nominate an artisan they know; Pahun asks consent and books a verification visit. */
+/** Patrons nominate an artisan they know; Pahun asks consent and books a verification visit. */
 export function openAddArtisan() {
   openSheet(
-    <View>
-      <T v="h3" style={{ marginTop: 4 }}>Add an artisan you know</T>
+    <>
+      <Heading text="Add an artisan you know" info={INFO.addArtisan} />
       <Field label="Name" />
       <Field label="Craft and village" />
-      <Field label="Their phone (we ask consent first)" keyboardType="phone-pad" />
-      <Button
-        title="Send for a verification visit"
-        onPress={() => {
-          closeSheet();
-          toast('Thank you. Our team will contact them for consent and a visit.');
-        }}
-      />
-    </View>,
+      <Field label="Their phone" keyboardType="phone-pad" />
+      <Button title="Send for verification" onPress={() => { closeSheet(); toast('Thank you. We will contact them.'); }} />
+    </>,
   );
 }

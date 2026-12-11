@@ -1,3 +1,7 @@
+/**
+ * Pahun UI kit. Every size, colour and font comes from '@/theme'.
+ * Screens compose these components and should not need their own style numbers.
+ */
 import { type ReactNode } from 'react';
 import {
   Pressable,
@@ -7,122 +11,161 @@ import {
   Text,
   TextInput,
   View,
+  type DimensionValue,
   type PressableProps,
   type StyleProp,
   type TextInputProps,
   type TextProps,
-  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius } from '@/theme';
+import { border, colors, fonts, grid, imageHeight, maxFontScale, radius, shadow, size, space, type, type TypeName } from '@/theme';
 import { Icon, type IconName } from './Icon';
+import { openSheet } from './overlay';
 
-/* ---------- text ---------- */
-type TVariant = 'body' | 'sm' | 'xs' | 'b' | 'h1' | 'h2' | 'h3' | 'serif' | 'label';
-const tStyles: Record<TVariant, TextStyle> = {
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.ink },
-  sm: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.ink },
-  xs: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.ink },
-  b: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 21, color: colors.ink },
-  h1: { fontFamily: fonts.serif, fontSize: 26, lineHeight: 32, color: colors.ink },
-  h2: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 23, color: colors.ink },
-  h3: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21, color: colors.ink, marginTop: 18, marginBottom: 8 },
-  serif: { fontFamily: fonts.serif, fontSize: 19, lineHeight: 23, color: colors.ink },
-  label: { fontFamily: fonts.label, fontSize: 12, letterSpacing: 1, color: colors.ink },
-};
-export function T({ v = 'body', mute, bold, red, style, ...p }: TextProps & { v?: TVariant; mute?: boolean; bold?: boolean; red?: boolean }) {
+/* ================= text ================= */
+type Tone = 'ink' | 'mute' | 'red' | 'onRed';
+const toneColor: Record<Tone, string> = { ink: colors.ink, mute: colors.mute, red: colors.red, onRed: colors.onRed };
+
+/** Text in one of the theme's type styles. */
+export function T({ v = 'body', tone = 'ink', center, style, ...p }: TextProps & { v?: TypeName; tone?: Tone; center?: boolean }) {
+  return <Text maxFontSizeMultiplier={maxFontScale} {...p} style={[type[v], { color: toneColor[tone] }, center && st.center, style]} />;
+}
+
+/* ================= info button ================= */
+/**
+ * The small "i" button that sits right against a heading, like a ® mark.
+ * Anything longer than about 8 words goes behind it instead of on the screen.
+ */
+export function InfoButton({ title, body }: { title: string; body: ReactNode }) {
   return (
-    <Text
-      {...p}
-      style={[tStyles[v], bold && { fontFamily: fonts.semibold }, mute && { color: colors.mute }, red && { color: colors.red }, style]}
-    />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`More about ${title}`}
+      hitSlop={(size.touch - size.info) / 2}
+      onPress={() =>
+        openSheet(
+          <View style={st.gapSm}>
+            <T v="title3">{title}</T>
+            {typeof body === 'string' ? <T v="body">{body}</T> : body}
+          </View>,
+        )
+      }
+      style={st.info}
+    >
+      <Text maxFontSizeMultiplier={1.2} style={st.infoGlyph}>i</Text>
+    </Pressable>
   );
 }
 
-/* ---------- layout ---------- */
-export function Row({ style, gap = 10, ...p }: { style?: StyleProp<ViewStyle>; gap?: number; children?: ReactNode }) {
-  return <View {...p} style={[{ flexDirection: 'row', alignItems: 'center', gap }, style]} />;
-}
-export function Col({ style, gap = 10, ...p }: { style?: StyleProp<ViewStyle>; gap?: number; children?: ReactNode }) {
-  return <View {...p} style={[{ gap }, style]} />;
-}
-export const Grow = () => <View style={{ flex: 1 }} />;
-
-export function Body({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+/** Heading with an optional info button tucked against it. */
+export function Heading({ text, info, v = 'title3', right, style }: { text: string; info?: string; v?: TypeName; right?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ padding: 16, paddingBottom: 28 }, style]} keyboardShouldPersistTaps="handled">
+    <View style={[st.heading, style]}>
+      <View style={[st.headingText, st.grow]}>
+        <T v={v} style={st.shrink}>{text}</T>
+        {info && <InfoButton title={text} body={info} />}
+      </View>
+      {right}
+    </View>
+  );
+}
+
+/* ================= layout ================= */
+export function Row({ children, style, gap = 'md', align = 'center', wrap }: { children?: ReactNode; style?: StyleProp<ViewStyle>; gap?: keyof typeof space; align?: ViewStyle['alignItems']; wrap?: boolean }) {
+  return <View style={[st.row, { gap: space[gap], alignItems: align }, wrap && st.wrap, style]}>{children}</View>;
+}
+export function Col({ children, style, gap = 'md' }: { children?: ReactNode; style?: StyleProp<ViewStyle>; gap?: keyof typeof space }) {
+  return <View style={[{ gap: space[gap] }, style]}>{children}</View>;
+}
+export const Spacer = () => <View style={st.grow} />;
+
+/** Two-column grid; wrap each child in <Half>. */
+export function Grid({ children }: { children: ReactNode }) {
+  return <View style={st.grid}>{children}</View>;
+}
+export function Half({ children }: { children: ReactNode }) {
+  return <View style={st.half}>{children}</View>;
+}
+
+/** Horizontal scroller that bleeds to the screen edges. Children get the card width. */
+export function HScroll({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.bleed} contentContainerStyle={st.hscroll}>
+      {children}
+    </ScrollView>
+  );
+}
+export function HItem({ children }: { children: ReactNode }) {
+  return <View style={st.hitem}>{children}</View>;
+}
+
+export function Body({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView style={st.grow} contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   );
 }
 
-export function Screen({ children, edges = ['top'] }: { children: ReactNode; edges?: ('top' | 'bottom')[] }) {
+export function Screen({ children, bottom }: { children: ReactNode; bottom?: boolean }) {
   const ins = useSafeAreaInsets();
+  return <View style={[st.screen, { paddingTop: ins.top, paddingBottom: bottom ? ins.bottom : 0 }]}>{children}</View>;
+}
+
+/** Top bar: back button, title (+ info), right-side actions. */
+export function Header({ title, info, back = true, right, left }: { title?: string; info?: string; back?: boolean; right?: ReactNode; left?: ReactNode }) {
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: edges.includes('top') ? ins.top : 0, paddingBottom: edges.includes('bottom') ? ins.bottom : 0 }}>
-      {children}
+    <View style={st.header}>
+      {back && <IconButton name="back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
+      {left}
+      <View style={[st.headingText, st.grow]}>
+        {!!title && <T v="title2" numberOfLines={1} style={st.shrink}>{title}</T>}
+        {!!title && info && <InfoButton title={title} body={info} />}
+      </View>
+      {right}
     </View>
   );
 }
 
-export function Header({ title, sub, back = true, right, left, border = true }: { title?: string; sub?: string; back?: boolean; right?: ReactNode; left?: ReactNode; border?: boolean }) {
-  return (
-    <Row style={[s.head, !border && { borderBottomWidth: 0 }]}>
-      {back && <IconButton name="back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
-      {left}
-      <View style={{ flex: 1 }}>
-        {!!title && <T v="h2">{title}</T>}
-        {!!sub && <T v="sm" mute>{sub}</T>}
-      </View>
-      {right}
-    </Row>
-  );
-}
-
-/** Bottom action bar. Pass `inTabs` when the screen sits above the tab bar (which already handles the home indicator). */
+/** Bottom action bar. `inTabs` when the screen sits above the tab bar. */
 export function Foot({ children, inTabs }: { children: ReactNode; inTabs?: boolean }) {
   const ins = useSafeAreaInsets();
-  return <Row style={[s.foot, { paddingBottom: inTabs ? 10 : Math.max(14, ins.bottom) }]}>{children}</Row>;
+  return <View style={[st.foot, { paddingBottom: inTabs ? space.md : Math.max(space.lg, ins.bottom) }]}>{children}</View>;
 }
 
-/* ---------- controls ---------- */
-type BtnKind = 'primary' | 'outline' | 'ghost';
-export function Button({ title, onPress, kind = 'primary', icon, small, full, flex, disabled, style }: { title: string; onPress?: () => void; kind?: BtnKind; icon?: IconName; small?: boolean; full?: boolean; flex?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+/* ================= controls ================= */
+type BtnKind = 'primary' | 'outline' | 'soft';
+const btnKind = { primary: 'primary', outline: 'outline', soft: 'soft' } as const;
+const btnPressed = { primary: 'primaryPressed', outline: 'outlinePressed', soft: 'softPressed' } as const;
+
+export function Button({ title, onPress, kind = 'primary', icon, small, flex, disabled, accessibilityLabel }: { title: string; onPress?: () => void; kind?: BtnKind; icon?: IconName; small?: boolean; flex?: boolean; disabled?: boolean; accessibilityLabel?: string }) {
   const fg = kind === 'primary' ? colors.onRed : kind === 'outline' ? colors.red : colors.ink;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
-        s.btn,
-        kind === 'primary' && { backgroundColor: pressed ? colors.redDark : colors.red },
-        kind === 'outline' && { backgroundColor: pressed ? colors.tint : colors.bg, borderWidth: 1.5, borderColor: colors.red },
-        kind === 'ghost' && { backgroundColor: pressed ? colors.line : colors.panel },
-        small && { minHeight: 36, paddingHorizontal: 12 },
-        full && { alignSelf: 'stretch' },
-        flex && { flex: 1 },
-        disabled && { opacity: 0.5 },
-        style,
-      ]}
+      style={({ pressed }) => [st.btn, small && st.btnSmall, st[btnKind[kind]], pressed && st[btnPressed[kind]], flex && st.grow, disabled && st.disabled]}
     >
-      {icon && <Icon name={icon} size={16} color={fg} />}
-      <Text style={{ color: fg, fontFamily: fonts.semibold, fontSize: small ? 13 : 14.5 }}>{title}</Text>
+      {icon && <Icon name={icon} size={size.iconSm} color={fg} />}
+      <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={[type.headline, { color: fg }]}>{title}</Text>
     </Pressable>
   );
 }
 
-export function IconButton({ name, label, onPress, badge, color }: { name: IconName; label: string; onPress?: () => void; badge?: number; color?: string }) {
+export function IconButton({ name, label, onPress, badge, color = colors.ink }: { name: IconName; label: string; onPress?: () => void; badge?: number; color?: string }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={({ pressed }) => [s.ib, pressed && { backgroundColor: '#0000000d' }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [st.iconBtn, pressed && st.pressedBg]}>
       <Icon name={name} color={color} />
       {!!badge && (
-        <View style={s.dot}>
-          <Text style={{ color: colors.onRed, fontSize: 10, fontFamily: fonts.semibold }}>{badge}</Text>
+        <View style={st.badge}>
+          <Text maxFontSizeMultiplier={1.2} style={[type.caption, { color: colors.onRed }]}>{badge}</Text>
         </View>
       )}
     </Pressable>
@@ -131,87 +174,94 @@ export function IconButton({ name, label, onPress, badge, color }: { name: IconN
 
 export function LinkText({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
   return (
-    <Text accessibilityRole="link" onPress={onPress} style={{ color: colors.red, fontFamily: fonts.semibold }}>
+    <Text accessibilityRole="link" onPress={onPress} maxFontSizeMultiplier={maxFontScale} style={[type.headline, { color: colors.red }]}>
       {children}
     </Text>
   );
 }
 
-export function Card({ children, style, onPress, selected }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: PressableProps['onPress']; selected?: boolean }) {
-  const st = [s.card, selected && { borderColor: colors.red, borderWidth: 1.5, backgroundColor: colors.tint }, style];
-  if (!onPress) return <View style={st}>{children}</View>;
+type CardTone = 'bg' | 'panel' | 'tint';
+const cardBg: Record<CardTone, string> = { bg: colors.bg, panel: colors.panel, tint: colors.tint };
+export function Card({ children, onPress, selected, tone = 'bg', row, flush, center }: { children: ReactNode; onPress?: PressableProps['onPress']; selected?: boolean; tone?: CardTone; row?: boolean; flush?: boolean; center?: boolean }) {
+  const s = [st.card, { backgroundColor: cardBg[tone] }, row && st.cardRow, flush && st.flush, center && st.cardCenter, selected && st.selected];
+  if (!onPress) return <View style={s}>{children}</View>;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [st, pressed && { opacity: 0.85 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s, pressed && st.pressed]}>
       {children}
     </Pressable>
   );
 }
 
-export function Pill({ text, kind = 'tint', icon }: { text: string; kind?: 'tint' | 'outline' | 'solid' | 'panel'; icon?: IconName }) {
-  const bg = { tint: colors.tint, outline: 'transparent', solid: colors.red, panel: colors.panel }[kind];
+type PillKind = 'tint' | 'outline' | 'solid' | 'panel';
+const pillStyle = { tint: 'pillTint', outline: 'pillOutline', solid: 'pillSolid', panel: 'pillPanel' } as const;
+export function Pill({ text, kind = 'tint', icon }: { text: string; kind?: PillKind; icon?: IconName }) {
   const fg = kind === 'solid' ? colors.onRed : colors.red;
   return (
-    <Row gap={4} style={[s.pill, { backgroundColor: bg }, kind === 'outline' && { borderWidth: 1, borderColor: colors.red }]}>
-      {icon && <Icon name={icon} size={13} color={fg} />}
-      <Text style={{ color: fg, fontSize: 11.5, fontFamily: fonts.semibold }}>{text}</Text>
-    </Row>
+    <View style={[st.pill, st[pillStyle[kind]]]}>
+      {icon && <Icon name={icon} size={size.iconSm - 4} color={fg} />}
+      <Text maxFontSizeMultiplier={1.3} style={[type.caption, { color: fg }]}>{text}</Text>
+    </View>
   );
 }
 
-export function Note({ children, style, center, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; center?: boolean; onPress?: () => void }) {
-  const C = onPress ? Pressable : View;
-  return <C onPress={onPress} style={[s.note, center && { alignItems: 'center' }, style]}>{children}</C>;
+export function Note({ children, onPress, tone = 'tint' }: { children: ReactNode; onPress?: () => void; tone?: 'tint' | 'panel' }) {
+  const s = [st.note, { backgroundColor: cardBg[tone] }];
+  return onPress ? <Pressable accessibilityRole="button" onPress={onPress} style={s}>{children}</Pressable> : <View style={s}>{children}</View>;
 }
 
 export function UnderlineTabs({ items, value, onChange }: { items: string[]; value: number; onChange: (i: number) => void }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabs} contentContainerStyle={{ gap: 16, paddingHorizontal: 16 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[st.bleed, st.tabs]} contentContainerStyle={st.tabsInner}>
       {items.map((x, i) => (
-        <Pressable key={x} accessibilityRole="tab" accessibilityState={{ selected: value === i }} onPress={() => onChange(i)} style={[s.tab, value === i && { borderBottomColor: colors.red }]}>
-          <Text style={{ fontSize: 13, fontFamily: value === i ? fonts.semibold : fonts.body, color: value === i ? colors.red : colors.mute }}>{x}</Text>
+        <Pressable key={x} accessibilityRole="tab" accessibilityState={{ selected: value === i }} onPress={() => onChange(i)} style={[st.tab, value === i && st.tabOn]}>
+          <T v={value === i ? 'headline' : 'subhead'} tone={value === i ? 'red' : 'mute'}>{x}</T>
         </Pressable>
       ))}
     </ScrollView>
   );
 }
 
-export function Segmented({ items, value, onChange, style }: { items: string[]; value: number; onChange: (i: number) => void; style?: StyleProp<ViewStyle> }) {
+export function Segmented({ items, value, onChange }: { items: string[]; value: number; onChange: (i: number) => void }) {
   return (
-    <Row gap={2} style={[s.seg, style]}>
+    <View style={st.seg}>
       {items.map((x, i) => (
-        <Pressable key={x} accessibilityRole="tab" accessibilityState={{ selected: value === i }} onPress={() => onChange(i)} style={[s.segB, value === i && { backgroundColor: colors.red }]}>
-          <Text style={{ fontSize: 12.5, textAlign: 'center', fontFamily: value === i ? fonts.semibold : fonts.body, color: value === i ? colors.onRed : colors.ink }}>{x}</Text>
+        <Pressable key={x} accessibilityRole="tab" accessibilityState={{ selected: value === i }} onPress={() => onChange(i)} style={[st.segItem, value === i && st.segOn]}>
+          <T v="subhead" tone={value === i ? 'onRed' : 'ink'} center numberOfLines={1} style={value === i && st.semibold}>{x}</T>
         </Pressable>
       ))}
-    </Row>
+    </View>
   );
 }
 
 export function Chip({ text, on, onPress }: { text: string; on?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, on && { backgroundColor: colors.red, borderColor: colors.red }]}>
-      <Text style={{ fontSize: 13, fontFamily: on ? fonts.semibold : fonts.body, color: on ? colors.onRed : colors.ink }}>{text}</Text>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[st.chip, on && st.chipOn]}>
+      <T v="subhead" tone={on ? 'onRed' : 'ink'} style={on && st.semibold}>{text}</T>
     </Pressable>
   );
 }
 
-export function List({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[s.list, style]}>{children}</View>;
+export function List({ children }: { children: ReactNode }) {
+  return <View style={st.list}>{children}</View>;
 }
 
-export function ListRow({ icon, img, title, sub, right, onPress, chevron, last }: { icon?: IconName; img?: ImageSource; title: string; sub?: string; right?: ReactNode; onPress?: () => void; chevron?: boolean; last?: boolean }) {
-  const C = onPress ? Pressable : View;
-  return (
-    <C onPress={onPress} style={[s.lrow, last && { borderBottomWidth: 0 }]}>
-      {icon && <Icon name={icon} />}
-      {img && <Image source={img} style={s.av} />}
-      <View style={{ flex: 1 }}>
-        <T v="sm" bold>{title}</T>
-        {!!sub && <T v="xs" mute>{sub}</T>}
+export function ListRow({ icon, img, title, sub, right, onPress, chevron, last, iconColor }: { icon?: IconName; img?: ImageSource; title: string; sub?: string; right?: ReactNode; onPress?: () => void; chevron?: boolean; last?: boolean; iconColor?: string }) {
+  const content = (
+    <>
+      {icon && <Icon name={icon} color={iconColor} />}
+      {img && <Avatar src={img} size="sm" />}
+      <View style={st.grow}>
+        <T v="headline" numberOfLines={2}>{title}</T>
+        {!!sub && <T v="subhead" tone="mute" numberOfLines={1}>{sub}</T>}
       </View>
       {right}
-      {chevron && <Icon name="right" size={16} color={colors.mute} />}
-    </C>
+      {chevron && <Icon name="right" size={size.iconSm} color={colors.mute} />}
+    </>
+  );
+  return onPress ? (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [st.lrow, last && st.noBorder, pressed && st.pressedBg]}>{content}</Pressable>
+  ) : (
+    <View style={[st.lrow, last && st.noBorder]}>{content}</View>
   );
 }
 
@@ -219,61 +269,156 @@ export function Toggle({ value, onChange, label }: { value: boolean; onChange: (
   return <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.red, false: colors.line }} thumbColor={colors.bg} ios_backgroundColor={colors.line} />;
 }
 
-export function Field({ label, hint, ...p }: TextInputProps & { label: string; hint?: string }) {
+export function Field({ label, info, ...p }: TextInputProps & { label: string; info?: string }) {
   return (
-    <View style={{ gap: 5, marginBottom: 12 }}>
-      <T v="sm" bold>{label}</T>
-      <TextInput placeholderTextColor={colors.mute} {...p} style={[s.inp, p.multiline && { minHeight: 76, textAlignVertical: 'top' }, p.style]} />
-      {!!hint && <T v="xs" mute>{hint}</T>}
+    <View style={st.field}>
+      <Heading text={label} info={info} v="headline" />
+      <TextInput placeholderTextColor={colors.mute} maxFontSizeMultiplier={maxFontScale} accessibilityLabel={label} {...p} style={[st.input, p.multiline && st.inputMulti, p.style]} />
     </View>
   );
 }
 
-export function Avatar({ src, size = 44, square }: { src: ImageSource; size?: number; square?: boolean }) {
-  return <Image source={src} style={{ width: size, height: size, borderRadius: square ? 8 : size / 2, backgroundColor: colors.panel }} contentFit="cover" />;
+/* ================= media ================= */
+type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
+const avatarPx: Record<AvatarSize, number> = { sm: size.avatarSm, md: size.avatar, lg: size.avatarLg, xl: size.avatarXl };
+export function Avatar({ src, size: s = 'md', ring }: { src: ImageSource; size?: AvatarSize; ring?: boolean }) {
+  const px = avatarPx[s];
+  return <Image source={src} style={[{ width: px, height: px, borderRadius: px / 2 }, st.panelBg, ring && st.ring]} contentFit="cover" />;
 }
 
-export function Hero({ src, height = 190, title, sub, tag, play, rounded = true, onPress, children }: { src: ImageSource; height?: number; title?: string; sub?: string; tag?: string; play?: boolean; rounded?: boolean; onPress?: () => void; children?: ReactNode }) {
+/** A photo at one of the theme's standard heights. */
+export function Photo({ src, h = 'hero', w = '100%', rounded = true, label }: { src: ImageSource; h?: keyof typeof imageHeight; w?: DimensionValue; rounded?: boolean; label?: string }) {
+  return <Image source={src} accessibilityLabel={label} style={[{ width: w, height: imageHeight[h] }, rounded && st.rounded, st.panelBg]} contentFit="cover" transition={150} />;
+}
+
+/** Square list thumbnail. */
+export function Thumb({ src }: { src: ImageSource }) {
+  return <Image source={src} style={st.thumb} contentFit="cover" />;
+}
+
+/** Photo with a title over a dark gradient. */
+export function Hero({ src, h = 'banner', title, sub, tag, play, rounded = true, onPress, children }: { src: ImageSource; h?: keyof typeof imageHeight; title?: string; sub?: string; tag?: string; play?: boolean; rounded?: boolean; onPress?: () => void; children?: ReactNode }) {
   const C = onPress ? Pressable : View;
   return (
-    <C onPress={onPress} style={{ borderRadius: rounded ? radius.lg : 0, overflow: 'hidden', height }}>
+    <C onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} style={[{ height: imageHeight[h] }, rounded && st.rounded, st.clip]}>
       <Image source={src} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
       {(title || sub) && (
-        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.8)']} style={s.heroOv}>
-          {!!title && <Text style={{ color: colors.onRed, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 20 }}>{title}</Text>}
-          {!!sub && <Text style={{ color: colors.onRed, fontSize: 11.5, fontFamily: fonts.body, marginTop: 2 }}>{sub}</Text>}
+        <LinearGradient colors={['transparent', colors.overlay]} style={st.heroOv}>
+          {!!title && <T v="headline" tone="onRed" numberOfLines={2}>{title}</T>}
+          {!!sub && <T v="footnote" tone="onRed" numberOfLines={2}>{sub}</T>}
         </LinearGradient>
       )}
-      {!!tag && <View style={{ position: 'absolute', top: 10, left: 10 }}><Pill text={tag} kind="solid" /></View>}
-      {play && (
-        <View style={s.play}>
-          <Icon name="play" color={colors.onRed} />
-        </View>
-      )}
+      {!!tag && <View style={st.heroTag}><Pill text={tag} kind="solid" /></View>}
+      {play && <View style={st.play}><Icon name="play" color={colors.onRed} /></View>}
       {children}
     </C>
   );
 }
 
-export const s = StyleSheet.create({
-  head: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.bg },
-  foot: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.bg },
-  btn: { minHeight: 46, paddingHorizontal: 16, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  ib: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', top: 4, right: 4, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  card: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: 12 },
-  pill: { alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 3, borderRadius: radius.pill },
-  note: { backgroundColor: colors.tint, borderRadius: 12, padding: 12 },
-  tabs: { flexGrow: 0, marginHorizontal: -16, borderBottomWidth: 1, borderBottomColor: colors.line },
-  tab: { paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  seg: { backgroundColor: colors.panel, borderRadius: radius.pill, padding: 3 },
-  segB: { flex: 1, paddingVertical: 8, paddingHorizontal: 6, borderRadius: radius.pill },
-  chip: { paddingHorizontal: 13, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.bg },
-  list: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, overflow: 'hidden' },
-  lrow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.line },
-  av: { width: 40, height: 40, borderRadius: 20 },
-  inp: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.bg, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, fontFamily: fonts.body, color: colors.ink },
-  heroOv: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 40, paddingHorizontal: 12, paddingBottom: 12 },
-  play: { position: 'absolute', left: '50%', top: '42%', width: 52, height: 52, marginLeft: -26, marginTop: -26, borderRadius: 26, backgroundColor: '#000000aa', alignItems: 'center', justifyContent: 'center' },
-  grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+/** Image tile for grids and scrollers: photo + title + subtitle. */
+export function Tile({ src, title, sub, badge, onPress, fallback, h = 'tile' }: { src?: ImageSource; title: string; sub?: string; badge?: string; onPress?: () => void; fallback?: string; h?: keyof typeof imageHeight }) {
+  return (
+    <Card flush onPress={onPress}>
+      <View style={st.clipTop}>
+        {src ? <Photo src={src} h={h} rounded={false} /> : <View style={[st.fallback, { height: imageHeight[h] }]}><T v="title3" tone="mute">{fallback ?? title}</T></View>}
+      </View>
+      {!!badge && <View style={st.tileBadge}><Pill text={badge} kind="solid" /></View>}
+      <View style={st.tileText}>
+        <T v="headline" numberOfLines={2}>{title}</T>
+        {!!sub && <T v="footnote" tone="mute" numberOfLines={1}>{sub}</T>}
+      </View>
+    </Card>
+  );
+}
+
+/** Number + label box used on dashboards and profiles. */
+export function Stat({ value, label, icon, onPress }: { value: string; label: string; icon?: IconName; onPress?: () => void }) {
+  const inner = (
+    <>
+      {icon && <Icon name={icon} color={colors.red} />}
+      <T v="stat" numberOfLines={1} adjustsFontSizeToFit>{value}</T>
+      <T v="footnote" tone="mute" center numberOfLines={2}>{label}</T>
+    </>
+  );
+  return onPress ? (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [st.card, st.stat, pressed && st.pressed]}>{inner}</Pressable>
+  ) : (
+    <View style={[st.card, st.stat]}>{inner}</View>
+  );
+}
+
+/* ================= styles ================= */
+const st = StyleSheet.create({
+  center: { textAlign: 'center' },
+  semibold: { fontFamily: fonts.semibold },
+  grow: { flex: 1 },
+  shrink: { flexShrink: 1 },
+  row: { flexDirection: 'row' },
+  wrap: { flexWrap: 'wrap' },
+  gapSm: { gap: space.sm },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  body: { padding: size.screenPad, paddingBottom: space.xxl, gap: space.lg },
+  bleed: { marginHorizontal: -size.screenPad, flexGrow: 0 },
+  hscroll: { paddingHorizontal: size.screenPad, gap: space.md },
+  hitem: { width: size.hCard },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: grid.gap },
+  half: { width: grid.half },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch + space.md, paddingHorizontal: space.sm, paddingVertical: space.xs, borderBottomWidth: border.hairline, borderBottomColor: colors.line, backgroundColor: colors.bg },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  headingText: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xxs, flexShrink: 1 },
+  info: { width: size.info, height: size.info, borderRadius: size.info / 2, borderWidth: border.strong, borderColor: colors.red, alignItems: 'center', justifyContent: 'center', marginTop: space.xxs },
+  infoGlyph: { fontFamily: fonts.bold, fontSize: size.info * 0.6, lineHeight: size.info * 0.72, color: colors.red },
+  foot: { flexDirection: 'row', gap: space.md, paddingHorizontal: size.screenPad, paddingTop: space.md, borderTopWidth: border.hairline, borderTopColor: colors.line, backgroundColor: colors.bg },
+  btn: { minHeight: size.button, paddingHorizontal: space.lg, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  btnSmall: { minHeight: size.buttonSmall, paddingHorizontal: space.md },
+  primary: { backgroundColor: colors.red },
+  primaryPressed: { backgroundColor: colors.redPressed },
+  outline: { backgroundColor: colors.bg, borderWidth: border.strong, borderColor: colors.red },
+  outlinePressed: { backgroundColor: colors.tint },
+  soft: { backgroundColor: colors.panel },
+  softPressed: { backgroundColor: colors.line },
+  disabled: { opacity: 0.5 },
+  iconBtn: { width: size.touch, height: size.touch, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  pressedBg: { backgroundColor: colors.panel },
+  pressed: { opacity: 0.85 },
+  badge: { position: 'absolute', top: space.xs, right: space.xs, minWidth: size.badge, height: size.badge, borderRadius: radius.pill, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  card: { borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.lg, padding: size.cardPad, gap: space.xs, backgroundColor: colors.bg, ...shadow.card },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  cardCenter: { alignItems: 'center' },
+  flush: { padding: 0, gap: 0 },
+  selected: { borderColor: colors.red, borderWidth: border.selected, backgroundColor: colors.tint },
+  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xxs, borderRadius: radius.pill },
+  pillTint: { backgroundColor: colors.tint },
+  pillPanel: { backgroundColor: colors.panel },
+  pillSolid: { backgroundColor: colors.red },
+  pillOutline: { borderWidth: border.hairline, borderColor: colors.red },
+  note: { borderRadius: radius.md, padding: space.md, gap: space.xs },
+  tabs: { borderBottomWidth: border.hairline, borderBottomColor: colors.line },
+  tabsInner: { paddingHorizontal: size.screenPad, gap: space.xl },
+  tab: { minHeight: size.touch, justifyContent: 'center', borderBottomWidth: border.selected, borderBottomColor: 'transparent' },
+  tabOn: { borderBottomColor: colors.red },
+  seg: { flexDirection: 'row', backgroundColor: colors.panel, borderRadius: radius.pill, padding: space.xs, gap: space.xxs },
+  segItem: { flex: 1, minHeight: size.buttonSmall - space.xs, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill },
+  segOn: { backgroundColor: colors.red },
+  chip: { minHeight: size.buttonSmall, justifyContent: 'center', paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: border.hairline, borderColor: colors.line, backgroundColor: colors.bg },
+  chipOn: { backgroundColor: colors.red, borderColor: colors.red },
+  list: { backgroundColor: colors.bg, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.lg, overflow: 'hidden' },
+  lrow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: size.touch + space.md, borderBottomWidth: border.hairline, borderBottomColor: colors.line },
+  noBorder: { borderBottomWidth: 0 },
+  field: { gap: space.sm },
+  input: { ...type.body, minHeight: size.input, borderWidth: border.hairline, borderColor: colors.line, backgroundColor: colors.bg, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.md },
+  inputMulti: { minHeight: size.input * 2, textAlignVertical: 'top' },
+  panelBg: { backgroundColor: colors.panel },
+  ring: { borderWidth: border.ring, borderColor: colors.bg },
+  rounded: { borderRadius: radius.lg },
+  clip: { overflow: 'hidden' },
+  clipTop: { overflow: 'hidden', borderTopLeftRadius: radius.lg - 1, borderTopRightRadius: radius.lg - 1 },
+  thumb: { width: size.thumb, height: size.thumb, borderRadius: radius.sm, backgroundColor: colors.panel },
+  heroOv: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: space.xxl, paddingHorizontal: space.md, paddingBottom: space.md, gap: space.xxs },
+  heroTag: { position: 'absolute', top: space.md, left: space.md },
+  play: { position: 'absolute', alignSelf: 'center', top: '35%', width: size.touch + space.sm, height: size.touch + space.sm, borderRadius: radius.pill, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },
+  fallback: { backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
+  tileBadge: { position: 'absolute', top: space.sm, right: space.sm },
+  tileText: { padding: space.md, gap: space.xxs },
+  stat: { flex: 1, alignItems: 'center', paddingVertical: space.md },
 });

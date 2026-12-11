@@ -12,15 +12,16 @@ end before the backend is live ("demo mode").
 | Path | What it is |
 |---|---|
 | `src/app/` | Screens (Expo Router: every file is a screen) |
-| `src/app/(patron)/` | Patron tabs: Explore, Learn, Melas & Meets, Impact, Profile |
-| `src/app/(artisan)/` | Artisan tabs: Home (dashboard), Upload, Patrons (thank-you cards), Payouts, Profile |
+| `src/app/(patron)/` | Patron tabs: Explore, Learn, **Following** (centre), Melas, Profile |
+| `src/app/(artisan)/` | Artisan tabs: Home, Upload, **Followers** (centre), Melas, Profile |
 | `src/app/index.tsx` | Animated splash (the founder's logo video) |
 | `src/app/[slug].tsx` | Share links: `https://pahun.in/<artisan>` opens that artisan's profile |
 | `src/components/` | UI kit, icons, sheets and toasts |
 | `src/services/` | API client, OTP sign-in, Razorpay checkout, Shiprocket calls |
 | `src/i18n/` | 16 artisan-side languages (**draft translations, need native review**) |
 | `src/data/` | Sample content from the prototype |
-| `src/theme/` | Colours and type: `#B83A24` red, `#F7F5F0` background, `#EFECE4` panels, `#1D222B` text |
+| `src/theme/` | **The design system**: colours, fonts, type scale, spacing, radii, sizes. See [DESIGN.md](DESIGN.md) |
+| `src/data/copy.ts` | Longer explanations shown behind the ⓘ info buttons |
 | `assets/` | App icon (tasselled "p"), Android adaptive icon, splash video, logo, sample photos |
 | `server/` | Node API starter: OTP, Razorpay Route held payments, Shiprocket, webhooks |
 | `store/` | Store listing draft, privacy answers, screenshot guide |
@@ -63,6 +64,17 @@ app's `.env`.
 The server keeps data in memory. Before launch, swap `server/src/db.ts` for a real database
 (Postgres on Supabase, Neon or AWS RDS) and host the API (Render, Railway, Fly.io or AWS).
 
+## Following and push notifications
+
+- Patrons follow artisans. The **Following** tab is their profile page: who they follow, updates
+  from those artisans (each with Support and Share buttons), their sharing impact and orders.
+- The artisan's **Followers** tab shows their follower count and list, a Thank button per
+  follower, and **Notify followers**, which pushes an update to every follower's phone.
+- Publishing new work has a "Tell my followers" switch (on by default) that sends a push asking
+  followers to support and share. Tapping the notification opens the share screen.
+- Server: `POST /artisans/:id/follow`, `POST /me/push-token`, `POST /artisan/notify-followers`
+  (sent through the Expo push service, at most one update per artisan every 12 hours).
+
 ## How money moves (Razorpay Route)
 
 1. Patron taps Pay. The server creates a Razorpay order with a **transfer to the artisan's
@@ -101,7 +113,7 @@ These can't be created from code. Items marked **before store submission** block
 - [ ] **SMS OTP provider** (MSG91, Twilio Verify or similar) and **DLT registration** of the sender ID and template (required for SMS in India).
 - [ ] Google sign-in: OAuth client IDs for iOS and Android (Google Cloud console), if you keep the Google button.
 - [ ] Media storage and CDN for artisan photos and videos (S3 or Cloudflare R2), and the background-removal model for the photo tool.
-- [ ] Push notifications: Apple push key and Firebase project (add later with `expo-notifications`).
+- [ ] Push notifications: an Apple push key (APNs) and a Firebase project for Android (FCM). Upload both with `npx eas-cli@latest credentials`. Optional `EXPO_ACCESS_TOKEN` on the server for secured push.
 
 ### Website (pahun.in)
 
