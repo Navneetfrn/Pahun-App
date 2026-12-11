@@ -43,6 +43,8 @@ type AppState = {
   currency: Currency;
   toggles: Record<ToggleKey, boolean>;
   follows: Record<string, boolean>;
+  /** Recorded lessons this person has opened with a contribution. */
+  unlocked: Record<string, boolean>;
   cart: string[];
   gift: { productId: string; recipient: string; message: string } | null;
   patronOrders: PatronOrder[];
@@ -73,6 +75,7 @@ type AppState = {
   setCurrency: (c: Currency) => void;
   toggle: (k: ToggleKey) => void;
   toggleFollow: (id: string) => void;
+  unlock: (lessonId: string) => void;
   addToCart: (id: string) => void;
   removeFromCart: (i: number) => void;
   clearCart: () => void;
@@ -95,6 +98,7 @@ export const useApp = create<AppState>()(
       currency: 'USD',
       toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true },
       follows: { ananya: true, rameshwar: true },
+      unlocked: {},
       cart: [],
       gift: null,
       patronOrders: [{ id: 'PH-2041', items: ['tree'], gift: false, stage: 2, awb: 'IN829104', createdAt: Date.parse('2026-12-01') }],
@@ -128,6 +132,7 @@ export const useApp = create<AppState>()(
       setCurrency: (currency) => set({ currency }),
       toggle: (k) => set((s) => ({ toggles: { ...s.toggles, [k]: !s.toggles[k] } })),
       toggleFollow: (id) => set((s) => ({ follows: { ...s.follows, [id]: !s.follows[id] } })),
+      unlock: (lessonId) => set((s) => ({ unlocked: { ...s.unlocked, [lessonId]: true } })),
       addToCart: (id) => set((s) => ({ cart: [...s.cart, id] })),
       removeFromCart: (i) => set((s) => ({ cart: s.cart.filter((_, j) => j !== i) })),
       clearCart: () => set({ cart: [], gift: null }),

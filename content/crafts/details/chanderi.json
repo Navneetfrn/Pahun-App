@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Chanderi_sari"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/chanderi.jpg",
+   "credit": "Fæ",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/50398299@N08/16424806232"
+  }
+ ]
 }

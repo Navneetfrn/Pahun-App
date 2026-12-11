@@ -71,7 +71,8 @@
    "status": "Widely practised",
    "sc": "g",
    "tags": [],
-   "summary": "Tie-dyed ikat saris where the pattern is dyed into the thread before weaving."
+   "summary": "Tie-dyed ikat saris where the pattern is dyed into the thread before weaving.",
+   "photo": "img/sambalpuri.jpg"
   },
   {
    "id": "tarakasi",
@@ -193,7 +194,8 @@
    "status": "Endangered",
    "sc": "r",
    "tags": [],
-   "summary": "Paintings made with a thick castor-oil paste, drawn with a metal stick."
+   "summary": "Paintings made with a thick castor-oil paste, drawn with a metal stick.",
+   "photo": "img/rogan.jpg"
   },
   {
    "id": "patola",
@@ -205,7 +207,8 @@
    "status": "Endangered",
    "sc": "r",
    "tags": [],
-   "summary": "Double ikat silk where both warp and weft are dyed before weaving."
+   "summary": "Double ikat silk where both warp and weft are dyed before weaving.",
+   "photo": "img/patola.jpg"
   },
   {
    "id": "kutchembroidery",
@@ -234,7 +237,8 @@
    "tags": [
     "tribal"
    ],
-   "summary": "White stick-figure paintings of village life on earth walls."
+   "summary": "White stick-figure paintings of village life on earth walls.",
+   "photo": "img/warli.jpg"
   },
   {
    "id": "paithani",
@@ -246,7 +250,8 @@
    "status": "Practised",
    "sc": "g",
    "tags": [],
-   "summary": "Silk saris with gold borders and peacock and parrot motifs."
+   "summary": "Silk saris with gold borders and peacock and parrot motifs.",
+   "photo": "img/paithani.jpg"
   },
   {
    "id": "gond",
@@ -260,7 +265,8 @@
    "tags": [
     "tribal"
    ],
-   "summary": "Dotted and lined paintings of the forest, animals and spirits."
+   "summary": "Dotted and lined paintings of the forest, animals and spirits.",
+   "photo": "img/gond.jpg"
   },
   {
    "id": "chanderi",
@@ -272,7 +278,8 @@
    "status": "Practised",
    "sc": "g",
    "tags": [],
-   "summary": "Sheer, light saris with small gold motifs."
+   "summary": "Sheer, light saris with small gold motifs.",
+   "photo": "img/chanderi.jpg"
   },
   {
    "id": "bagh",
@@ -357,7 +364,8 @@
    "status": "Endangered",
    "sc": "r",
    "tags": [],
-   "summary": "Black metal ware inlaid with shining silver."
+   "summary": "Black metal ware inlaid with shining silver.",
+   "photo": "img/bidri.jpg"
   },
   {
    "id": "mysorepainting",
@@ -382,7 +390,8 @@
    "status": "Practised",
    "sc": "g",
    "tags": [],
-   "summary": "Rich paintings of gods with gold foil and glass stones."
+   "summary": "Rich paintings of gods with gold foil and glass stones.",
+   "photo": "img/tanjore.jpg"
   },
   {
    "id": "kanchipuram",
@@ -394,7 +403,8 @@
    "status": "Widely practised",
    "sc": "g",
    "tags": [],
-   "summary": "Heavy silk saris with contrasting borders and temple motifs."
+   "summary": "Heavy silk saris with contrasting borders and temple motifs.",
+   "photo": "img/kanchipuram.jpg"
   },
   {
    "id": "aranmula",
@@ -406,7 +416,8 @@
    "status": "Endangered",
    "sc": "r",
    "tags": [],
-   "summary": "A mirror made of polished metal, not glass."
+   "summary": "A mirror made of polished metal, not glass.",
+   "photo": "img/aranmula.jpg"
   },
   {
    "id": "pochampally",
@@ -457,7 +468,8 @@
    "tags": [
     "women"
    ],
-   "summary": "Delicate white-on-white embroidery from Lucknow."
+   "summary": "Delicate white-on-white embroidery from Lucknow.",
+   "photo": "img/chikankari.jpg"
   },
   {
    "id": "banarasi",
@@ -511,7 +523,8 @@
     "women",
     "eco"
    ],
-   "summary": "Running-stitch embroidery that turns old cloth into something new."
+   "summary": "Running-stitch embroidery that turns old cloth into something new.",
+   "photo": "img/kantha.jpg"
   },
   {
    "id": "bankura",
@@ -564,7 +577,8 @@
    "status": "Practised",
    "sc": "m",
    "tags": [],
-   "summary": "Buddhist scroll paintings made to fixed proportions."
+   "summary": "Buddhist scroll paintings made to fixed proportions.",
+   "photo": "img/thangka.jpg"
   },
   {
    "id": "pashmina",
@@ -591,7 +605,8 @@
    "tags": [
     "women"
    ],
-   "summary": "Bright silk-floss flower embroidery on handspun cloth."
+   "summary": "Bright silk-floss flower embroidery on handspun cloth.",
+   "photo": "img/phulkari.jpg"
   },
   {
    "id": "kullu",
@@ -603,7 +618,8 @@
    "status": "Practised",
    "sc": "g",
    "tags": [],
-   "summary": "Woollen shawls with bright geometric borders."
+   "summary": "Woollen shawls with bright geometric borders.",
+   "photo": "img/kullu.jpg"
   },
   {
    "id": "chamba",
@@ -633,7 +649,8 @@
     "women",
     "tribal"
    ],
-   "summary": "Woven shawls whose patterns show the wearer's tribe and status."
+   "summary": "Woven shawls whose patterns show the wearer's tribe and status.",
+   "photo": "img/nagashawl.jpg"
   }
  ]
 }

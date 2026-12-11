@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Rogan_painting"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/rogan.jpg",
+   "credit": "rickbradley",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/89139703@N00/4224511034"
+  }
+ ]
 }

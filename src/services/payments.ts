@@ -58,3 +58,31 @@ export async function confirmDelivery(orderId: string) {
   if (config.demoMode) return { released: true };
   return api<{ released: boolean }>(`/orders/${orderId}/confirm-delivery`, { method: 'POST' });
 }
+
+/**
+ * A contribution that opens one of an artisan's recorded classes (suggested ₹100).
+ * The server decides the amount and the artisan's share; the money goes to the artisan's
+ * Linked Account at once (nothing to ship, so no hold).
+ */
+export async function contributeForLesson(lessonId: string): Promise<CheckoutResult> {
+  if (config.demoMode) {
+    await new Promise((r) => setTimeout(r, 700));
+    return { orderId: 'PH-L' + Math.floor(100 + Math.random() * 900), paymentId: 'pay_demo', simulated: true };
+  }
+  const order = await api<CreateOrderRes>('/lessons/contribute', { body: { lessonId, idemKey: newKey() } });
+  const RazorpayCheckout = Platform.OS === 'web' ? null : (await import('react-native-razorpay')).default;
+  if (!RazorpayCheckout) throw new Error('Contributions need the iOS or Android app for now');
+  const res = await RazorpayCheckout.open({
+    key: order.keyId || config.razorpayKeyId,
+    order_id: order.orderId,
+    amount: order.amount,
+    currency: order.currency,
+    name: 'Pahun',
+    description: 'A contribution to the artisan for this class',
+    theme: { color: '#B83A24' },
+  });
+  await api('/payments/verify', {
+    body: { pahunOrderId: order.pahunOrderId, razorpay_order_id: res.razorpay_order_id, razorpay_payment_id: res.razorpay_payment_id, razorpay_signature: res.razorpay_signature },
+  });
+  return { orderId: order.pahunOrderId, paymentId: res.razorpay_payment_id, simulated: false };
+}

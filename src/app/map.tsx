@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, Path, Text as SvgText } from 'react-native-svg';
 import { router } from 'expo-router';
 import { openAddArtisan } from '@/components/AddArtisan';
-import { ArtisanRow } from '@/components/common';
-import { Body, Chip, Header, HScroll, List, ListRow, Pill, Row, Screen, T } from '@/components/ui';
+import { ArtisanRow, craftImage } from '@/components/common';
+import { Body, Card, Chip, Header, HItem, HScroll, List, ListRow, Photo, Pill, Screen, T } from '@/components/ui';
 import { CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
 import { INDIA_MAP, MAP_CREDIT, MAP_STATES, type MapState } from '@/data/indiaMap';
 import { ARTISANS, type Artisan } from '@/data/sample';
-import { colors, fonts, mapColors, mapEmpty, radius, size, space } from '@/theme';
+import { colors, fonts, imageHeight, mapColors, radius, size, space } from '@/theme';
 
 const followers = (a: Artisan) => {
   const m = /([\d.]+)\s*([km]?)/i.exec(a.followers);
@@ -28,7 +28,7 @@ function useStateInfo() {
     for (const a of arts) (out[a.state] ??= { crafts: [], artisans: [] }).artisans.push(a);
     for (const info of Object.values(out)) {
       const n = (c: Craft) => info.artisans.filter((a) => a.craft === c.id).length;
-      const score = (c: Craft) => n(c) * 100 + (c.gi === 'yes' ? 10 : 0) + (c.sc === 'g' ? 2 : c.sc === 'm' ? 1 : 0);
+      const score = (c: Craft) => n(c) * 100 + (craftImage(c) ? 20 : 0) + (c.gi === 'yes' ? 10 : 0) + (c.sc === 'g' ? 2 : c.sc === 'm' ? 1 : 0);
       info.crafts.sort((x, y) => score(y) - score(x) || x.name.localeCompare(y.name));
       info.artisans.sort((x, y) => followers(y) - followers(x));
       info.top = info.crafts[0];
@@ -38,7 +38,27 @@ function useStateInfo() {
   }, [version]);
 }
 
-const fillOf = (info?: StateInfo) => (info?.top ? mapColors[info.top.category] ?? colors.red : mapEmpty);
+const fillOf = (info?: StateInfo) => (info?.top ? mapColors[info.top.category] ?? colors.red : colors.tint);
+const idOf = (name: string) => 'st-' + name.replace(/[^a-z]/gi, '');
+
+/**
+ * One state on the map: a photo of its best-known craft, cut to the state's shape, over the
+ * craft-kind colour (seen while the photo loads or if there is none). States with no craft in
+ * the guide yet get the warm panel tint, so the whole of India is always drawn.
+ */
+function StateShape({ s, info, dim, onPress, scale = 1 }: { s: MapState; info?: StateInfo; dim?: boolean; onPress: () => void; scale?: number }) {
+  const img = info?.top ? craftImage(info.top) : undefined;
+  const [x0, y0, x1, y1] = s.box;
+  return (
+    <G onPress={onPress} opacity={dim ? 0.45 : 1}>
+      <Path d={s.d} fill={fillOf(info)} />
+      {img && (
+        <SvgImage href={img} x={x0} y={y0} width={Math.max(x1 - x0, 1)} height={Math.max(y1 - y0, 1)} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${idOf(s.name)})`} />
+      )}
+      <Path d={s.d} fill="none" stroke={colors.bg} strokeWidth={2.5 / scale} strokeLinejoin="round" />
+    </G>
+  );
+}
 
 export default function CraftMap() {
   const info = useStateInfo();
@@ -67,18 +87,18 @@ export default function CraftMap() {
   };
 
   const chosen = sel ? MAP_STATES.find((s) => s.name === sel) : undefined;
-  const legend = [...new Set(Object.values(info).map((i) => i.top?.category).filter(Boolean) as string[])].sort();
 
   return (
     <Screen>
       <Header title="Craft map of India" />
       <ScrollView ref={scroll} contentContainerStyle={st.scroll}>
-        <T v="subhead" tone="mute" style={st.pad}>Each state is coloured by its best-known craft. Tap your home state to meet its artisans.</T>
+        <T v="subhead" tone="mute" style={st.pad}>Each state shows its best-known craft. Tap your home state to meet its artisans.</T>
         <View style={[st.mapBox, { width: mapW, height: mapH }]}>
           <Svg width={mapW} height={mapH} viewBox={`0 0 ${INDIA_MAP.w} ${INDIA_MAP.h}`}>
-            {MAP_STATES.map((s) => (
-              <Path key={s.name} d={s.d} fill={fillOf(info[s.name])} opacity={sel && sel !== s.name ? 0.55 : 1} stroke={colors.bg} strokeWidth={2.5} strokeLinejoin="round" onPress={() => choose(s.name)} />
-            ))}
+            <Defs>
+              {MAP_STATES.map((s) => <ClipPath key={s.name} id={idOf(s.name)}><Path d={s.d} /></ClipPath>)}
+            </Defs>
+            {MAP_STATES.map((s) => <StateShape key={s.name} s={s} info={info[s.name]} dim={!!sel && sel !== s.name} onPress={() => choose(s.name)} />)}
             {MAP_STATES.map((s) => {
               const n = info[s.name]?.artisans.length ?? 0;
               if (!n || s.name === sel) return null;
@@ -89,41 +109,26 @@ export default function CraftMap() {
                 </G>
               );
             })}
-            {chosen && <Popped s={chosen} k={k} fill={fillOf(info[chosen.name])} count={info[chosen.name]?.artisans.length ?? 0} onPress={() => choose(chosen.name)} />}
+            {chosen && <Popped s={chosen} k={k} info={info[chosen.name]} count={info[chosen.name]?.artisans.length ?? 0} onPress={() => choose(chosen.name)} />}
           </Svg>
-        </View>
-        <View style={st.legend}>
-          {legend.map((c) => (
-            <View key={c} style={st.legendItem}>
-              <View style={[st.swatch, { backgroundColor: mapColors[c] ?? colors.red }]} />
-              <T v="footnote">{c}</T>
-            </View>
-          ))}
-          <View style={st.legendItem}>
-            <View style={[st.swatch, st.countDot]}><T v="caption">2</T></View>
-            <T v="footnote">Artisans on Pahun</T>
-          </View>
         </View>
         <T v="caption" tone="mute" style={st.pad}>{MAP_CREDIT}</T>
 
         <Body>
-          {sel ? (
-            <StatePanel name={sel} info={info[sel]} craft={craft} setCraft={setCraft} />
-          ) : (
-            <>
-              <T v="title3">Or pick a state</T>
-              <Row wrap gap="sm">
-                {Object.keys(info).sort().map((n) => <Chip key={n} text={n} onPress={() => choose(n)} />)}
-              </Row>
-            </>
-          )}
+          <T v="title3">{sel ? 'States' : 'Or pick a state'}</T>
+          <HScroll>
+            {order(info).map((n) => (
+              <HItem key={n}><StateCard name={n} info={info[n]} on={sel === n} onPress={() => choose(n)} /></HItem>
+            ))}
+          </HScroll>
+          {sel && <StatePanel name={sel} info={info[sel]} craft={craft} setCraft={setCraft} />}
         </Body>
       </ScrollView>
     </Screen>
   );
 }
 
-function Popped({ s, k, fill, count, onPress }: { s: MapState; k: number; fill: string; count: number; onPress: () => void }) {
+function Popped({ s, k, info, count, onPress }: { s: MapState; k: number; info?: StateInfo; count: number; onPress: () => void }) {
   // Small states grow more so they're easy to see once chosen.
   const span = Math.max(s.box[2] - s.box[0], s.box[3] - s.box[1]);
   const grow = span < 60 ? 2.2 : span < 140 ? 1.35 : 1.12;
@@ -134,7 +139,7 @@ function Popped({ s, k, fill, count, onPress }: { s: MapState; k: number; fill: 
     <G onPress={onPress}>
       <Path d={s.d} fill={colors.ink} opacity={0.22 * k} transform={`translate(${6 * k} ${10 * k})`} />
       <G transform={t}>
-        <Path d={s.d} fill={fill} stroke={colors.bg} strokeWidth={4 / sc} strokeLinejoin="round" />
+        <StateShape s={s} info={info} onPress={onPress} scale={sc / 1.6} />
       </G>
       {count > 0 && (
         <G opacity={k}>
@@ -143,6 +148,29 @@ function Popped({ s, k, fill, count, onPress }: { s: MapState; k: number; fill: 
         </G>
       )}
     </G>
+  );
+}
+
+/** Carousel order: states with artisans first, then states with crafts, then the rest; A to Z within each. */
+const order = (info: Record<string, StateInfo>) => {
+  const rank = (n: string) => (info[n]?.artisans.length ? 0 : info[n]?.crafts.length ? 1 : 2);
+  return MAP_STATES.map((s) => s.name).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+};
+
+function StateCard({ name, info, on, onPress }: { name: string; info?: StateInfo; on: boolean; onPress: () => void }) {
+  const img = info?.top ? craftImage(info.top) : undefined;
+  const crafts = info?.crafts.length ?? 0;
+  const arts = info?.artisans.length ?? 0;
+  return (
+    <Card flush selected={on} onPress={onPress}>
+      <View style={st.cardImg}>
+        {img ? <Photo src={img} h="card" rounded={false} /> : <View style={[st.cardEmpty, { backgroundColor: fillOf(info) }]}><T v="headline" tone="mute" center numberOfLines={2}>{name}</T></View>}
+      </View>
+      <View style={st.cardText}>
+        <T v="headline" numberOfLines={1}>{name}</T>
+        <T v="footnote" tone="mute" numberOfLines={1}>{crafts ? `${crafts} art form${crafts === 1 ? '' : 's'} · ${arts} artisan${arts === 1 ? '' : 's'}` : 'Crafts coming soon'}</T>
+      </View>
+    </Card>
   );
 }
 
@@ -160,13 +188,16 @@ function StatePanel({ name, info, craft, setCraft }: { name: string; info?: Stat
       </View>
 
       <T v="title3">Art forms</T>
+      {!crafts.length && (
+        <ListRow icon="plus" title={`Know a craft or maker from ${name}?`} sub="Tell us and we'll add them" chevron last onPress={openAddArtisan} />
+      )}
       {crafts.length ? (
         <HScroll tight>
           <Chip text="All" on={!craft} onPress={() => setCraft(null)} />
           {crafts.map((c) => <Chip key={c.id} text={count(c.id) ? `${c.name} · ${count(c.id)}` : c.name} on={craft === c.id} onPress={() => setCraft(craft === c.id ? null : c.id)} />)}
         </HScroll>
       ) : (
-        <T v="callout" tone="mute">No crafts from {name} in the guide yet.</T>
+        <T v="callout" tone="mute">Crafts from {name} are coming to the guide soon.</T>
       )}
 
       <T v="title3">Artisans</T>
@@ -205,10 +236,10 @@ const st = StyleSheet.create({
   scroll: { paddingBottom: space.xxl * 2 },
   pad: { paddingHorizontal: size.screenPad, paddingTop: space.md },
   mapBox: { alignSelf: 'center', marginTop: space.md },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.sm, paddingHorizontal: size.screenPad, marginTop: space.md },
-  legendItem: { width: '48%', flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  cardImg: { overflow: 'hidden', height: imageHeight.card },
+  cardEmpty: { height: imageHeight.card, alignItems: 'center', justifyContent: 'center', padding: space.sm },
+  cardText: { padding: space.md, gap: space.xxs },
   swatch: { width: size.iconSm, height: size.iconSm, borderRadius: radius.sm / 2 },
-  countDot: { backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.ink, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   group: { gap: space.sm },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch },
 });

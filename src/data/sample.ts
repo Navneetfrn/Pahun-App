@@ -30,8 +30,35 @@ export type Artisan = {
   lang: string;
   story: string;
   origin: string;
+  /** [award, given by / year]. Shown on the profile; award winners get an "Award-winning" tag. */
   awards: [string, string][];
+  /** The 1–2 minute story video: the artisan at work, telling how they started. */
+  video?: { title: string; mins: number };
 };
+
+/** A recorded class an artisan teaches. Patrons open it with a small contribution to the artisan. */
+export type Lesson = { id: string; title: string; mins: number; inr: number; free?: boolean };
+
+/**
+ * Recorded classes per artisan (sample). The first is a free preview. The amount shown is the
+ * suggested contribution; the server sets the real amount when the payment is created.
+ */
+export const LESSONS: Record<string, Lesson[]> = {
+  ananya: [
+    { id: 'ananya-1', title: 'Making colours from flowers and soot', mins: 6, inr: 0, free: true },
+    { id: 'ananya-2', title: 'The bharni style: filling with colour', mins: 14, inr: 100 },
+    { id: 'ananya-3', title: 'Painting the Tree of Life', mins: 22, inr: 100 },
+  ],
+  rameshwar: [
+    { id: 'rameshwar-1', title: 'Why blue pottery uses no clay', mins: 5, inr: 0, free: true },
+    { id: 'rameshwar-2', title: 'Painting cobalt floral borders', mins: 18, inr: 100 },
+  ],
+  sita: [
+    { id: 'sita-1', title: 'Warli shapes: circle, triangle, square', mins: 7, inr: 0, free: true },
+    { id: 'sita-2', title: 'Painting a harvest dance', mins: 16, inr: 100 },
+  ],
+};
+export const lessonsOf = (artisanId: string) => LESSONS[artisanId] ?? [];
 
 export type Product = {
   id: string;
@@ -56,6 +83,7 @@ export const ARTISANS: Record<string, Artisan> = {
     story: 'Carrying forward Mithila traditions passed down through generations. Ananya paints the Tree of Life using bamboo twigs, natural leaf and petal dyes on handmade, cow-dung washed paper.',
     origin: 'Mithila painting began on the mud walls of homes in the Mithila region, painted by women for weddings and festivals. In the 1960s artists moved the work onto paper, and it is now practised across Madhubani and Darbhanga districts.',
     awards: [['State award for Madhubani painting', 'Sample entry until a certificate is uploaded'], ['Surajkund Mela, best stall', 'Sample entry']],
+    video: { title: 'How I learnt to paint from my grandmother', mins: 2 },
   },
   rameshwar: {
     id: 'rameshwar', name: 'Rameshwar Lal', role: 'Blue pottery master', state: 'Rajasthan', loc: 'Jaipur, Rajasthan, India', village: 'Kot Jewar, Jaipur', years: 27,
@@ -63,6 +91,7 @@ export const ARTISANS: Record<string, Artisan> = {
     story: 'Rameshwar shapes quartz-stone paste rather than clay, paints cobalt and copper oxide floral patterns by hand and fires each piece at low temperature.',
     origin: 'Jaipur blue pottery arrived through Persian and Mughal influence and was revived in the 20th century. It uses a quartz paste with no clay, which makes it fragile and slow to make.',
     awards: [['Master craftsperson recognition', 'Sample entry']],
+    video: { title: 'Shaping stone, not clay', mins: 2 },
   },
   sita: {
     id: 'sita', name: 'Sita Bai', role: 'Warli painter', state: 'Maharashtra', loc: 'Dahanu, Maharashtra', village: 'Dahanu', years: 19,
@@ -70,6 +99,7 @@ export const ARTISANS: Record<string, Artisan> = {
     story: 'Sita paints Warli scenes of harvest and dance in rice-paste white on earth-red grounds.',
     origin: 'Warli painting comes from the Warli community in the hills of the Sahyadri range.',
     awards: [],
+    video: { title: 'Painting our village life', mins: 1 },
   },
   // More sample artisans, one per craft family, so craft pages and filters have people to show.
   lakshmi: {

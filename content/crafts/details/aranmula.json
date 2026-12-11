@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Aranmula_kannadi"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/aranmula.jpg",
+   "credit": "Rajesh'",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "source": "https://www.flickr.com/photos/8304369@N06/537285170"
+  }
+ ]
 }

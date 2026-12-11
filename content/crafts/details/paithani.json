@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Paithani"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/paithani.jpg",
+   "credit": "nparekhcards",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "source": "https://www.flickr.com/photos/125349110@N05/24683926948"
+  }
+ ]
 }
