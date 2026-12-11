@@ -105,7 +105,9 @@ export const imageHeight = {
 } as const;
 
 /** Grid: two columns with a standard gap. */
-export const grid = { gap: space.md, half: '48.4%' as const } as const;
+// Two equal columns: each 48% wide, the rest is the gap between them (space-between), so the
+// columns never wrap into one on narrow screens.
+export const grid = { gap: space.md, half: '48%' as const } as const;
 
 export const border = { hairline: 1, strong: 1.5, selected: 2, ring: 3 } as const;
 

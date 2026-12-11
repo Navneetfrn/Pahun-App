@@ -365,7 +365,7 @@ const st = StyleSheet.create({
   hscroll: { paddingHorizontal: size.screenPad, gap: space.md },
   hscrollTight: { gap: space.xs },
   hitem: { width: size.hCard },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: grid.gap },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: grid.gap },
   half: { width: grid.half },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch + space.md, paddingHorizontal: space.sm, paddingVertical: space.xs, borderBottomWidth: border.hairline, borderBottomColor: colors.line, backgroundColor: colors.bg },
   heading: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -423,6 +423,7 @@ const st = StyleSheet.create({
   play: { position: 'absolute', alignSelf: 'center', top: '35%', width: size.touch + space.sm, height: size.touch + space.sm, borderRadius: radius.pill, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },
   fallback: { backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
   tileBadge: { position: 'absolute', top: space.sm, right: space.sm },
-  tileText: { padding: space.md, gap: space.xxs },
+  // Room for a two-line title and a subtitle, so tiles side by side are the same height.
+  tileText: { padding: space.md, gap: space.xxs, minHeight: space.md * 2 + (type.headline.lineHeight ?? 22) * 2 + space.xxs + (type.footnote.lineHeight ?? 18) },
   stat: { flex: 1, alignItems: 'center', paddingVertical: space.md },
 });

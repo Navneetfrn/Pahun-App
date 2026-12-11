@@ -3,16 +3,14 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { openAddArtisan } from '@/components/AddArtisan';
-import { ArtisanRow, CartButton, CraftTile, NotifButton, craftImage, statusKind } from '@/components/common';
+import { ArtisanCard, ArtisanRow, CartButton, CraftTile, NotifButton, craftImage, statusKind } from '@/components/common';
 import { Icon } from '@/components/Icon';
 import { closeSheet, openSheet } from '@/components/overlay';
-import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Photo, Pill, Row, Screen, T, Tile, UnderlineTabs } from '@/components/ui';
+import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Photo, Pill, Row, Screen, T, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { CAUSES, CATEGORIES, CRAFTS, causeLabel, useCatalogue, type Craft } from '@/data/crafts';
+import { CATEGORIES, CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
 import { ARTISANS } from '@/data/sample';
-import { findArtisans } from '@/data/tags';
-import { useApp } from '@/store/app';
 import { border, colors, imageHeight, maxFontScale, radius, size, space, type } from '@/theme';
 
 const TABS = ['Art forms', 'States', 'GI tagged', 'Masters'];
@@ -85,9 +83,6 @@ export default function Explore() {
   const giCrafts = CRAFTS.filter((c) => c.gi === 'yes');
   const [cat, setCat] = useState<string | undefined>();
   const shown = cat ? CRAFTS.filter((c) => c.category === cat) : CRAFTS;
-  const prefs = useApp((s) => s.supportPrefs);
-  const forYou = findArtisans({ cause: prefs.causes[0], state: prefs.state });
-  const forYouAll = forYou.length ? forYou : findArtisans({ cause: prefs.causes[0] });
 
   return (
     <Screen>
@@ -124,20 +119,17 @@ export default function Explore() {
           <Image source={IMG.map} style={st.mapImg} contentFit="cover" accessibilityLabel="Map of India" />
         </Card>
 
-        <Heading text="Support by cause" info={INFO.causes} />
-        <HScroll tight>
-          {CAUSES.map((c) => <Chip key={c.id} text={c.label} onPress={() => router.push({ pathname: '/discover', params: { cause: c.id } })} />)}
+        <Heading text="Meet the artisans" right={<Button small kind="soft" title="See all" onPress={() => router.push('/discover')} />} />
+        <HScroll>
+          {arts.map((a) => <HItem key={a.id}><ArtisanCard a={a} /></HItem>)}
+          <HItem>
+            <Card center onPress={openAddArtisan}>
+              <View style={st.add}><Icon name="plus" size={size.iconLg} color={colors.red} /></View>
+              <T v="headline" tone="red" center>Add an artisan</T>
+              <T v="footnote" tone="mute" center>Know a maker who should be on Pahun?</T>
+            </Card>
+          </HItem>
         </HScroll>
-        {forYouAll.length > 0 && (
-          <>
-            <Heading text={[prefs.causes[0] && causeLabel(prefs.causes[0]), forYou.length ? prefs.state : undefined].filter(Boolean).join(' · ') || 'For you'} v="headline" right={<Button small kind="soft" title="Change" onPress={() => router.push({ pathname: '/discover', params: { cause: prefs.causes[0], state: prefs.state } })} />} />
-            <HScroll>
-              {forYouAll.map((a) => (
-                <HItem key={a.id}><Tile src={IMG[a.img]} h="card" title={a.name} sub={a.role} onPress={() => router.push(`/artisan/${a.id}`)} /></HItem>
-              ))}
-            </HScroll>
-          </>
-        )}
 
         <UnderlineTabs items={TABS} value={tab} onChange={setTab} />
         <Heading text={['Indian art heritage', 'Crafts by state', 'GI-tagged crafts', 'Heritage masters'][tab]} info={INFO.craftContent} />
@@ -162,18 +154,6 @@ export default function Explore() {
         )}
         {tab === 3 && <List>{arts.map((a, i) => <ArtisanRow key={a.id} a={a} last={i === arts.length - 1} />)}</List>}
 
-        <Heading text="Artisans near you" />
-        <HScroll>
-          {arts.map((a) => (
-            <HItem key={a.id}><Tile src={IMG[a.img]} h="card" title={a.name} sub={a.state} onPress={() => router.push(`/artisan/${a.id}`)} /></HItem>
-          ))}
-          <HItem>
-            <Card center onPress={openAddArtisan}>
-              <View style={st.add}><Icon name="plus" size={size.iconLg} color={colors.red} /></View>
-              <T v="headline" tone="red" center>Add an artisan</T>
-            </Card>
-          </HItem>
-        </HScroll>
       </Body>
     </Screen>
   );
@@ -188,5 +168,5 @@ const st = StyleSheet.create({
   filter: { width: size.input, height: size.input, alignItems: 'center', justifyContent: 'center', borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.md },
   mapText: { flex: 1, padding: space.md, gap: space.xxs },
   mapImg: { width: size.hCard, height: imageHeight.strip, borderTopRightRadius: radius.lg, borderBottomRightRadius: radius.lg },
-  add: { height: imageHeight.card, alignItems: 'center', justifyContent: 'center' },
+  add: { height: imageHeight.tile, alignItems: 'center', justifyContent: 'center' },
 });
