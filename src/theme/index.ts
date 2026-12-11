@@ -113,7 +113,7 @@ export const shadow = {
   raised: { shadowColor: base.ink, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
 } as const;
 
-export const motion = { fast: 150, base: 250, toast: 2400 } as const;
+export const motion = { fast: 150, base: 250, slide: 420, toast: 2400 } as const;
 
 export const theme = { colors, fonts, type, space, radius, size, imageHeight, grid, border, shadow, motion, maxFontScale } as const;
 export default theme;
