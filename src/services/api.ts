@@ -1,15 +1,6 @@
-import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { config } from './config';
-
-const TOKEN_KEY = 'pahun.session';
-
-export async function getToken() {
-  return SecureStore.getItemAsync(TOKEN_KEY);
-}
-export async function setToken(t: string | null) {
-  if (t) await SecureStore.setItemAsync(TOKEN_KEY, t);
-  else await SecureStore.deleteItemAsync(TOKEN_KEY);
-}
+import { accessToken } from './supabase';
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -17,17 +8,56 @@ export class ApiError extends Error {
   }
 }
 
-/** JSON request to the Pahun backend (see /server). */
+/** JSON request to the app's server (Supabase Edge Function `api`), as the signed-in person. */
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  if (!config.apiUrl) throw new ApiError(0, 'No API URL configured (EXPO_PUBLIC_API_URL)');
-  const token = await getToken();
+  if (!config.apiUrl) throw new ApiError(0, 'Not connected yet');
+  const token = await accessToken();
   const res = await fetch(config.apiUrl.replace(/\/$/, '') + path, {
     method: init.method ?? (init.body ? 'POST' : 'GET'),
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: config.supabaseAnonKey,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: init.body ? JSON.stringify(init.body) : undefined,
   });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new ApiError(res.status, data?.error ?? res.statusText);
+  let data: { error?: string } | null = null;
+  try { data = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'Something went wrong. Please try again.');
   return data as T;
+}
+
+/* ---------- offline: small changes wait in a queue and are sent when the server is back ---------- */
+const OUTBOX = 'pahun.outbox';
+type Pending = { path: string; method: string; body?: unknown; at: number };
+
+/** For safe-to-repeat changes (follow, unfollow, connections). Sent now, or queued if offline. */
+export async function apiOrQueue(path: string, init: { method: string; body?: unknown }) {
+  try {
+    await api(path, init);
+  } catch (e) {
+    // Only network failures are queued; a refusal from the server is final.
+    if (e instanceof ApiError) throw e;
+    const list: Pending[] = JSON.parse((await AsyncStorage.getItem(OUTBOX)) ?? '[]');
+    // The newest change to the same thing wins (follow then unfollow = unfollow).
+    const next = list.filter((p) => p.path !== path).concat({ path, method: init.method, body: init.body, at: Date.now() }).slice(-200);
+    await AsyncStorage.setItem(OUTBOX, JSON.stringify(next));
+  }
+}
+
+/** Sends what waited while offline. Called at start and when the app comes back to the screen. */
+export async function flushOutbox() {
+  if (config.demoMode || !(await accessToken())) return;
+  const list: Pending[] = JSON.parse((await AsyncStorage.getItem(OUTBOX)) ?? '[]');
+  if (!list.length) return;
+  const left: Pending[] = [];
+  for (const p of list) {
+    try {
+      await api(p.path, { method: p.method, body: p.body });
+    } catch (e) {
+      if (!(e instanceof ApiError) && Date.now() - p.at < 14 * 86_400_000) left.push(p); // still offline: keep (two weeks at most)
+    }
+  }
+  await AsyncStorage.setItem(OUTBOX, JSON.stringify(left));
 }

@@ -3,10 +3,12 @@
  * `submit`, see supabase/functions/submit). Staff tidy it in the admin panel, then publish.
  */
 import { config } from './config';
+import { accessToken } from './supabase';
 
 export type NewWork = {
-  artisanId: string;
-  artisanName: string;
+  /** Kept for the demo; the server uses the signed-in artisan, never these. */
+  artisanId?: string;
+  artisanName?: string;
   lang?: string;
   title: string;
   story?: string;
@@ -21,10 +23,13 @@ export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(
 
 export async function submitForReview(work: NewWork) {
   if (!config.supabaseUrl) throw new Error('Uploads are not connected yet');
+  const token = await accessToken();
+  if (!token) throw new Error('Please sign in again to upload');
+  const { artisanId: _a, artisanName: _n, ...rest } = work;
   const res = await fetch(`${config.supabaseUrl}/functions/v1/submit`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: config.supabaseAnonKey, Authorization: `Bearer ${config.supabaseAnonKey}` },
-    body: JSON.stringify(work),
+    headers: { 'Content-Type': 'application/json', apikey: config.supabaseAnonKey, Authorization: `Bearer ${token}` },
+    body: JSON.stringify(rest),
   });
   const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
   if (!res.ok) throw new Error(data.error ?? 'Could not send. Please try again.');

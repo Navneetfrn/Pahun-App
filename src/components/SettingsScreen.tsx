@@ -68,7 +68,7 @@ export function SettingsScreen() {
     Alert.alert('Delete your account?', 'Your profile and saved details are removed. Open orders finish first.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: async () => {
-        try { await deleteAccount(); st0.signOut(); router.replace('/welcome'); toast('Account scheduled for deletion'); }
+        try { await deleteAccount(); st0.signOut(); router.replace('/welcome'); toast('Your account is deleted'); }
         catch (e) { toast((e as Error).message); }
       } },
     ]);

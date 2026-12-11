@@ -9,7 +9,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { api } from './api';
+import { api, apiOrQueue } from './api';
 import { config } from './config';
 import { colors } from '@/theme';
 
@@ -21,8 +21,13 @@ Notifications.setNotificationHandler({
 export async function registerForPush(): Promise<string | null> {
   if (Platform.OS === 'web' || !Device.isDevice) return null;
   if (Platform.OS === 'android') {
+    // Separate channels people can switch off one by one in Android settings (and in the app).
     // eslint-disable-next-line import/namespace -- re-exported enum the lint resolver can't see
-    await Notifications.setNotificationChannelAsync('updates', { name: 'Artisan updates', importance: Notifications.AndroidImportance.DEFAULT, lightColor: colors.red });
+    await Notifications.setNotificationChannelAsync('followed', { name: 'Artisans you follow', importance: Notifications.AndroidImportance.DEFAULT, lightColor: colors.red });
+    // eslint-disable-next-line import/namespace -- re-exported enum the lint resolver can't see
+    await Notifications.setNotificationChannelAsync('orders', { name: 'Orders and requests', importance: Notifications.AndroidImportance.HIGH, lightColor: colors.red });
+    // eslint-disable-next-line import/namespace -- re-exported enum the lint resolver can't see
+    await Notifications.setNotificationChannelAsync('updates', { name: 'Tips and Pahun news', importance: Notifications.AndroidImportance.LOW, lightColor: colors.red });
   }
   const current = await Notifications.getPermissionsAsync();
   const status = current.granted ? current : await Notifications.requestPermissionsAsync();
@@ -54,7 +59,10 @@ export async function notifyFollowers(u: FollowerUpdate): Promise<{ sent: number
   return api('/artisan/notify-followers', { body: u });
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Follow or unfollow. Works offline: the change waits and is sent when the server is back. */
 export async function setFollow(artisanId: string, follow: boolean) {
-  if (config.demoMode) return;
-  await api(`/artisans/${artisanId}/follow`, { method: follow ? 'POST' : 'DELETE' });
+  if (config.demoMode || !UUID.test(artisanId)) return; // sample artisans live only on the phone
+  await apiOrQueue(`/artisans/${artisanId}/follow`, { method: follow ? 'POST' : 'DELETE' });
 }
