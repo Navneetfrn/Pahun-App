@@ -266,8 +266,11 @@ export function ListRow({ icon, img, title, sub, right, onPress, chevron, last, 
 }
 
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.red, false: colors.line }} thumbColor={colors.bg} ios_backgroundColor={colors.line} />;
+  return <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.red, false: colors.line }} thumbColor={colors.bg} ios_backgroundColor={colors.line} {...webThumb} />;
 }
+
+/** react-native-web paints the 'on' thumb teal unless told otherwise. */
+const webThumb = { activeThumbColor: colors.bg } as object;
 
 export function Field({ label, info, ...p }: TextInputProps & { label: string; info?: string }) {
   return (

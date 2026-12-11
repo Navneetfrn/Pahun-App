@@ -36,6 +36,7 @@ export async function registerForPush(): Promise<string | null> {
 
 /** Route taps on notifications into the app. Call once from the root layout. */
 export function listenForNotificationTaps() {
+  if (Platform.OS === 'web') return () => {};
   const open = (r: Notifications.NotificationResponse | null) => {
     const url = r?.notification.request.content.data?.url;
     if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
