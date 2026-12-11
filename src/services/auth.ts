@@ -1,3 +1,7 @@
+import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { api, ApiError } from './api';
 import { config } from './config';
 import { supabase } from './supabase';
@@ -22,6 +26,86 @@ export async function verifyOtp(phone: string, code: string, role: Role) {
   const { data, error } = await supabase.auth.verifyOtp({ phone: e164(phone), token: code.replace(/\D/g, ''), type: 'sms' });
   if (error || !data.user) throw new Error('That code is wrong or expired');
   const { data: p } = await supabase.from('profiles').select('role, name').eq('id', data.user.id).single();
+  await supabase.rpc('touch_active');
+  return { role: (p?.role as Role) ?? role, name: p?.name || (role === 'artisan' ? 'New artisan' : 'New patron') };
+}
+
+/* ---------- email ---------- */
+
+const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+export { isEmail };
+
+/**
+ * Sends a 6-digit sign-in code by email (Supabase Auth). The Supabase "Magic link" email
+ * template must show {{ .Token }} so the person gets a code, not only a link.
+ */
+export async function requestEmailOtp(email: string, role: Role = 'patron') {
+  if (config.demoMode) return { ok: true };
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { data: { role }, shouldCreateUser: true } });
+  if (error) throw new Error(error.status === 429 ? 'Too many codes for this email. Try again in an hour.' : 'Could not send the code. Check the email and try again.');
+  return { ok: true };
+}
+
+export async function verifyEmailOtp(email: string, code: string, role: Role) {
+  if (config.demoMode) {
+    if (!/^\d{4,6}$/.test(code)) throw new Error('Enter the code we sent');
+    return { role, name: role === 'patron' ? 'Maya Sharma' : 'Ananya Devi' };
+  }
+  const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.replace(/\D/g, ''), type: 'email' });
+  if (error || !data.user) throw new Error('That code is wrong or expired');
+  return profileFor(data.user.id, role);
+}
+
+/* ---------- Google and Apple ---------- */
+
+export type Provider = 'google' | 'apple';
+const PENDING_ROLE = 'auth:pendingRole';
+
+/**
+ * Sign in with Google or Apple (Supabase OAuth, PKCE).
+ * Phone app: opens the provider in an in-app browser and comes back to pahun://auth.
+ * Web: the page goes to the provider and comes back to /welcome, where finishOAuth() completes it.
+ * Returns the person, or null when the page is leaving (web) or they cancelled.
+ * Each provider must be turned on in Supabase > Authentication > Providers.
+ */
+export async function signInWithProvider(provider: Provider, role: Role) {
+  if (config.demoMode) return { role, name: role === 'patron' ? 'Maya Sharma' : 'Ananya Devi' };
+  await AsyncStorage.setItem(PENDING_ROLE, role);
+  if (Platform.OS === 'web') {
+    const { data, error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin + window.location.pathname, skipBrowserRedirect: true } });
+    if (error || !data.url) throw new Error(`Could not open ${label(provider)} sign-in. Try again.`);
+    // Google and Apple refuse to open inside a frame (the desktop phone frame), so move the whole tab.
+    (window.top ?? window).location.href = data.url;
+    return null;
+  }
+  const redirectTo = Linking.createURL('auth');
+  const { data, error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
+  if (error || !data.url) throw new Error(`Could not open ${label(provider)} sign-in. Try again.`);
+  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (res.type !== 'success') return null;
+  const code = new URL(res.url).searchParams.get('code');
+  if (!code) throw new Error(`${label(provider)} sign-in did not finish. Try again.`);
+  const { data: s, error: e2 } = await supabase.auth.exchangeCodeForSession(code);
+  if (e2 || !s.user) throw new Error(`${label(provider)} sign-in did not finish. Try again.`);
+  return profileFor(s.user.id, role);
+}
+
+/** Web: after coming back from Google/Apple, returns the signed-in person (or null if none). */
+export async function finishOAuth() {
+  if (config.demoMode) return null;
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!user || user.app_metadata?.provider === 'phone' || user.app_metadata?.provider === 'email') return null;
+  const role = ((await AsyncStorage.getItem(PENDING_ROLE)) as Role | null) ?? 'patron';
+  await AsyncStorage.removeItem(PENDING_ROLE);
+  return profileFor(user.id, role);
+}
+
+const label = (p: Provider) => (p === 'google' ? 'Google' : 'Apple');
+
+/** The person's role and name from their profile (the server decides the role). */
+async function profileFor(id: string, role: Role) {
+  const { data: p } = await supabase.from('profiles').select('role, name').eq('id', id).single();
   await supabase.rpc('touch_active');
   return { role: (p?.role as Role) ?? role, name: p?.name || (role === 'artisan' ? 'New artisan' : 'New patron') };
 }

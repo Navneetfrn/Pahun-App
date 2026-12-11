@@ -1,13 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { LangGrid } from '@/components/LangGrid';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
-import { Body, Button, Card, Field, Heading, InfoButton, LinkText, Row, Screen, T } from '@/components/ui';
+import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
+import { Body, Button, Card, Field, Heading, InfoButton, Row, Screen, Segmented, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { requestOtp, verifyOtp } from '@/services/auth';
+import { finishOAuth, isEmail, requestEmailOtp, requestOtp, signInWithProvider, verifyEmailOtp, verifyOtp, type Provider } from '@/services/auth';
 import { config } from '@/services/config';
 import { registerForPush } from '@/services/notifications';
 import { useApp, type Role } from '@/store/app';
@@ -39,17 +40,22 @@ function ArtisanOnboarding() {
   );
 }
 
-function OtpSheet({ phone, role }: { phone: string; role: Role }) {
+/** After sign-in: artisans tell us about their craft, patrons go straight to Explore. */
+function afterSignIn(role: Role) {
+  if (role === 'artisan') openSheet(<ArtisanOnboarding />);
+  else enter('patron');
+}
+
+function OtpSheet({ phone, email, role }: { phone?: string; email?: string; role: Role }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const signIn = useApp((s) => s.signIn);
   const verify = async () => {
     setBusy(true);
     try {
-      const r = await verifyOtp(phone, code, role);
+      const r = email ? await verifyEmailOtp(email, code, role) : await verifyOtp(phone ?? '', code, role);
       signIn(r.role, r.name);
-      if (r.role === 'artisan') openSheet(<ArtisanOnboarding />);
-      else enter('patron');
+      afterSignIn(r.role);
     } catch (e) {
       toast((e as Error).message);
     } finally {
@@ -59,7 +65,7 @@ function OtpSheet({ phone, role }: { phone: string; role: Role }) {
   return (
     <>
       <Heading text="Enter the code" info={config.demoMode ? INFO.demo : undefined} />
-      <T v="subhead" tone="mute">Sent to +91 {phone}</T>
+      <T v="subhead" tone="mute">{email ? `Sent to ${email}` : `Sent to +91 ${phone}`}</T>
       <TextInput
         value={code}
         onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))}
@@ -77,20 +83,47 @@ function OtpSheet({ phone, role }: { phone: string; role: Role }) {
   );
 }
 
+const METHODS = ['Mobile number', 'Email'];
+
 export default function Welcome() {
   const [role, setRole] = useState<Role>('patron');
+  const [method, setMethod] = useState(0);
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState<Provider | null>(null);
   const signIn = useApp((s) => s.signIn);
   const ref = useRef<React.ComponentRef<typeof TextInput>>(null);
 
+  // Web: coming back from Google or Apple lands here; finish signing in and move on.
+  useEffect(() => {
+    finishOAuth()
+      .then((r) => {
+        if (!r) return;
+        signIn(r.role, r.name);
+        afterSignIn(r.role);
+      })
+      .catch(() => toast('Sign-in did not finish. Try again.'));
+  }, [signIn]);
+
   const sendCode = async () => {
-    const digits = phone.replace(/\D/g, '');
-    if (digits.length !== 10) {
-      toast('Enter a 10-digit mobile number');
-      ref.current?.focus();
-      return;
-    }
     try {
+      if (method === 1) {
+        const e = email.trim();
+        if (!isEmail(e)) {
+          toast('Enter your email address');
+          ref.current?.focus();
+          return;
+        }
+        await requestEmailOtp(e, role);
+        openSheet(<OtpSheet email={e} role={role} />);
+        return;
+      }
+      const digits = phone.replace(/\D/g, '');
+      if (digits.length !== 10) {
+        toast('Enter a 10-digit mobile number');
+        ref.current?.focus();
+        return;
+      }
       await requestOtp(digits, role);
       openSheet(<OtpSheet phone={digits} role={role} />);
     } catch (e) {
@@ -98,11 +131,18 @@ export default function Welcome() {
     }
   };
 
-  const google = () => {
-    if (!config.demoMode) return toast('Google sign-in: add OAuth IDs');
-    signIn(role);
-    if (role === 'artisan') openSheet(<ArtisanOnboarding />);
-    else enter('patron');
+  const social = async (p: Provider) => {
+    setBusy(p);
+    try {
+      const r = await signInWithProvider(p, role);
+      if (!r) return; // web: the page is moving to Google/Apple; phone: cancelled
+      signIn(r.role, r.name);
+      afterSignIn(r.role);
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
@@ -125,16 +165,26 @@ export default function Welcome() {
             </View>
           ))}
         </Row>
-        <View style={st.field}>
-          <T v="headline">Mobile number</T>
-          <Row gap="xs">
-            <View style={st.prefix}><T v="body">+91</T></View>
-            <TextInput ref={ref} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType="telephoneNumber" autoComplete="tel" placeholder="98765 43210"
-              placeholderTextColor={colors.mute} maxFontSizeMultiplier={maxFontScale} style={[st.input, st.grow]} returnKeyType="done" onSubmitEditing={sendCode} accessibilityLabel="Mobile number" />
-          </Row>
-        </View>
+        <Segmented items={METHODS} value={method} onChange={setMethod} />
+        {method === 0 ? (
+          <View style={st.field}>
+            <T v="headline">Mobile number</T>
+            <Row gap="xs">
+              <View style={st.prefix}><T v="body">+91</T></View>
+              <TextInput ref={ref} value={phone} onChangeText={setPhone} keyboardType="phone-pad" textContentType="telephoneNumber" autoComplete="tel" placeholder="98765 43210"
+                placeholderTextColor={colors.mute} maxFontSizeMultiplier={maxFontScale} style={[st.input, st.grow]} returnKeyType="done" onSubmitEditing={sendCode} accessibilityLabel="Mobile number" />
+            </Row>
+          </View>
+        ) : (
+          <View style={st.field}>
+            <T v="headline">Email</T>
+            <TextInput ref={ref} value={email} onChangeText={setEmail} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" autoCapitalize="none" autoCorrect={false}
+              placeholder="you@example.com" placeholderTextColor={colors.mute} maxFontSizeMultiplier={maxFontScale} style={st.input} returnKeyType="done" onSubmitEditing={sendCode} accessibilityLabel="Email" />
+          </View>
+        )}
         <Button title="Send code" onPress={sendCode} />
-        <T v="callout" center>Or continue with <LinkText onPress={google}>Google</LinkText></T>
+        <OrDivider />
+        <SocialSignIn onPress={social} busy={busy} />
         <Row gap="xs" style={st.centerRow}>
           <T v="footnote" tone="mute">Terms & privacy</T>
           <InfoInline />

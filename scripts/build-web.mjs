@@ -221,13 +221,16 @@ function LOADER(srcs, baseUrl) {
   var frame = wrap.querySelector('iframe');
 
   function size() {
-    // The app always sees an iPhone-sized 390 x 844 screen; on short windows the whole
-    // phone is scaled down rather than squeezing the screen.
-    var s = Math.min(1, (window.innerHeight - 48) / (844 + 24));
+    // Text must stay the size it is on a phone, so the phone is never scaled down to fit:
+    // the screen keeps its 390 px width and only gets shorter on short windows (down to 600 px).
+    // Below that the whole phone is scaled, as a last resort.
+    var avail = window.innerHeight - 48 - 24;
+    var h = Math.max(600, Math.min(844, avail));
+    var s = Math.min(1, avail / h);
     phone.style.width = '390px';
-    phone.style.height = '844px';
-    phone.style.transform = 'scale(' + s + ')';
-    phone.style.margin = (-(1 - s) * (844 + 24) / 2) + 'px ' + (-(1 - s) * (390 + 24) / 2) + 'px';
+    phone.style.height = h + 'px';
+    phone.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+    phone.style.margin = s < 1 ? (-(1 - s) * (h + 24) / 2) + 'px ' + (-(1 - s) * (390 + 24) / 2) + 'px' : '';
   }
   size();
   window.addEventListener('resize', size);

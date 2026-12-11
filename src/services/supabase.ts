@@ -34,7 +34,10 @@ export const supabase = createClient(config.supabaseUrl || 'https://demo.invalid
     storage: Platform.OS === 'web' ? undefined : secure,
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: false,
+    // PKCE: Google/Apple sign-in comes back with ?code=..., which is swapped for a session.
+    // On the web the client does that itself when the page loads.
+    flowType: 'pkce',
+    detectSessionInUrl: Platform.OS === 'web',
   },
 });
 

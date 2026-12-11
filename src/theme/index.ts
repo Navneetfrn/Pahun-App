@@ -41,7 +41,8 @@ export const fonts = {
  * Names follow Apple's text styles. Sizes are the platform defaults at standard text size;
  * users' larger-text settings scale them (capped by maxFontScale so layouts hold).
  */
-const body = Platform.select({ ios: 17, default: 16 });
+// The web app is shown as an iPhone (phone frame on computers), so it uses iPhone sizes too.
+const body = Platform.select({ ios: 17, web: 17, default: 16 });
 const t = (fontSize: number, lineHeight: number, fontFamily: string, extra: TextStyle = {}): TextStyle => ({ fontSize, lineHeight, fontFamily, color: colors.ink, ...extra });
 
 export const type = {
