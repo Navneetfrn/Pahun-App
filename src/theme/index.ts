@@ -26,6 +26,22 @@ export const colors = {
   overlay: 'rgba(29,34,43,0.8)', // text over photos
 } as const;
 
+/* ---------- craft map ----------
+ * Decision (Dec 2026, owner's request): on the craft map each state is filled in the colour of
+ * its main craft's kind, so the map reads at a glance. These earthy craft colours are used on
+ * the map and its legend only; everything else keeps to the four colours above.
+ */
+export const mapColors: Record<string, string> = {
+  Painting: '#B83A24', // terracotta (the brand red)
+  Textile: '#3E5A8A', // indigo
+  Embroidery: '#8C4A6B', // madder plum
+  Metal: '#C2902F', // brass
+  'Wood & toys': '#7A9A4E', // leaf
+  'Clay & pottery': '#A8693F', // fired clay
+  'Grass & cane': '#C9A86A', // straw
+};
+export const mapEmpty = '#E2DED4'; // states with no crafts listed yet
+
 /* ---------- fonts ---------- */
 export const fonts = {
   regular: 'Inter_400Regular',

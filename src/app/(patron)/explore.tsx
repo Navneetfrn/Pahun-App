@@ -3,10 +3,10 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { openAddArtisan } from '@/components/AddArtisan';
-import { ArtisanCard, ArtisanRow, CartButton, CraftTile, NotifButton, craftImage, statusKind } from '@/components/common';
+import { ArtisanCard, ArtisanRow, CartButton, CraftTile, NotifButton, craftImage } from '@/components/common';
 import { Icon } from '@/components/Icon';
 import { closeSheet, openSheet } from '@/components/overlay';
-import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Photo, Pill, Row, Screen, T, UnderlineTabs } from '@/components/ui';
+import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Row, Screen, T, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { CATEGORIES, CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
@@ -25,20 +25,6 @@ function openState(state: string, crafts: Craft[]) {
         ))}
       </List>
       <Button icon="users" title={`Artisans from ${state}`} onPress={() => { closeSheet(); router.push({ pathname: '/discover', params: { state } }); }} />
-    </>,
-  );
-}
-
-function openMap() {
-  openSheet(
-    <>
-      <T v="title3">Craft map of India</T>
-      <Photo src={IMG.map} h="hero" />
-      <List>
-        {CRAFTS.map((c, i) => (
-          <ListRow key={c.id} icon="pin" title={c.name} sub={c.region} last={i === CRAFTS.length - 1} right={<Pill text={c.status} kind={statusKind(c.sc)} />} onPress={() => { closeSheet(); router.push(`/craft/${c.id}`); }} />
-        ))}
-      </List>
     </>,
   );
 }
@@ -111,10 +97,10 @@ export default function Explore() {
           </List>
         )}
 
-        <Card flush row onPress={openMap} tone="panel">
+        <Card flush row onPress={() => router.push('/map')} tone="panel">
           <View style={st.mapText}>
             <T v="headline">Craft map</T>
-            <T v="subhead" tone="mute">Find crafts by place</T>
+            <T v="subhead" tone="mute">Tap a state to meet its artisans</T>
           </View>
           <Image source={IMG.map} style={st.mapImg} contentFit="cover" accessibilityLabel="Map of India" />
         </Card>
