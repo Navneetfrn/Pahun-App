@@ -51,3 +51,6 @@ GoogleService-Info.plist
 # server build
 server/node_modules/
 server/dist/
+
+# Supabase CLI
+supabase/.temp/
