@@ -44,7 +44,7 @@ export const statusKind = (sc: Craft['sc']) => (sc === 'g' ? 'outline' : sc === 
 
 /** Bundled sample photo first, then the content pack's openly licensed photo, else none. */
 export function craftImage(c: Craft) {
-  if (c.img) return IMG[c.img];
+  if (c.img && IMG[c.img]) return IMG[c.img];
   const uri = contentUri(c.photo);
   return uri ? { uri } : undefined;
 }

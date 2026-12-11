@@ -4,7 +4,7 @@ import { ArtisanRow } from '@/components/common';
 import { toast } from '@/components/overlay';
 import { Body, Button, Card, Chip, Heading, Header, HScroll, List, Pill, Row, Screen, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
-import { CAUSES, CATEGORIES, STATES, causeLabel, craftById, type Cause } from '@/data/crafts';
+import { CAUSES, CATEGORIES, STATES, causeLabel, craftById, useCatalogue, type Cause } from '@/data/crafts';
 import { causesOf, findArtisans } from '@/data/tags';
 import { useApp } from '@/store/app';
 
@@ -13,6 +13,7 @@ import { useApp } from '@/store/app';
  * Opens pre-filtered from a craft page, a state, or the patron's saved reasons.
  */
 export default function Discover() {
+  useCatalogue((s) => s.version);
   const p = useLocalSearchParams<{ craft?: string; state?: string; cause?: Cause; category?: string }>();
   const prefs = useApp((s) => s.supportPrefs);
   const setPrefs = useApp((s) => s.setSupportPrefs);

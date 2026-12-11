@@ -9,7 +9,7 @@ import { closeSheet, openSheet } from '@/components/overlay';
 import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Photo, Pill, Row, Screen, T, Tile, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { CAUSES, CATEGORIES, CRAFTS, causeLabel, type Craft } from '@/data/crafts';
+import { CAUSES, CATEGORIES, CRAFTS, causeLabel, useCatalogue, type Craft } from '@/data/crafts';
 import { ARTISANS } from '@/data/sample';
 import { findArtisans } from '@/data/tags';
 import { useApp } from '@/store/app';
@@ -64,6 +64,7 @@ export default function Explore() {
   const [tab, setTab] = useState(0);
   const [q, setQ] = useState('');
   const arts = Object.values(ARTISANS);
+  const version = useCatalogue((s) => s.version); // re-render when new crafts are published
 
   const hits = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -72,13 +73,15 @@ export default function Explore() {
       crafts: CRAFTS.filter((c) => [c.name, c.state, c.region, c.category, c.summary].join(' ').toLowerCase().includes(s)),
       arts: arts.filter((a) => [a.name, a.role, a.loc, a.state].join(' ').toLowerCase().includes(s)),
     };
-  }, [q, arts]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, arts, version]);
 
   const byState = useMemo(() => {
     const g: Record<string, Craft[]> = {};
     CRAFTS.forEach((c) => (g[c.state] = g[c.state] || []).push(c));
     return Object.entries(g).sort(([a], [b]) => a.localeCompare(b));
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
   const giCrafts = CRAFTS.filter((c) => c.gi === 'yes');
   const [cat, setCat] = useState<string | undefined>();
   const shown = cat ? CRAFTS.filter((c) => c.category === cat) : CRAFTS;

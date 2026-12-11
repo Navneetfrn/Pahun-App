@@ -14,7 +14,9 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response } from 'express';
+import { admin, artisanSubmissions } from './admin.js';
 import { requireUser, sendOtp, sign, userOf } from './auth.js';
+import { CONTENT_DIR } from './catalogue.js';
 import { db, nextOrderId, uid, type Ask, type Order, type Role } from './db.js';
 import { env } from './env.js';
 import { createHeldOrder, paymentTransfers, releaseTransfer, verifyCheckoutSignature, verifyWebhook } from './razorpay.js';
@@ -37,6 +39,12 @@ app.post('/webhooks/razorpay', express.raw({ type: 'application/json' }), (req, 
   }
   res.json({ ok: true });
 });
+
+// Admin panel (catalogue editor, review queue, AI helpers) and artisan uploads take photos,
+// so they parse their own larger bodies and are mounted before the 1 MB JSON parser.
+app.use('/admin/api', admin);
+app.use('/admin', express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'admin')));
+app.use(artisanSubmissions);
 
 app.use(express.json({ limit: '1mb' }));
 
@@ -132,8 +140,11 @@ app.post('/artisan/notify-followers', requireUser, wrap(async (req, res) => {
 }));
 
 /* ---------- craft content pack ---------- */
-/** Stories, steps and photos. The website can serve the same folder at pahun.in/content. */
-app.use('/content', express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'content'), { maxAge: '1d' }));
+/** Stories, steps and photos, written by the admin panel. The index is re-read often so edits show quickly. */
+app.use('/content', express.static(CONTENT_DIR, {
+  maxAge: '1h',
+  setHeaders: (res, file) => { if (file.endsWith('.json')) res.setHeader('Cache-Control', 'public, max-age=300'); },
+}));
 
 /* ---------- tags: find artisans by craft, state and cause ---------- */
 app.get('/artisans', (req, res) => {

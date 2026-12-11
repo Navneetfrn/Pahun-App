@@ -6,7 +6,7 @@ import { ArtisanRow, CartButton, craftImage, statusKind } from '@/components/com
 import { Fold } from '@/components/Fold';
 import { Body, Button, Card, Heading, Header, List, ListRow, Photo, Pill, Row, Screen, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
-import { craftById } from '@/data/crafts';
+import { craftById, useCatalogue } from '@/data/crafts';
 import { findArtisans } from '@/data/tags';
 import { contentUri, loadCraft, type CraftDetail } from '@/services/content';
 import { colors, imageHeight, radius } from '@/theme';
@@ -17,6 +17,7 @@ import { colors, imageHeight, radius } from '@/theme';
  */
 export default function CraftScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  useCatalogue((s) => s.version); // a craft published after launch appears once the list loads
   const c = craftById(id);
   const [d, setD] = useState<CraftDetail | null | undefined>(undefined);
   useEffect(() => {
@@ -43,7 +44,7 @@ export default function CraftScreen() {
           <Pill text={c.state} icon="pin" kind="outline" />
           <Pill text={c.category} kind="panel" />
           <Pill text={c.status} kind={statusKind(c.sc)} />
-          {c.gi === 'yes' && <Pill text="GI-tagged" icon="badge" kind="solid" />}
+          {c.gi === 'yes' && <Pill text={c.giNo ? `GI No. ${c.giNo}` : 'GI-tagged'} icon="badge" kind="solid" />}
         </Row>
 
         <Heading text="About the craft" info={INFO.craftContent} />

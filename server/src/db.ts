@@ -13,7 +13,7 @@ export type Artisan = {
   pickupLocation: string; // Shiprocket pickup location nickname for this artisan
   verified: boolean;
 };
-export type Product = { id: string; artisanId: string; name: string; inr: number; weightKg: number; dims: [number, number, number] };
+export type Product = { id: string; artisanId: string; name: string; inr: number; weightKg: number; dims: [number, number, number]; story?: string; photos?: string[] };
 export type OrderStatus = 'created' | 'paid' | 'packed' | 'shipped' | 'delivered' | 'released' | 'refunded';
 export type Order = {
   id: string; // PH-xxxx

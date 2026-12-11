@@ -2,8 +2,11 @@
  * Craft catalogue: the light index only (about 16 KB), bundled so Explore and search work
  * offline. Long stories, making steps, sources and photos live in content/crafts/details and
  * are loaded one craft at a time when someone opens it (see src/services/content.ts).
- * Edit the catalogue in scripts/crafts-source.py, never by hand.
+ * The bundled index is only the starting point: the admin panel (admin/) publishes a newer
+ * crafts/index.json to the content host, and src/services/content.ts swaps it in at launch,
+ * so new crafts appear without an app update.
  */
+import { create } from 'zustand';
 import index from '../../content/crafts/index.json';
 import type { ImgKey } from './images';
 
@@ -16,6 +19,10 @@ export type Craft = {
   category: string;
   /** 'check' = confirm on the GI Registry before launch. */
   gi: 'yes' | 'check' | 'no';
+  /** GI Registry application number, present only after an admin has checked it. */
+  giNo?: string;
+  /** Bumped on every edit in the admin panel; used to refresh the cached story. */
+  rev?: number;
   status: string;
   sc: CraftStatus;
   tags: string[];
@@ -25,10 +32,25 @@ export type Craft = {
   summary: string;
 };
 
-export const CRAFTS = index.crafts as Craft[];
+/** These arrays are replaced in place when a newer catalogue arrives, so imports stay valid. */
+export const CRAFTS: Craft[] = [...(index.crafts as Craft[])];
+export const STATES: string[] = [];
+export const CATEGORIES: string[] = [];
+const derive = () => {
+  STATES.splice(0, STATES.length, ...[...new Set(CRAFTS.map((c) => c.state))].sort());
+  CATEGORIES.splice(0, CATEGORIES.length, ...[...new Set(CRAFTS.map((c) => c.category))].sort());
+};
+derive();
 export const craftById = (id: string) => CRAFTS.find((c) => c.id === id);
-export const STATES = [...new Set(CRAFTS.map((c) => c.state))].sort();
-export const CATEGORIES = [...new Set(CRAFTS.map((c) => c.category))].sort();
+
+/** Screens that list crafts read this so they re-render when the catalogue changes. */
+export const useCatalogue = create<{ version: number }>(() => ({ version: 0 }));
+export function setCatalogue(list: Craft[]) {
+  if (!Array.isArray(list) || !list.length) return;
+  CRAFTS.splice(0, CRAFTS.length, ...list.filter((c) => c && c.id && c.name));
+  derive();
+  useCatalogue.setState((s) => ({ version: s.version + 1 }));
+}
 
 /** Reasons a patron may want to support someone. Each artisan is tagged with these. */
 export type Cause = 'women' | 'tribal' | 'endangered' | 'young' | 'eco' | 'gi';

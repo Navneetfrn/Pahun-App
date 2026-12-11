@@ -8,6 +8,7 @@ import { Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fra
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat';
 import { OverlayHost } from '@/components/overlay';
+import { refreshCatalogue } from '@/services/content';
 import { listenForNotificationTaps } from '@/services/notifications';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
@@ -28,6 +29,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) return listenForNotificationTaps();
   }, [ready]);
+
+  // Crafts published from the admin panel since this build.
+  useEffect(() => {
+    refreshCatalogue();
+  }, []);
 
   if (!ready) return null;
   return (

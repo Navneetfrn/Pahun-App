@@ -10,22 +10,24 @@ import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { useT } from '@/i18n';
 import { dualPrice } from '@/lib/money';
-import { notifyFollowers } from '@/services/notifications';
+import { api } from '@/services/api';
+import { config } from '@/services/config';
 import { useApp } from '@/store/app';
 import { border, colors, radius, size, space } from '@/theme';
 
 /**
- * Add new work. On publish: the backend cleans the photos (if on) and, if "Tell my followers"
- * is on, sends a push notification to every follower asking them to support and share.
+ * Add new work. Uploads go to the Pahun team's review queue (admin panel) first: they tidy the
+ * text and photos, then publish. Once it is live, and if "Tell my followers" is on, the server
+ * pushes a notification to every follower asking them to support and share.
  */
 export default function Upload() {
   const t = useT();
   const clean = useApp((s) => s.toggles.clean);
   const toggle = useApp((s) => s.toggle);
   const cur = useApp((s) => s.currency);
-  const name = useApp((s) => s.displayName) || 'Artisan';
-  const addSent = useApp((s) => s.addSentUpdate);
-  const [media, setMedia] = useState<string[]>([]);
+  const lang = useApp((s) => s.artisanLang);
+  const [media, setMedia] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [sending, setSending] = useState(false);
   const [title, setTitle] = useState('');
   const [story, setStory] = useState('');
   const [price, setPrice] = useState('');
@@ -36,19 +38,27 @@ export default function Upload() {
   const pick = async (camera: boolean) => {
     const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return toast('Allow access in Settings');
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images', 'videos'], quality: 0.85, allowsMultipleSelection: !camera, selectionLimit: 10, videoMaxDuration: 120 };
+    // Photos come as base64 so they can be sent to the review queue in one request.
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7, base64: true, allowsMultipleSelection: !camera, selectionLimit: 10 };
     const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    if (!r.canceled) setMedia((m) => [...m, ...r.assets.map((a) => a.uri)].slice(0, 10));
+    if (!r.canceled) setMedia((m) => [...m, ...r.assets].slice(0, 10));
   };
 
   const publish = async () => {
     if (!title.trim() || !pr || !media.length) return toast('Add a photo, title and price');
-    // TODO(api): POST /artisan/products (multipart). Server queues photo clean-up and moderation.
-    if (tell) {
-      const r = await notifyFollowers({ title: name, body: `New: ${title.trim()} · Please support and share`, askToShare: true });
-      addSent({ id: String(Date.now()), text: `New: ${title.trim()}`, at: Date.now(), reached: r.sent });
-      toast(`Published · ${r.sent.toLocaleString('en-IN')} followers told`);
-    } else toast('Published');
+    if (sending) return;
+    setSending(true);
+    try {
+      if (!config.demoMode) {
+        const photos = media.filter((a) => a.base64).map((a) => `data:${a.mimeType === 'image/png' ? 'image/png' : 'image/jpeg'};base64,${a.base64}`);
+        await api('/artisan/submissions', { body: { title: title.trim(), story: story.trim(), price: pr, mode: mode ? 'Made to order' : 'Ready to ship', tell, clean, lang, photos } });
+      }
+      toast(tell ? 'Sent for review · followers are told when it’s live' : 'Sent for review');
+    } catch (e) {
+      setSending(false);
+      return toast((e as Error).message);
+    }
+    setSending(false);
     setMedia([]); setTitle(''); setStory(''); setPrice('');
     router.navigate('/dash');
   };
@@ -59,7 +69,7 @@ export default function Upload() {
       <Body>
         <View style={st.drop}>
           <Row wrap gap="sm" style={st.center}>
-            {(media.length ? media.map((u) => ({ uri: u })) : [IMG.upload_thumb]).map((src, i) => <Image key={i} source={src} style={st.thumb} contentFit="cover" />)}
+            {(media.length ? media.map((a) => ({ uri: a.uri })) : [IMG.upload_thumb]).map((src, i) => <Image key={i} source={src} style={st.thumb} contentFit="cover" />)}
           </Row>
           <Row gap="sm">
             <Button small kind="outline" icon="plus" title="Photos" onPress={() => pick(false)} />
