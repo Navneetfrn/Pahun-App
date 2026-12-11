@@ -128,6 +128,23 @@ These can't be created from code. Items marked **before store submission** block
 - [ ] Device screenshots for the stores (`store/listing.md` lists sizes).
 - [ ] Demo patron and artisan logins with fixed OTPs for App Review.
 
+## Web app at pahun.in/app
+
+The same app runs in the browser at `https://pahun.in/app`, served by the website (Netlify)
+from the `app/` folder of the Pahun-Website repository. On a phone it is full screen and can be
+added to the home screen; on a computer it shows inside a phone frame (add `?frame=0` to skip it).
+Until `EXPO_PUBLIC_API_URL` is set, it runs on the built-in demo data.
+
+To publish a new version after changing the app:
+
+```bash
+npm run build:web -- ../pahun-website       # path to your Pahun-Website checkout
+cd ../pahun-website && git add app && git commit -m "Update web app" && git push
+```
+
+`experiments.baseUrl` in `app.json` is `/app`; it only affects the web build. The website's
+`_redirects` sends every `/app/...` address to the app, so links like `pahun.in/app/discover` work.
+
 ## Publish
 
 ```bash
