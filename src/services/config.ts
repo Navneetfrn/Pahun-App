@@ -4,18 +4,19 @@
  * Only PUBLIC values belong here: the Razorpay key id is public, the key secret is not
  * and lives only on the server.
  */
-const env = process.env;
+// Read each variable as process.env.EXPO_PUBLIC_* in full: Expo only inlines that exact form
+// into the build, so an alias such as `const env = process.env` leaves them undefined.
 
 export const config = {
-  apiUrl: env.EXPO_PUBLIC_API_URL ?? '',
+  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? '',
   /**
    * Where the craft content pack is served (stories, steps, photos). Defaults to the website,
    * so content can be updated without an app release. On web it falls back to ./content/.
    */
-  contentUrl: env.EXPO_PUBLIC_CONTENT_URL ?? '',
-  razorpayKeyId: env.EXPO_PUBLIC_RAZORPAY_KEY_ID ?? '',
+  contentUrl: process.env.EXPO_PUBLIC_CONTENT_URL ?? '',
+  razorpayKeyId: process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID ?? '',
   /** When true (or no API URL is set) the app runs on bundled sample data and simulated payments. */
-  demoMode: env.EXPO_PUBLIC_DEMO_MODE === 'true' || !env.EXPO_PUBLIC_API_URL,
+  demoMode: process.env.EXPO_PUBLIC_DEMO_MODE === 'true' || !process.env.EXPO_PUBLIC_API_URL,
   supportEmail: 'hello@pahun.in',
   privacyUrl: 'https://pahun.in/privacy',
   termsUrl: 'https://pahun.in/terms',

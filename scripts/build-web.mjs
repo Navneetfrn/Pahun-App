@@ -10,7 +10,8 @@
  *   - on a phone (or any narrow window) the app runs full screen, like the installed app;
  *   - on a computer the page shows a phone frame with the app running inside it
  *     (an iframe of the same URL, so the app sees a phone-sized window);
- *   - it can be added to the home screen (web manifest + icons).
+ *   - it can be added to the home screen (web manifest + icons);
+ *   - the craft content pack (content/) is served at /app/content/.
  * Add ?frame=0 to the URL to skip the phone frame on a computer.
  */
 import { execFileSync } from 'node:child_process';
@@ -28,8 +29,18 @@ execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', out,
   cwd: root,
   stdio: 'inherit',
   // No backend yet: the browser app runs on the built-in demo data.
-  env: { ...process.env, NODE_ENV: 'production', EXPO_PUBLIC_DEMO_MODE: process.env.EXPO_PUBLIC_DEMO_MODE ?? 'true' },
+  env: {
+    ...process.env,
+    NODE_ENV: 'production',
+    EXPO_PUBLIC_DEMO_MODE: process.env.EXPO_PUBLIC_DEMO_MODE ?? 'true',
+    // Craft content pack (stories, photos) is served next to the app at /app/content/.
+    // An absolute URL, so it also works on deep links such as /app/craft/madhubani.
+    EXPO_PUBLIC_CONTENT_URL: process.env.EXPO_PUBLIC_CONTENT_URL ?? `${base}/content/`,
+  },
 });
+
+// ---- craft content pack ------------------------------------------------------
+cpSync(join(root, 'content'), join(out, 'content'), { recursive: true });
 
 // ---- icons + manifest -------------------------------------------------------
 cpSync(join(root, 'assets/icon.png'), join(out, 'icon-1024.png'));
