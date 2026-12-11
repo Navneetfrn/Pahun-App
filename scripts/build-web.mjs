@@ -11,7 +11,8 @@
  *   - on a computer the page shows a phone frame with the app running inside it
  *     (an iframe of the same URL, so the app sees a phone-sized window);
  *   - it can be added to the home screen (web manifest + icons);
- *   - the craft content pack (content/) is served at /app/content/.
+ *   - the craft content pack (content/) is served at /app/content/;
+ *   - 404.html + .nojekyll at the site root make deep links work on GitHub Pages.
  * Add ?frame=0 to the URL to skip the phone frame on a computer.
  */
 import { execFileSync } from 'node:child_process';
@@ -35,7 +36,8 @@ execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', out,
     EXPO_PUBLIC_DEMO_MODE: process.env.EXPO_PUBLIC_DEMO_MODE ?? 'true',
     // Craft content pack (stories, photos) is served next to the app at /app/content/.
     // An absolute URL, so it also works on deep links such as /app/craft/madhubani.
-    EXPO_PUBLIC_CONTENT_URL: process.env.EXPO_PUBLIC_CONTENT_URL ?? `${base}/content/`,
+    // When Supabase is set, the app reads published crafts from Supabase storage instead.
+    ...(hasSupabase() ? {} : { EXPO_PUBLIC_CONTENT_URL: process.env.EXPO_PUBLIC_CONTENT_URL ?? `${base}/content/` }),
   },
 });
 
@@ -96,8 +98,13 @@ html = html
 
 writeFileSync(indexPath, html);
 
-// ---- SPA fallback for Netlify when dist-web is deployed on its own ------------
-writeFileSync(join(out, '_redirects'), '/*    /index.html   200\n');
+// ---- 404.html: GitHub Pages serves it for any unknown address -----------------
+// Placed at the website root, it opens the app for deep links such as /app/discover
+// sends share links (/<artisan>) to /app/<artisan>, and shows a plain "page not found" otherwise.
+writeFileSync(
+  join(out, '404.html'),
+  html.replace('<script>', `<script>${NOT_FOUND_GUARD(base)}</script>\n  <script>`),
+);
 
 console.log(`\nWeb app built in ${out}`);
 
@@ -108,11 +115,39 @@ if (site) {
   if (!existsSync(join(resolve(site), 'index.html'))) throw new Error(`${site} does not look like the website folder`);
   rmSync(dest, { recursive: true, force: true });
   mkdirSync(dest, { recursive: true });
-  cpSync(out, dest, { recursive: true, filter: (p) => !p.endsWith('_redirects') && !p.endsWith('metadata.json') });
-  console.log(`Copied to ${dest}`);
+  cpSync(out, dest, { recursive: true, filter: (p) => !p.endsWith('404.html') && !p.endsWith('metadata.json') });
+  cpSync(join(out, '404.html'), join(resolve(site), '404.html'));
+  // Without this, GitHub Pages runs Jekyll, which drops folders starting with "_" (the app's _expo/).
+  writeFileSync(join(resolve(site), '.nojekyll'), '');
+  console.log(`Copied to ${dest} (and 404.html, .nojekyll at the site root)`);
 }
 
 // -----------------------------------------------------------------------------
+
+function hasSupabase() {
+  if (process.env.EXPO_PUBLIC_SUPABASE_URL) return true;
+  try {
+    return /^EXPO_PUBLIC_SUPABASE_URL=\S+/m.test(readFileSync(join(root, '.env'), 'utf8'));
+  } catch {
+    return false;
+  }
+}
+
+function NOT_FOUND_GUARD(baseUrl) {
+  return `
+if (!/^${baseUrl.replace(/\//g, '\\/')}(\\/|$)/.test(location.pathname)) {
+  window.__PAHUN_NOT_FOUND__ = true;
+  // Share links: pahun.in/<artisan> opens that artisan in the app.
+  var slug = location.pathname.match(/^\\/([a-z0-9-]{2,60})\\/?$/);
+  if (slug) location.replace('${baseUrl}/' + slug[1] + location.search);
+  else document.addEventListener('DOMContentLoaded', function () {
+    document.title = 'Page not found \u00b7 Pahun';
+    document.body.innerHTML = '<div style="font:16px/1.5 system-ui,sans-serif;text-align:center;padding:80px 24px;color:#26221E;background:#F7F5F0;height:100%;box-sizing:border-box">' +
+      '<h1 style="font-weight:600;margin:0 0 8px">Page not found</h1><p style="margin:0 0 20px">This page isn\u2019t on pahun.in.</p>' +
+      '<a href="/" style="color:#B83A24;font-weight:600;text-decoration:none">Go to the home page</a></div>';
+  });
+}`;
+}
 
 function FRAME_CSS() {
   return `
@@ -136,6 +171,7 @@ function LOADER(srcs, baseUrl) {
   // on a computer it draws the phone frame and points an iframe at the same URL.
   return `
 (function () {
+  if (window.__PAHUN_NOT_FOUND__) return;
   var srcs = ${JSON.stringify(srcs)};
   var framed = window.self !== window.top;
   var wide = window.matchMedia('(min-width: 700px) and (min-height: 560px) and (hover: hover)').matches;
