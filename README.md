@@ -176,7 +176,7 @@ privacy questionnaires (answers are in the same file), and send for review.
 ## Admin panel
 
 Staff add GI crafts, review artisans' uploads and use AI helpers in a browser at
-`https://<api>/admin`. See **[ADMIN.md](ADMIN.md)** for what it does and the setup checklist.
+`https://admin.pahun.in` (hosted with the API on Render via `render.yaml`). See **[ADMIN.md](ADMIN.md)** for what it does and the setup checklist.
 
 ## Craft catalogue (content pack)
 

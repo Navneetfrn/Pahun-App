@@ -19,6 +19,13 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR ?? path.join(here, '..', '..', 'content'));
 export const DATA_DIR = path.resolve(process.env.DATA_DIR ?? path.join(here, '..', 'data'));
 
+// On a fresh disk (e.g. a new Render service), start from the catalogue bundled in the repo.
+const BUNDLED = path.resolve(here, '..', '..', 'content');
+if (CONTENT_DIR !== BUNDLED && !fs.existsSync(path.join(CONTENT_DIR, 'crafts', 'index.json')) && fs.existsSync(BUNDLED)) {
+  fs.cpSync(BUNDLED, CONTENT_DIR, { recursive: true });
+  console.log(`[catalogue] seeded ${CONTENT_DIR} from the bundled content pack`);
+}
+
 const crafts = path.join(CONTENT_DIR, 'crafts');
 const work = path.join(DATA_DIR, 'crafts');
 for (const d of [crafts, path.join(crafts, 'details'), path.join(crafts, 'img'), work]) fs.mkdirSync(d, { recursive: true });

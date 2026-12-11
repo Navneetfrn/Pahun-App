@@ -42,8 +42,22 @@ app.post('/webhooks/razorpay', express.raw({ type: 'application/json' }), (req, 
 
 // Admin panel (catalogue editor, review queue, AI helpers) and artisan uploads take photos,
 // so they parse their own larger bodies and are mounted before the 1 MB JSON parser.
+// The panel is at <api>/admin, and at the root of any host named admin.* (admin.pahun.in),
+// so one service answers both api.pahun.in and admin.pahun.in.
+const adminDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'admin');
+const adminStatic = express.static(adminDir, { maxAge: '5m' });
+const adminHeaders = (res: express.Response) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
+};
+app.use((req, res, next) => {
+  if (!req.hostname.startsWith('admin.') || req.path.startsWith('/admin/') || req.path.startsWith('/content/')) return next();
+  adminHeaders(res);
+  adminStatic(req, res, next);
+});
 app.use('/admin/api', admin);
-app.use('/admin', express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'admin')));
+app.use('/admin', (_req, res, next) => { adminHeaders(res); next(); }, adminStatic);
 app.use(artisanSubmissions);
 
 app.use(express.json({ limit: '1mb' }));

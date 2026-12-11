@@ -1,0 +1,44 @@
+# One-click hosting for the Pahun API and the admin panel on Render (render.com).
+# In Render: New > Blueprint > pick this repo. See ADMIN.md "Publish at admin.pahun.in".
+#
+# One service answers two addresses:
+#   https://admin.pahun.in   the admin panel (the server shows it at the root of admin.* hosts)
+#   https://api.pahun.in     the API the app talks to, and the live craft content at /content/
+services:
+  - type: web
+    name: pahun-api
+    runtime: node
+    region: singapore          # closest Render region to India
+    plan: 0.5c-512mb           # US$7/month; the smallest plan that can keep a disk
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    domains:
+      - admin.pahun.in
+      - api.pahun.in
+    disk:
+      name: pahun-data          # crafts, photos, drafts and artisan uploads live here
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: CONTENT_DIR
+        value: /var/data/content
+      - key: DATA_DIR
+        value: /var/data/private
+      - key: APP_ORIGIN
+        value: https://pahun.in
+      - key: JWT_SECRET
+        generateValue: true
+      # Staff logins: Name <email>:password, comma separated. Use long passwords.
+      - key: ADMIN_ACCOUNTS
+        sync: false
+      # From platform.claude.com > API keys. Turns on the AI buttons.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OTP_PROVIDER
+        value: console
