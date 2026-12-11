@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Sikki_grass_craft"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/sikki.jpg",
+   "credit": "Alokprasad",
+   "licence": "CC-BY-SA-3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://en.wikipedia.org/wiki/File:Sikki_grass_craft.jpg"
+  }
+ ]
 }

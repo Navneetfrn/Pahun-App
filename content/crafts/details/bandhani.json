@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Bandhani"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/bandhani.jpg",
+   "credit": "Mandayamr",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Bandhani_print_open.JPG"
+  }
+ ]
 }

@@ -26,5 +26,13 @@
    "https://en.wikipedia.org/wiki/Chamba_Rumal"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/chamba.jpg",
+   "credit": "LACMA textile collection",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Chamba_Rumal_.jpg"
+  }
+ ]
 }

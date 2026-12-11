@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Pattachitra"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/pattachitra.jpg",
+   "credit": "Satya Narayan Baral",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Odisha_Pattachitara_Depicting_Unconditional_Love_between_Radha_Krushna.jpg"
+  }
+ ]
 }

@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Cheriyal_scroll_painting"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/cheriyal.jpg",
+   "credit": "Rangan Datta Wiki",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cherial_1.jpg"
+  }
+ ]
 }

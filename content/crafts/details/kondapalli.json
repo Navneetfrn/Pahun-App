@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Kondapalli_Toys"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/kondapalli.jpg",
+   "credit": "Adityamadhav83",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kondapalli_toys_at_a_house_in_Vijayawada.jpg"
+  }
+ ]
 }

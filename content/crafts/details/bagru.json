@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Bagru_print"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/bagru.jpg",
+   "credit": "Anildiggiwal",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Woman_doing_Block_Printing_at_Bagru_village,_Jaipur,_India.jpg"
+  }
+ ]
 }

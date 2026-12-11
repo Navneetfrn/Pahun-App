@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Tarakasi"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/tarakasi.jpg",
+   "credit": "ଆଶୁତୋଷ କର",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cuttack_Tarkasi_(silver_filigree)_pendant_%26_ear_rings.jpg"
+  }
+ ]
 }

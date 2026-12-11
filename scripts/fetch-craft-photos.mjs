@@ -16,10 +16,15 @@ const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'c
 const UA = 'PahunContentBot/1.0 (craft catalogue; contact via pahun.in)';
 const OK = /^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]?\d)/i;
 
-const get = async (u) => {
-  const r = await fetch(u, { headers: { 'User-Agent': UA } });
-  if (!r.ok) throw new Error(`${r.status} ${u}`);
-  return r;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const get = async (u, tries = 4) => {
+  for (let i = 0; ; i++) {
+    const r = await fetch(u, { headers: { 'User-Agent': UA } });
+    if (r.ok) return r;
+    // Wikimedia rate-limits busy or shared IPs with 429: back off and retry.
+    if ((r.status === 429 || r.status >= 500) && i < tries) { await sleep(5000 * 2 ** i); continue; }
+    throw new Error(`${r.status} ${u}`);
+  }
 };
 const strip = (html = '') => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -35,12 +40,16 @@ for (const f of files) {
     const page = Object.values(q.query.pages)[0];
     if (!page?.pageimage) { console.log(`- ${d.id}: no free lead image`); continue; }
     const file = 'File:' + page.pageimage;
-    const info = await (await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&titles=${encodeURIComponent(file)}`)).json();
+    // en.wikipedia serves Commons file metadata too, and is less often rate-limited than commons.wikimedia.org.
+    const info = await (await get(`https://en.wikipedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&titles=${encodeURIComponent(file)}`)).json();
     const ii = Object.values(info.query.pages)[0]?.imageinfo?.[0];
     const m = ii?.extmetadata ?? {};
     const licence = strip(m.LicenseShortName?.value);
     if (!ii || !OK.test(licence)) { console.log(`- ${d.id}: skipped, licence "${licence}"`); continue; }
-    const img = Buffer.from(await (await get(ii.thumburl)).arrayBuffer());
+    // Thumbnails can redirect to thumb.wikimedia.org; fall back to the original file if that fails.
+    let img;
+    try { img = Buffer.from(await (await get(ii.thumburl)).arrayBuffer()); }
+    catch { img = Buffer.from(await (await get(ii.url)).arrayBuffer()); }
     await fs.writeFile(path.join(root, 'img', `${d.id}.jpg`), img);
     d.photos = [{
       src: `img/${d.id}.jpg`,
@@ -51,7 +60,7 @@ for (const f of files) {
     }];
     await fs.writeFile(p, JSON.stringify(d, null, 1));
     console.log(`+ ${d.id}: ${licence}, ${d.photos[0].credit}`);
-    await new Promise((r) => setTimeout(r, 300));
+    await sleep(2500);
   } catch (e) {
     console.log(`! ${d.id}: ${e.message}`);
   }

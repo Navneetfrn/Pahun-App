@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Banarasi_sari"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/banarasi.jpg",
+   "credit": "Unknown author",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "source": "https://commons.wikimedia.org/wiki/File:%27Sari%27_from_Varanasi_(north-central_India),_silk_and_gold-wrapped_silk_yarn_with_supplementary_weft_brocade.jpg"
+  }
+ ]
 }

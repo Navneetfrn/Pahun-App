@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Kutch_embroidery"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/kutchembroidery.jpg",
+   "credit": "Jainamishra",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Antique_Kutch_Embroidery.jpg"
+  }
+ ]
 }

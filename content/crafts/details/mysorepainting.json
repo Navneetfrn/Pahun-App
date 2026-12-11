@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Mysore_painting"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/mysorepainting.jpg",
+   "credit": "Durgada Krishnappa",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Mysore_Painting.jpg"
+  }
+ ]
 }

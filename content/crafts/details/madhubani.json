@@ -27,5 +27,13 @@
    "https://en.wikipedia.org/wiki/Madhubani_art"
   ]
  ],
- "photos": []
+ "photos": [
+  {
+   "src": "img/madhubani.jpg",
+   "credit": "toyin adepoju",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Madhubani_Mahavidyas.jpg"
+  }
+ ]
 }
