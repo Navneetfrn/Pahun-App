@@ -91,7 +91,7 @@ export default function Welcome() {
       return;
     }
     try {
-      await requestOtp(digits);
+      await requestOtp(digits, role);
       openSheet(<OtpSheet phone={digits} role={role} />);
     } catch (e) {
       toast((e as Error).message);

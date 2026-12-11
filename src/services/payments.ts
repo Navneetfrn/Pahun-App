@@ -18,12 +18,18 @@ export type CheckoutResult = { orderId: string; paymentId: string; simulated: bo
 
 type CreateOrderRes = { orderId: string; pahunOrderId: string; amount: number; currency: 'INR'; keyId: string };
 
-export async function payForCart(items: string[], opts: { gift?: { recipient: string; message: string } | null; method: number; contact?: { name?: string; email?: string; phone?: string } }): Promise<CheckoutResult> {
+export type Address = { name: string; line1: string; city: string; state: string; pincode: string; phone: string; country?: string };
+
+/** One key per "Pay" tap: if the request is retried, the server returns the same order, so nobody pays twice. */
+const newKey = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+
+export async function payForCart(items: string[], opts: { gift?: { recipient: string; message: string } | null; method: number; address?: Address; contact?: { name?: string; email?: string; phone?: string } }): Promise<CheckoutResult> {
   if (config.demoMode) {
     await new Promise((r) => setTimeout(r, 700));
     return { orderId: 'PH-' + Math.floor(2050 + Math.random() * 900), paymentId: 'pay_demo', simulated: true };
   }
-  const order = await api<CreateOrderRes>('/orders', { body: { items, gift: opts.gift ?? null } });
+  if (!opts.address) throw new Error('Add a delivery address');
+  const order = await api<CreateOrderRes>('/orders', { body: { items, gift: opts.gift ?? null, address: opts.address, idemKey: newKey() } });
 
   // Loaded lazily so web previews and Expo Go don't crash on the native module.
   const RazorpayCheckout = Platform.OS === 'web' ? null : (await import('react-native-razorpay')).default;

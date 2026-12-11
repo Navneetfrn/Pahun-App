@@ -23,7 +23,6 @@ end before the backend is live ("demo mode").
 | `src/theme/` | **The design system**: colours, fonts, type scale, spacing, radii, sizes. See [DESIGN.md](DESIGN.md) |
 | `src/data/copy.ts` | Longer explanations shown behind the ⓘ info buttons |
 | `assets/` | App icon (tasselled "p"), Android adaptive icon, splash video, logo, sample photos |
-| `server/` | Node API starter: OTP, Razorpay Route held payments, Shiprocket, webhooks |
 | `store/` | Store listing draft, privacy answers, screenshot guide |
 | `web-well-known/` | Files for pahun.in so share links open the app |
 
@@ -48,21 +47,22 @@ Install the build on your phone, then `npx expo start` and scan the QR code.
 
 Checks: `npm run typecheck`, `npm run lint`.
 
-### Run the backend locally
+### Backend
 
-```bash
-cd server
-npm install
-cp .env.example .env          # add Razorpay test keys and Shiprocket API user
-npm run dev                   # http://localhost:8080
-```
+The backend is Supabase (project `pahun`, Mumbai). Its database setup and server functions live
+in the **Pahun-Admin** repo under `supabase/` (one place, deployed by its "Admin panel" workflow):
 
-OTP codes are printed in the server log while `OTP_PROVIDER=console`. Then set
-`EXPO_PUBLIC_API_URL=http://<your-computer-ip>:8080` and `EXPO_PUBLIC_DEMO_MODE=false` in the
-app's `.env`.
+- Sign-in: Supabase Auth with a phone code. Codes go through the `sms-hook` function (MSG91),
+  capped at 5 per number a day. The store reviewer uses a Supabase test number with a fixed code.
+- The app's server: Edge Function `api` (same routes the old `server/` had: follows, requests,
+  orders, payments, shipping, delete account). Prices always come from the database.
+- Each person's rows are locked to them by row-level rules; lists come 50 at a time.
+- Offline: the app keeps its lists on the phone and queues follows and connections made
+  offline (`src/services/api.ts`), sending them when the server is back.
+- Crashes and errors are sent to the admin's Logs page (`src/services/errors.ts`).
 
-The server keeps data in memory. Before launch, swap `server/src/db.ts` for a real database
-(Postgres on Supabase, Neon or AWS RDS) and host the API (Render, Railway, Fly.io or AWS).
+Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`); without
+them the app runs in demo mode.
 
 ## Following and push notifications
 
@@ -72,8 +72,8 @@ The server keeps data in memory. Before launch, swap `server/src/db.ts` for a re
   follower, and **Notify followers**, which pushes an update to every follower's phone.
 - Publishing new work has a "Tell my followers" switch (on by default) that sends a push asking
   followers to support and share. Tapping the notification opens the share screen.
-- Server: `POST /artisans/:id/follow`, `POST /me/push-token`, `POST /artisan/notify-followers`
-  (sent through the Expo push service, at most one update per artisan every 12 hours).
+- Server (`api` function): `POST /artisans/:id/follow`, `POST /me/push-token`, `POST /artisan/notify-followers`
+  (queued and sent 500 people at a time by `push-worker`, at most one update per artisan every 12 hours).
 
 ## How money moves (Razorpay Route)
 
@@ -103,13 +103,13 @@ These can't be created from code. Items marked **before store submission** block
 ### Payments and shipping
 
 - [ ] **Razorpay** business account with **Route** enabled (ask Razorpay support) and **international cards** enabled. You get: Key ID (goes in the app as `EXPO_PUBLIC_RAZORPAY_KEY_ID`), Key Secret and Webhook Secret (server only).
-- [ ] Razorpay webhook pointing to `https://<api>/webhooks/razorpay` for `payment.captured`, `refund.processed`, `transfer.processed`.
+- [ ] Razorpay webhook pointing to `https://<ref>.supabase.co/functions/v1/razorpay-webhook` for `payment.captured`, `refund.processed`, `transfer.processed`.
 - [ ] **Shiprocket** account, KYC done, an API user (Settings > API), and one **pickup location per artisan**. For orders abroad, enable Shiprocket X.
-- [ ] Shiprocket webhook to `https://<api>/webhooks/shiprocket` with a token in `x-api-key`.
+- [ ] Shiprocket webhook to `https://<ref>.supabase.co/functions/v1/shiprocket-webhook` with a token in `x-api-key`.
 
 ### Backend and services
 
-- [ ] Hosting for the API and a database (see above).
+- [x] API and database: Supabase project `pahun` (set up from the Pahun-Admin repo).
 - [ ] **SMS OTP provider** (MSG91, Twilio Verify or similar) and **DLT registration** of the sender ID and template (required for SMS in India).
 - [ ] Google sign-in: OAuth client IDs for iOS and Android (Google Cloud console), if you keep the Google button.
 - [ ] Media storage and CDN for artisan photos and videos (S3 or Cloudflare R2), and the background-removal model for the photo tool.

@@ -8,7 +8,8 @@
 // into the build, so an alias such as `const env = process.env` leaves them undefined.
 
 export const config = {
-  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? '',
+  /** The app's server: the Supabase Edge Function `api` (or EXPO_PUBLIC_API_URL to override). */
+  apiUrl: process.env.EXPO_PUBLIC_API_URL || (process.env.EXPO_PUBLIC_SUPABASE_URL ? `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/api` : ''),
   /**
    * Where the craft content pack is served (stories, steps, photos). Defaults to the website,
    * so content can be updated without an app release. On web it falls back to ./content/.
@@ -23,8 +24,9 @@ export const config = {
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   razorpayKeyId: process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID ?? '',
-  /** When true (or no API URL is set) the app runs on bundled sample data and simulated payments. */
-  demoMode: process.env.EXPO_PUBLIC_DEMO_MODE === 'true' || !process.env.EXPO_PUBLIC_API_URL,
+  /** When true (or Supabase isn't set) the app runs on bundled sample data and simulated payments. */
+  demoMode: process.env.EXPO_PUBLIC_DEMO_MODE === 'true' || !process.env.EXPO_PUBLIC_SUPABASE_URL,
+  appVersion: '1.0.0',
   supportEmail: 'hello@pahun.in',
   privacyUrl: 'https://pahun.in/privacy',
   termsUrl: 'https://pahun.in/terms',

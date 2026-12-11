@@ -10,10 +10,15 @@ import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat';
 import { OverlayHost } from '@/components/overlay';
 import { refreshCatalogue } from '@/services/content';
 import { listenForNotificationTaps } from '@/services/notifications';
+import { AppState } from 'react-native';
+import { flushOutbox } from '@/services/api';
+import { markActive } from '@/services/auth';
+import { installErrorReporting } from '@/services/errors';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+installErrorReporting();
 SplashScreen.setOptions({ duration: 250, fade: true });
 
 export default function RootLayout() {
@@ -33,6 +38,14 @@ export default function RootLayout() {
   // Crafts published from the admin panel since this build.
   useEffect(() => {
     refreshCatalogue();
+  }, []);
+
+  // Back on screen: send changes made offline, and count today's visit once.
+  useEffect(() => {
+    const wake = () => { flushOutbox().catch(() => {}); markActive().catch(() => {}); };
+    wake();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') wake(); });
+    return () => sub.remove();
   }, []);
 
   if (!ready) return null;
