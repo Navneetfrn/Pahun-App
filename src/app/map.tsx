@@ -7,7 +7,8 @@ import { ArtisanRow, craftImage } from '@/components/common';
 import { Body, Card, Chip, Header, HItem, HScroll, List, ListRow, Photo, Pill, Screen, T } from '@/components/ui';
 import { CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
 import { INDIA_MAP, MAP_STATES, type MapState } from '@/data/indiaMap';
-import { ARTISANS, type Artisan } from '@/data/sample';
+import { ARTISANS, PRODUCTS, type Artisan } from '@/data/sample';
+import { IMG } from '@/data/images';
 import { colors, fonts, imageHeight, mapColors, radius, size, space } from '@/theme';
 
 const followers = (a: Artisan) => {
@@ -36,6 +37,23 @@ function useStateInfo() {
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
+}
+
+/**
+ * The picture that fills a state: its best-known craft's photo; if that craft has none yet,
+ * a photo from the state's artisans (their published work first, then their own cover photo),
+ * most followed first. Artisans' photos are only used once published (approved in the admin panel).
+ */
+function stateImage(info?: StateInfo) {
+  if (!info) return undefined;
+  const fromCraft = info.top ? craftImage(info.top) : undefined;
+  if (fromCraft) return fromCraft;
+  for (const a of info.artisans) {
+    const work = Object.values(PRODUCTS).find((p) => p.by === a.id && IMG[p.img]);
+    if (work) return IMG[work.img];
+    if (IMG[a.img]) return IMG[a.img];
+  }
+  return undefined;
 }
 
 const fillOf = (info?: StateInfo) => (info?.top ? mapColors[info.top.category] ?? colors.red : colors.tint);
@@ -88,13 +106,13 @@ function Patterns() {
 }
 
 /**
- * One state on the map: a photo of its best-known craft, cut to the state's shape, over the
+ * One state on the map: a drawn craft pattern, or a photo (see stateImage) cut to the state's shape, over the
  * craft-kind colour (seen while the photo loads or if there is none). States with no craft in
  * the guide yet get the warm panel tint, so the whole of India is always drawn.
  */
 function StateShape({ s, info, dim, onPress, scale = 1 }: { s: MapState; info?: StateInfo; dim?: boolean; onPress: () => void; scale?: number }) {
   const pattern = STATE_PATTERN[s.name];
-  const img = !pattern && info?.top ? craftImage(info.top) : undefined;
+  const img = pattern ? undefined : stateImage(info);
   const [x0, y0, x1, y1] = s.box;
   return (
     <G onPress={onPress} opacity={dim ? 0.45 : 1}>
@@ -205,7 +223,7 @@ const order = (info: Record<string, StateInfo>) => {
 };
 
 function StateCard({ name, info, on, onPress }: { name: string; info?: StateInfo; on: boolean; onPress: () => void }) {
-  const img = info?.top ? craftImage(info.top) : undefined;
+  const img = stateImage(info);
   const crafts = info?.crafts.length ?? 0;
   const arts = info?.artisans.length ?? 0;
   return (
