@@ -178,7 +178,7 @@ async function craftEditor(id) {
     fill(preview, 
       h('div', { class: 'pv-top' }, h('span', { class: 'bk' }, icon('back')), f.name || 'Craft name'),
       h('div', { class: 'pv-body' },
-        h('div', { class: 'pv-hero' }, src ? h('img', { src, alt: '' }) : f.name || 'Photo'),
+        h('div', { class: 'pv-hero' }, src ? h('img', { src, alt: '', onerror: (e) => e.target.replaceWith(f.name || 'Photo') }) : f.name || 'Photo'),
         p ? h('div', { class: 'pv-credit' }, `Photo: ${p.credit || '…'} · ${p.licence || '…'}`) : null,
         h('div', { class: 'pv-sum' }, f.summary || 'One-line summary'),
         h('div', { class: 'pv-pills' },
