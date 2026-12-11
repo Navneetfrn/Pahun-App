@@ -152,6 +152,7 @@ export default function CraftMap() {
   };
 
   const chosen = sel ? MAP_STATES.find((s) => s.name === sel) : undefined;
+  const names = useMemo(() => order(info), [info]);
 
   return (
     <Screen>
@@ -181,11 +182,7 @@ export default function CraftMap() {
 
         <Body>
           <T v="title3">{sel ? 'States' : 'Or pick a state'}</T>
-          <HScroll>
-            {order(info).map((n) => (
-              <HItem key={n}><StateCard name={n} info={info[n]} on={sel === n} onPress={() => choose(n)} /></HItem>
-            ))}
-          </HScroll>
+          <StateCarousel names={names} info={info} sel={sel} onPick={choose} />
           {sel && <StatePanel name={sel} info={info[sel]} craft={craft} setCraft={setCraft} />}
         </Body>
       </ScrollView>
@@ -216,6 +213,72 @@ function Popped({ s, k, info, count, onPress }: { s: MapState; k: number; info?:
   );
 }
 
+const STEP = size.hCard + space.md;
+
+/**
+ * The state carousel. Cards sit on a gentle curve: the one in the middle is full size and the rest
+ * shrink, fade and dip as they move away, like the rim of a wheel. When a state is chosen (on the
+ * map or here) the strip travels to it, passing every state on the way, like a train pulling in,
+ * rather than jumping. Longer trips take a little longer.
+ */
+function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Record<string, StateInfo>; sel: string | null; onPick: (n: string) => void }) {
+  const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [x] = useState(() => new Animated.Value(0));
+  const [ride] = useState(() => new Animated.Value(0));
+  const [viewW, setViewW] = useState(0);
+  const at = useRef(0);
+
+  useEffect(() => {
+    const id = ride.addListener(({ value }) => ref.current?.scrollTo({ x: value, animated: false }));
+    const id2 = x.addListener(({ value }) => { at.current = value; });
+    return () => { ride.removeListener(id); x.removeListener(id2); };
+  }, [ride, x]);
+
+  useEffect(() => {
+    if (!sel || !viewW) return;
+    const i = names.indexOf(sel);
+    if (i < 0) return;
+    const target = i * STEP;
+    const dist = Math.abs(target - at.current);
+    ride.stopAnimation();
+    ride.setValue(at.current);
+    Animated.timing(ride, {
+      toValue: target,
+      duration: Math.min(1800, Math.max(500, 350 + dist * 0.45)),
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [sel, viewW, names, ride]);
+
+  return (
+    <Animated.ScrollView
+      ref={ref}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={st.wheel}
+      contentContainerStyle={[st.wheelInner, { paddingHorizontal: Math.max(size.screenPad, (viewW - size.hCard) / 2) }]}
+      onLayout={(e) => setViewW(e.nativeEvent.layout.width)}
+      onScrollBeginDrag={() => ride.stopAnimation()}
+      scrollEventThrottle={16}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { x } } }], { useNativeDriver: false })}
+    >
+      {names.map((n, i) => {
+        // Scroll position at which this card sits in the middle (the strip is padded so every card can).
+        const mid = i * STEP;
+        const range = [mid - 2 * STEP, mid - STEP, mid, mid + STEP, mid + 2 * STEP];
+        const scale = x.interpolate({ inputRange: range, outputRange: [0.8, 0.9, 1, 0.9, 0.8], extrapolate: 'clamp' });
+        const dip = x.interpolate({ inputRange: range, outputRange: [22, 8, 0, 8, 22], extrapolate: 'clamp' });
+        const fade = x.interpolate({ inputRange: range, outputRange: [0.55, 0.85, 1, 0.85, 0.55], extrapolate: 'clamp' });
+        return (
+          <Animated.View key={n} style={[st.wheelItem, { opacity: fade, transform: [{ translateY: dip }, { scale }] }]}>
+            <StateCard name={n} info={info[n]} on={sel === n} onPress={() => onPick(n)} />
+          </Animated.View>
+        );
+      })}
+    </Animated.ScrollView>
+  );
+}
+
 /** Carousel order: states with artisans first, then states with crafts, then the rest; A to Z within each. */
 const order = (info: Record<string, StateInfo>) => {
   const rank = (n: string) => (info[n]?.artisans.length ? 0 : info[n]?.crafts.length ? 1 : 2);
@@ -239,6 +302,22 @@ function StateCard({ name, info, on, onPress }: { name: string; info?: StateInfo
   );
 }
 
+/** An art form tile: its photo (or colour), name, and how many of its artisans are on Pahun. */
+function CraftCard({ c, n, on, onPress }: { c: Craft; n: number; on: boolean; onPress: () => void }) {
+  const img = craftImage(c);
+  return (
+    <Card flush selected={on} onPress={onPress}>
+      <View style={st.cardImg}>
+        {img ? <Photo src={img} h="card" rounded={false} /> : <View style={[st.cardEmpty, { backgroundColor: mapColors[c.category] ?? colors.red }]} />}
+      </View>
+      <View style={st.cardText}>
+        <T v="headline" numberOfLines={1}>{c.name}</T>
+        <T v="footnote" tone="mute" numberOfLines={1}>{n ? `${n} artisan${n === 1 ? '' : 's'}` : 'No artisans yet'}</T>
+      </View>
+    </Card>
+  );
+}
+
 function StatePanel({ name, info, craft, setCraft }: { name: string; info?: StateInfo; craft: string | null; setCraft: (c: string | null) => void }) {
   const crafts = info?.crafts ?? [];
   const arts = info?.artisans ?? [];
@@ -257,15 +336,17 @@ function StatePanel({ name, info, craft, setCraft }: { name: string; info?: Stat
         <ListRow icon="plus" title={`Know a craft or maker from ${name}?`} sub="Tell us and we'll add them" chevron last onPress={openAddArtisan} />
       )}
       {crafts.length ? (
-        <HScroll tight>
-          <Chip text="All" on={!craft} onPress={() => setCraft(null)} />
-          {crafts.map((c) => <Chip key={c.id} text={count(c.id) ? `${c.name} · ${count(c.id)}` : c.name} on={craft === c.id} onPress={() => setCraft(craft === c.id ? null : c.id)} />)}
+        <HScroll>
+          {crafts.map((c) => <HItem key={c.id}><CraftCard c={c} n={count(c.id)} on={craft === c.id} onPress={() => setCraft(craft === c.id ? null : c.id)} /></HItem>)}
         </HScroll>
       ) : (
         <T v="callout" tone="mute">Crafts from {name} are coming to the guide soon.</T>
       )}
 
-      <T v="title3">Artisans</T>
+      <View style={st.headRow}>
+        <T v="title3" style={st.grow}>{craft ? `Artisans of ${crafts.find((c) => c.id === craft)?.name ?? ''}` : 'Artisans'}</T>
+        {craft && <Chip text="Show all" onPress={() => setCraft(null)} />}
+      </View>
       {shownCrafts.map((c) => {
         const list = arts.filter((a) => a.craft === c.id);
         return (
@@ -306,6 +387,10 @@ const st = StyleSheet.create({
   cardText: { padding: space.md, gap: space.xxs },
   swatch: { width: size.iconSm, height: size.iconSm, borderRadius: radius.sm / 2 },
   group: { gap: space.sm },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  wheel: { marginHorizontal: -size.screenPad, flexGrow: 0 },
+  wheelInner: { gap: space.md, paddingVertical: space.sm },
+  wheelItem: { width: size.hCard },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch },
 });
 
