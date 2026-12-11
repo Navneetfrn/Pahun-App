@@ -20,6 +20,13 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Store listings. Fill these in when the apps are live; until then the badges show
+// "coming soon" and don't link anywhere.
+const STORE = {
+  appStore: '', // e.g. https://apps.apple.com/in/app/pahun/id0000000000
+  googlePlay: '', // e.g. https://play.google.com/store/apps/details?id=in.pahun.app
+};
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist-web');
 const base = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).expo.experiments?.baseUrl ?? '';
@@ -154,16 +161,39 @@ function FRAME_CSS() {
       html.pahun-desktop, html.pahun-desktop body { height: 100%; margin: 0; overflow: hidden; }
       html.pahun-desktop body { background: #EFECE4; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #26221E; }
       .pf-wrap { height: 100%; display: flex; align-items: center; justify-content: center; gap: 72px; padding: 24px; box-sizing: border-box; }
-      .pf-side { max-width: 300px; }
+      .pf-side { max-width: 320px; }
       .pf-side img { width: 150px; height: auto; display: block; margin-bottom: 20px; }
       .pf-side h1 { font: 600 30px/1.2 Fraunces, Georgia, serif; margin: 0 0 12px; }
       .pf-side p { font-size: 15px; line-height: 1.55; margin: 0 0 18px; color: #5A534C; }
       .pf-side a { color: #B83A24; font-weight: 600; text-decoration: none; font-size: 14px; }
       .pf-side a:hover { text-decoration: underline; }
+      .pf-stores { display: flex; gap: 12px; margin: 4px 0 10px; }
+      .pf-side a.pf-badge { display: inline-flex; align-items: center; gap: 9px; height: 48px; padding: 0 16px 0 12px; box-sizing: border-box;
+        background: #1D222B; color: #F7F5F0; border-radius: 10px; text-decoration: none; font-weight: 400; }
+      .pf-side a.pf-badge:hover { text-decoration: none; background: #2A303B; }
+      .pf-side a.pf-badge[aria-disabled="true"] { cursor: default; }
+      .pf-badge svg { flex: none; }
+      .pf-badge span { display: flex; flex-direction: column; line-height: 1.1; text-align: left; white-space: nowrap; }
+      .pf-badge small { font-size: 10px; letter-spacing: .2px; }
+      .pf-badge b { font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
+      .pf-side p.pf-soon { font-size: 13px; margin: 0 0 22px; }
       .pf-phone { position: relative; flex: none; background: #1E1B18; border-radius: 54px; padding: 12px;
         box-shadow: 0 30px 70px rgba(38,34,30,.28), 0 0 0 1px rgba(38,34,30,.4) inset; }
       .pf-screen { width: 100%; height: 100%; border: 0; border-radius: 42px; background: #F7F5F0; display: block; }
       @media (max-width: 980px) { .pf-side { display: none; } }`;
+}
+
+function STORE_BADGES() {
+  const apple = `<svg width="20" height="24" viewBox="0 0 384 512" aria-hidden="true"><path fill="#F7F5F0" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>`;
+  // Google Play's four-colour triangle (required by Google's badge rules).
+  const play = `<svg width="22" height="24" viewBox="0 0 28 30" aria-hidden="true"><path fill="#00D7FE" d="M1.2.6C.9.9.7 1.5.7 2.2v25.6c0 .7.2 1.3.5 1.6l.1.1L15.6 15.2v-.4L1.3.5z"/><path fill="#FFCE00" d="M20.4 20l-4.8-4.8v-.4l4.8-4.8.1.1 5.7 3.2c1.6.9 1.6 2.4 0 3.4l-5.7 3.2z"/><path fill="#FF3A44" d="M20.5 19.9L15.6 15 1.2 29.4c.5.6 1.4.6 2.4.1l16.9-9.6"/><path fill="#00F076" d="M20.5 10.1L3.6.5C2.6-.1 1.7 0 1.2.6L15.6 15z"/></svg>`;
+  const badge = (href, icon, small, big) =>
+    `<a class="pf-badge" ${href ? `href="${href}" target="_blank" rel="noopener"` : 'aria-disabled="true" title="Coming soon"'} aria-label="${small} ${big}${href ? '' : ' (coming soon)'}">${icon}<span><small>${small}</small><b>${big}</b></span></a>`;
+  const soon = !STORE.appStore || !STORE.googlePlay;
+  return (
+    `<div class="pf-stores">${badge(STORE.appStore, apple, 'Download on the', 'App Store')}${badge(STORE.googlePlay, play, 'GET IT ON', 'Google Play')}</div>` +
+    (soon ? '<p class="pf-soon">The phone app is coming soon to both stores.</p>' : '')
+  );
 }
 
 function LOADER(srcs, baseUrl) {
@@ -212,7 +242,8 @@ function LOADER(srcs, baseUrl) {
     '<div class="pf-side">' +
       '<img src="${baseUrl}/logo.png" alt="Pahun" />' +
       '<h1>Pahun, in your browser</h1>' +
-      '<p>This is the Pahun app. Tap around the phone to explore crafts, artisans and melas. On your phone, open <b>pahun.in/app</b> to use it full screen and add it to your home screen.</p>' +
+      '<p>This is the Pahun app. Tap around the phone to explore crafts, artisans and melas. On your phone, open <b>pahun.in/app</b> to use it full screen, or get the app from the App Store or Google Play.</p>' +
+      ${JSON.stringify(STORE_BADGES())} +
       '<a href="/">\\u2190 Back to pahun.in</a>' +
     '</div>' +
     '<div class="pf-phone"><iframe class="pf-screen" title="Pahun app" allow="camera; microphone; clipboard-write; web-share; fullscreen"></iframe></div>';
