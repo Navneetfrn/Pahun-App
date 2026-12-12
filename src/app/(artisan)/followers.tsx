@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { NotifButton } from '@/components/common';
 import { openNotifyFollowers } from '@/components/NotifyFollowers';
 import { LangChip } from '@/components/SettingsScreen';
 import { MyAvatar } from '@/components/MyAvatar';
@@ -50,7 +51,7 @@ export default function ArtisanNetwork() {
 
   return (
     <Screen>
-      <Header back={false} title={t('network')} info={INFO.followers} right={<LangChip />} />
+      <Header back={false} title={t('network')} info={INFO.followers} right={<><LangChip /><NotifButton badge={3} /></>} />
       <Body>
         <View>
           {demo ? <Photo src={IMG[me.img]} h="cover" /> : <View style={st.cover} />}

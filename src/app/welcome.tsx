@@ -23,7 +23,7 @@ const ROLES: [Role, keyof typeof IMG, string, string][] = [
 function enter(role: Role) {
   closeSheet();
   registerForPush().catch(() => null);
-  router.replace(role === 'patron' ? '/explore' : '/dash');
+  router.replace(role === 'patron' ? '/explore' : '/followers');
 }
 
 function ArtisanOnboarding() {

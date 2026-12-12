@@ -61,7 +61,7 @@ export default function Upload() {
     }
     setSending(false);
     setMedia([]); setTitle(''); setStory(''); setPrice('');
-    router.navigate('/dash');
+    router.navigate('/followers');
   };
 
   return (

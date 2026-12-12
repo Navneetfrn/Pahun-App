@@ -51,7 +51,7 @@ export default function RootLayout() {
         // The server decides whether someone is a patron or an artisan; a stale saved view gives way to it.
         const role = p.role ?? was;
         useApp.setState({ role, displayName: p.name || useApp.getState().displayName, photoUrl: p.photo });
-        if (role !== was) router.replace(role === 'patron' ? '/explore' : '/dash');
+        if (role !== was) router.replace(role === 'patron' ? '/explore' : '/followers');
       })
       .catch(() => null);
   }, [hydrated, signedIn]);

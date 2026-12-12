@@ -16,7 +16,7 @@ export default function Splash() {
     if (left.current) return;
     left.current = true;
     const { signedIn, role } = useApp.getState();
-    router.replace(signedIn ? (role === 'patron' ? '/explore' : '/dash') : '/welcome');
+    router.replace(signedIn ? (role === 'patron' ? '/explore' : '/followers') : '/welcome');
   }, []);
 
   useEffect(() => {
