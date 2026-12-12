@@ -11,6 +11,7 @@ import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { craftById } from '@/data/crafts';
 import { ARTISANS, PATRONS, PRODUCTS, UPDATES } from '@/data/sample';
+import { config } from '@/services/config';
 import { setConnection } from '@/services/network';
 import { setFollow } from '@/services/notifications';
 import { useApp } from '@/store/app';
@@ -48,7 +49,9 @@ export default function MyNetwork() {
   const toggleConnection = useApp((s) => s.toggleConnection);
   const asks = useApp((s) => s.asks);
   const [tab, setTab] = useState(0);
-  const others = PATRONS.filter((p) => p.name !== name);
+  const demo = config.demoMode;
+  // Sample patrons and reach numbers belong to the demo; a real account sees only its own.
+  const others = demo ? PATRONS.filter((p) => p.name !== name) : [];
   const connected = others.filter((p) => connections[p.name]);
   const connect = (p: string) => {
     const on = !connections[p];
@@ -67,7 +70,7 @@ export default function MyNetwork() {
           <MyAvatar size="xl" />
           <Col gap="xxs" style={st.grow}>
             <T v="title1">{name}</T>
-            <Pill text="Heritage guardian" icon="award" />
+            <Pill text={demo ? 'Heritage guardian' : 'Patron'} icon="award" />
           </Col>
         </Row>
         <Card tone="tint">
@@ -77,7 +80,7 @@ export default function MyNetwork() {
         <Row gap="sm">
           <Stat value={String(followed.length)} label="Artisans" onPress={() => setTab(1)} />
           <Stat value={String(connected.length)} label="Patrons" onPress={() => setTab(2)} />
-          <Stat value="24.8k" label="Reached" onPress={() => setTab(5)} />
+          <Stat value={demo ? '24.8k' : '0'} label="Reached" onPress={() => setTab(5)} />
         </Row>
 
         <UnderlineTabs items={['Updates', 'Artisans', 'Patrons', 'Messages', 'Orders', 'Impact']} value={tab} onChange={setTab} />
@@ -143,12 +146,12 @@ export default function MyNetwork() {
               ))}
               {!connected.length && <ListRow title="No connections yet" last />}
             </List>
-            <Heading text="Patrons like you" v="headline" />
-            <List>
+            {others.length > 0 && <Heading text="Patrons like you" v="headline" />}
+            {others.length > 0 && <List>
               {others.filter((p) => !connections[p.name]).map((p, i, arr) => (
                 <ListRow key={p.name} img={IMG[p.av]} title={p.name} sub={p.text} last={i === arr.length - 1} right={<Button small title="Connect" icon="plus" onPress={() => connect(p.name)} />} />
               ))}
-            </List>
+            </List>}
             <Button kind="outline" icon="users" title="City patron communities" onPress={() => router.push('/network')} />
           </>
         )}
@@ -185,6 +188,7 @@ export default function MyNetwork() {
 
         {tab === 4 && (
           <List>
+            {!orders.length && <ListRow title="No orders yet" last />}
             {orders.map((o, i) => (
               <ListRow key={o.id} icon="truck" title={PRODUCTS[o.items[0]].name} sub={`${o.id} · ${STEPS[Math.min(o.stage, 4)]}`} chevron last={i === orders.length - 1} onPress={() => router.push(`/order/${o.id}`)} />
             ))}

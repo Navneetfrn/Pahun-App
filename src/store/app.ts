@@ -90,6 +90,10 @@ type AppState = {
   set: (p: Partial<AppState>) => void;
 };
 
+/** Sample follows, orders and messages belong to the demo; a real account starts empty. */
+const demo = config.demoMode;
+const SEED_IDS = new Set(['PH-2041', 'PH-2038', 'PH-2031', 's1', 'a1', 'i1', 'i2', 'i3']);
+
 export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
@@ -101,21 +105,21 @@ export const useApp = create<AppState>()(
       artisanLang: 'en',
       currency: 'USD',
       toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true },
-      follows: { ananya: true, rameshwar: true },
+      follows: (demo ? { ananya: true, rameshwar: true } : {}) as Record<string, boolean>,
       unlocked: {},
       cart: [],
       gift: null,
-      patronOrders: [{ id: 'PH-2041', items: ['tree'], gift: false, stage: 2, awb: 'IN829104', createdAt: Date.parse('2026-12-01') }],
-      artisanOrders: SAMPLE_ARTISAN_ORDERS,
+      patronOrders: demo ? [{ id: 'PH-2041', items: ['tree'], gift: false, stage: 2, awb: 'IN829104', createdAt: Date.parse('2026-12-01') }] : [],
+      artisanOrders: demo ? SAMPLE_ARTISAN_ORDERS : [],
       reserved: {},
       reminders: {},
       subscribed: false,
       thanksSent: 0,
-      sentUpdates: [{ id: 's1', text: 'New Radha Krishna canvas is ready', at: Date.parse('2026-12-02'), reached: 1840 }],
-      supportPrefs: { causes: ['women'], state: 'Bihar' },
-      connections: { 'Rohit Verma': true },
-      asks: [{ id: 'a1', kind: 'visit', with: 'ananya', text: 'Could I visit Ranti in February and watch you paint?', when: 'Feb 2027', stay: true, status: 'accepted', at: Date.parse('2026-12-03') }],
-      inbox: [
+      sentUpdates: demo ? [{ id: 's1', text: 'New Radha Krishna canvas is ready', at: Date.parse('2026-12-02'), reached: 1840 }] : [],
+      supportPrefs: demo ? { causes: ['women'], state: 'Bihar' } : { causes: [] },
+      connections: (demo ? { 'Rohit Verma': true } : {}) as Record<string, boolean>,
+      asks: !demo ? [] : [{ id: 'a1', kind: 'visit', with: 'ananya', text: 'Could I visit Ranti in February and watch you paint?', when: 'Feb 2027', stay: true, status: 'accepted', at: Date.parse('2026-12-03') }],
+      inbox: !demo ? [] : [
         { id: 'i1', kind: 'visit', with: 'Maya Sharma', text: 'I would love to visit and learn the Tree of Life.', when: '14–15 Feb', stay: true, status: 'new', at: Date.parse('2026-12-09') },
         { id: 'i2', kind: 'call', with: 'Rohit Verma', text: 'Video call about a large commission?', when: 'Sat, 11 am', status: 'new', at: Date.parse('2026-12-10') },
         { id: 'i3', kind: 'meet', with: 'Dr. Priya Sen', text: 'See you at your Dilli Haat stall?', when: '18 Dec', status: 'accepted', at: Date.parse('2026-12-05') },
@@ -158,6 +162,25 @@ export const useApp = create<AppState>()(
       name: config.demoMode ? 'pahun-app' : 'pahun-live',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated, ...rest }) => rest,
+      // v1: live accounts saved before this carried the demo's sample follows, orders and messages. Drop them.
+      version: 1,
+      migrate: (old, v) => {
+        const s = old as Partial<AppState>;
+        if (demo || v >= 1) return s as AppState;
+        const keep = <X extends { id: string }>(xs?: X[]) => (xs ?? []).filter((x) => !SEED_IDS.has(x.id));
+        const sampleFollows = JSON.stringify(s.follows) === JSON.stringify({ ananya: true, rameshwar: true });
+        const { 'Rohit Verma': _sample, ...connections } = s.connections ?? {};
+        return {
+          ...s,
+          follows: sampleFollows ? {} : s.follows ?? {},
+          patronOrders: keep(s.patronOrders),
+          artisanOrders: keep(s.artisanOrders),
+          sentUpdates: keep(s.sentUpdates),
+          asks: keep(s.asks),
+          inbox: keep(s.inbox),
+          connections,
+        } as AppState;
+      },
       onRehydrateStorage: () => () => useApp.setState({ hydrated: true }),
     },
   ),

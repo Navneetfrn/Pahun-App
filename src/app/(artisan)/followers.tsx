@@ -1,22 +1,28 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { openNotifyFollowers } from '@/components/NotifyFollowers';
 import { LangChip } from '@/components/SettingsScreen';
+import { MyAvatar } from '@/components/MyAvatar';
+import { openSheet, toast } from '@/components/overlay';
+import { ProfileSheet } from '@/components/ProfileSheet';
 import { Icon } from '@/components/Icon';
 import { Avatar, Body, Button, Card, Col, Header, Heading, List, ListRow, Photo, Pill, Row, Screen, Stat, T, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { ARTISANS, FOLLOWERS } from '@/data/sample';
 import { answerAsk, setConnection } from '@/services/network';
-import { toast } from '@/components/overlay';
 import { ASK_KINDS } from '@/components/AskSheet';
 import { craftById } from '@/data/crafts';
 import { useT } from '@/i18n';
+import { config } from '@/services/config';
 import { useApp } from '@/store/app';
-import { colors, size, space } from '@/theme';
+import { border, colors, imageHeight, radius, size, space } from '@/theme';
 
 /**
+ * The demo shows the sample artisan (Ananya) with sample followers. A real account shows its own
+ * name and photo (or neutral initials) on a plain cover, and only its own followers and requests.
+ *
  * The artisan's My Network: followers (with a big "Notify followers" push), requests from
  * patrons for calls, meet-ups and village visits, other artisans to connect with, and
  * updates already sent.
@@ -30,8 +36,10 @@ export default function ArtisanNetwork() {
   const connections = useApp((s) => s.connections);
   const toggleConnection = useApp((s) => s.toggleConnection);
   const [tab, setTab] = useState(0);
+  const demo = config.demoMode;
   const me = ARTISANS.ananya;
-  const peers = Object.values(ARTISANS).filter((a) => a.id !== me.id);
+  const peers = demo ? Object.values(ARTISANS).filter((a) => a.id !== me.id) : [];
+  const followers = demo ? FOLLOWERS : [];
   const fresh = inbox.filter((m) => m.status === 'new').length;
   const reply = (id: string, status: 'accepted' | 'declined') => {
     answer(id, status);
@@ -45,25 +53,32 @@ export default function ArtisanNetwork() {
       <Header back={false} title={t('network')} info={INFO.followers} right={<LangChip />} />
       <Body>
         <View>
-          <Photo src={IMG[me.img]} h="cover" />
-          <View style={st.avatar}><Avatar src={IMG[me.av]} size="xl" ring /></View>
+          {demo ? <Photo src={IMG[me.img]} h="cover" /> : <View style={st.cover} />}
+          <View style={st.avatar}>
+            {demo ? <Avatar src={IMG[me.av]} size="xl" ring /> : (
+              <Pressable accessibilityRole="button" accessibilityLabel="Edit profile" onPress={() => openSheet(<ProfileSheet />)} style={st.ring}>
+                <MyAvatar size="xl" camera />
+              </Pressable>
+            )}
+          </View>
         </View>
         <Col gap="xxs" style={st.name}>
           <T v="title1">{name}</T>
-          <Pill text="Verified" icon="badge" />
+          {demo && <Pill text="Verified" icon="badge" />}
         </Col>
         <Row gap="sm">
-          <Stat value={me.followers} label={t('followers')} onPress={() => setTab(0)} />
+          <Stat value={demo ? me.followers : String(followers.length)} label={t('followers')} onPress={() => setTab(0)} />
           <Stat value={String(fresh)} label={t('requests')} onPress={() => setTab(1)} />
           <Stat value={String(sent.length)} label="Updates" onPress={() => setTab(3)} />
         </Row>
         <Button icon="bell" title={t('notify')} onPress={() => openNotifyFollowers()} />
-        <Button kind="outline" icon="eye" title="See my public page" onPress={() => router.push(`/artisan/${me.id}`)} />
+        {demo && <Button kind="outline" icon="eye" title="See my public page" onPress={() => router.push(`/artisan/${me.id}`)} />}
 
         <UnderlineTabs items={[t('followers'), `${t('requests')}${fresh ? ` (${fresh})` : ''}`, 'Artisans', 'Sent updates']} value={tab} onChange={setTab} />
         {tab === 1 && (
           <>
             <Heading text={t('requests')} v="headline" info={INFO.requests} />
+            {!inbox.length && <Card tone="panel"><T v="footnote" tone="mute">No requests yet. When a patron asks for a call, a meet-up or a visit, it shows here.</T></Card>}
             {inbox.map((m) => {
               const k = ASK_KINDS.find((x) => x.id === m.kind)!;
               return (
@@ -99,28 +114,33 @@ export default function ArtisanNetwork() {
                     onPress={() => { toggleConnection(a.id); setConnection(a.id, !connections[a.id]).catch(() => null); }} />} />
               ))}
             </List>
+            {!peers.length && <Card tone="panel"><T v="footnote" tone="mute">Fellow artisans on Pahun will show here, so you can connect with them.</T></Card>}
           </>
         )}
-        {tab === 0 && (
+        {tab === 0 && !followers.length && <Card tone="panel"><T v="footnote" tone="mute">No followers yet. Share your page so patrons can follow you.</T></Card>}
+        {tab === 0 && followers.length > 0 && (
           <List>
-            {FOLLOWERS.map((f, i) => (
-              <ListRow key={f.patron.name} img={IMG[f.patron.av]} title={f.patron.name} sub={`${f.shares} shares · since ${f.since}`} last={i === FOLLOWERS.length - 1}
+            {followers.map((f, i) => (
+              <ListRow key={f.patron.name} img={IMG[f.patron.av]} title={f.patron.name} sub={`${f.shares} shares · since ${f.since}`} last={i === followers.length - 1}
                 right={<Button small kind="soft" icon="heart" title="Thank" onPress={() => router.push({ pathname: '/thanks', params: { patron: f.patron.name } })} />} />
             ))}
           </List>
         )}
-        {tab === 3 && (
+        {tab === 3 && !sent.length && <Card tone="panel"><T v="footnote" tone="mute">Updates you send to your followers show here.</T></Card>}
+        {tab === 3 && sent.length > 0 && (
           <List>
             {sent.map((u, i) => <ListRow key={u.id} icon="bell" title={u.text} sub={`${fmt(u.at)} · ${u.reached.toLocaleString('en-IN')} reached`} last={i === sent.length - 1} />)}
           </List>
         )}
-        <Card tone="panel"><T v="footnote" tone="mute">Sample people until launch</T></Card>
+        {demo && <Card tone="panel"><T v="footnote" tone="mute">Sample people until launch</T></Card>}
       </Body>
     </Screen>
   );
 }
 
 const st = StyleSheet.create({
+  cover: { height: imageHeight.cover, borderRadius: radius.lg, backgroundColor: colors.tint },
+  ring: { borderRadius: size.avatarXl / 2 + border.ring, borderWidth: border.ring, borderColor: colors.bg, backgroundColor: colors.bg },
   avatar: { position: 'absolute', left: space.lg, bottom: -size.avatarXl / 2 },
   grow: { flex: 1 },
   name: { marginTop: size.avatarXl / 2 - space.sm },

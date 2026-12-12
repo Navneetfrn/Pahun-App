@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -44,7 +44,16 @@ export default function RootLayout() {
   const signedIn = useApp((s) => s.signedIn);
   useEffect(() => {
     if (!hydrated || !signedIn) return;
-    loadMyProfile().then((p) => p && useApp.setState({ displayName: p.name || useApp.getState().displayName, photoUrl: p.photo })).catch(() => null);
+    loadMyProfile()
+      .then((p) => {
+        if (!p) return;
+        const was = useApp.getState().role;
+        // The server decides whether someone is a patron or an artisan; a stale saved view gives way to it.
+        const role = p.role ?? was;
+        useApp.setState({ role, displayName: p.name || useApp.getState().displayName, photoUrl: p.photo });
+        if (role !== was) router.replace(role === 'patron' ? '/explore' : '/dash');
+      })
+      .catch(() => null);
   }, [hydrated, signedIn]);
 
   // Back on screen: send changes made offline, and count today's visit once.

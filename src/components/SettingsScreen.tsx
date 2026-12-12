@@ -154,7 +154,8 @@ export function SettingsScreen() {
 
         <Heading text="Support" />
         <List>
-          <ListRow icon="users" title={pat ? 'Switch to artisan view' : 'Switch to patron view'} chevron onPress={switchView} />
+          {/* Demo only: a real account is a patron or an artisan, as set on the server. */}
+          {config.demoMode && <ListRow icon="users" title={pat ? 'Switch to artisan view' : 'Switch to patron view'} chevron onPress={switchView} />}
           <ListRow icon="help" title="Help" chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
           <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
           <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />

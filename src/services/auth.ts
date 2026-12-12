@@ -126,7 +126,7 @@ async function profileFor(id: string, role: Role) {
   return { role: (p?.role as Role) ?? role, name: p?.name || '', isNew: !p?.name };
 }
 
-export type MyProfile = { name: string; city: string; state: string; email: string; birthYear: number | null; photo: string };
+export type MyProfile = { role: Role | null; name: string; city: string; state: string; email: string; birthYear: number | null; photo: string };
 
 /** Public address of a person's profile photo; `at` (when it last changed) busts old copies. */
 const photoUrl = (id: string, at?: string | null) =>
@@ -138,8 +138,8 @@ export async function loadMyProfile(): Promise<MyProfile | null> {
   const { data: s } = await supabase.auth.getSession();
   const user = s.session?.user;
   if (!user) return null;
-  const { data } = await supabase.from('profiles').select('name, city, state, email, birth_year, avatar_at').eq('id', user.id).maybeSingle();
-  return { name: data?.name ?? '', city: data?.city ?? '', state: data?.state ?? '', email: data?.email || user.email || '', birthYear: data?.birth_year ?? null, photo: photoUrl(user.id, data?.avatar_at) };
+  const { data } = await supabase.from('profiles').select('role, name, city, state, email, birth_year, avatar_at').eq('id', user.id).maybeSingle();
+  return { role: (data?.role as Role | undefined) ?? null, name: data?.name ?? '', city: data?.city ?? '', state: data?.state ?? '', email: data?.email || user.email || '', birthYear: data?.birth_year ?? null, photo: photoUrl(user.id, data?.avatar_at) };
 }
 
 /** Saves name, age (as birth year), city and state. Only these columns are writable by the person (see grants). */
