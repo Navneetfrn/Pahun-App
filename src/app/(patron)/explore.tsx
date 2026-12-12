@@ -5,11 +5,13 @@ import { router } from 'expo-router';
 import { openAddArtisan } from '@/components/AddArtisan';
 import { ArtisanCard, ArtisanRow, CartButton, CraftTile, NotifButton, craftImage } from '@/components/common';
 import { Icon } from '@/components/Icon';
+import { MasterCard, openAllMasters } from '@/components/Masters';
 import { closeSheet, openSheet } from '@/components/overlay';
-import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Row, Screen, T, UnderlineTabs } from '@/components/ui';
+import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Row, Screen, Segmented, T, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { CATEGORIES, CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
+import { MASTERS, MASTERS_NOTE } from '@/data/masters';
 import { ARTISANS } from '@/data/sample';
 import { border, colors, imageHeight, maxFontScale, radius, size, space, type } from '@/theme';
 
@@ -74,6 +76,8 @@ function Filters() {
 export default function Explore() {
   const [tab, setTab] = useState(0);
   const [q, setQ] = useState('');
+  // "Meet the artisans": Pahun artisans, or famous masters (public information, not members).
+  const [who, setWho] = useState(0);
   const arts = Object.values(ARTISANS);
   const version = useCatalogue((s) => s.version); // re-render when new crafts are published
 
@@ -150,17 +154,27 @@ export default function Explore() {
           <Image source={IMG.map} style={st.mapImg} contentFit="cover" accessibilityLabel="Map of India" />
         </Card>
 
-        <Heading text="Meet the artisans" right={<Button small kind="soft" title="See all" onPress={() => router.push('/discover')} />} />
-        <HScroll>
-          {arts.map((a) => <HItem key={a.id}><ArtisanCard a={a} /></HItem>)}
-          <HItem>
-            <Card center onPress={openAddArtisan}>
-              <View style={st.add}><Icon name="plus" size={size.iconLg} color={colors.red} /></View>
-              <T v="headline" tone="red" center>Add an artisan</T>
-              <T v="footnote" tone="mute" center>Know a maker who should be on Pahun?</T>
-            </Card>
-          </HItem>
-        </HScroll>
+        <Heading text="Meet the artisans" right={<Button small kind="soft" title="See all" onPress={() => (who ? openAllMasters() : router.push('/discover'))} />} />
+        <Segmented items={['On Pahun', 'Famous masters']} value={who} onChange={setWho} />
+        {who === 0 ? (
+          <HScroll>
+            {arts.map((a) => <HItem key={a.id}><ArtisanCard a={a} /></HItem>)}
+            <HItem>
+              <Card center onPress={openAddArtisan}>
+                <View style={st.add}><Icon name="plus" size={size.iconLg} color={colors.red} /></View>
+                <T v="headline" tone="red" center>Add an artisan</T>
+                <T v="footnote" tone="mute" center>Know a maker who should be on Pahun?</T>
+              </Card>
+            </HItem>
+          </HScroll>
+        ) : (
+          <>
+            <T v="footnote" tone="mute">{MASTERS_NOTE}</T>
+            <HScroll>
+              {MASTERS.map((m) => <HItem key={m.id}><MasterCard m={m} /></HItem>)}
+            </HScroll>
+          </>
+        )}
 
         <UnderlineTabs items={TABS} value={tab} onChange={pickTab} />
         <Heading text={['Indian art heritage', 'Crafts by state', 'GI-tagged crafts', 'Heritage masters'][tab]} info={INFO.craftContent} />
