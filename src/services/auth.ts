@@ -32,6 +32,13 @@ export async function verifyOtp(phone: string, code: string, role: Role) {
 
 /* ---------- email ---------- */
 
+/** Plain words for why Supabase refused a code. */
+function codeError(error: { status?: number; code?: string; message?: string } | null) {
+  if (error?.status === 429) return 'Too many tries. Wait a minute, then try again.';
+  if (error?.code === 'otp_expired' || /expired|invalid/i.test(error?.message ?? '')) return 'That code is wrong or has expired. Check it, or tap "Send a new code".';
+  return `Could not check the code (${error?.message || 'no answer from the server'}). Try again.`;
+}
+
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 export { isEmail };
 
@@ -51,8 +58,15 @@ export async function verifyEmailOtp(email: string, code: string, role: Role) {
     if (!/^\d{4,6}$/.test(code)) throw new Error('Enter the code we sent');
     return { role, name: role === 'patron' ? 'Maya Sharma' : 'Ananya Devi' };
   }
-  const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.replace(/\D/g, ''), type: 'email' });
-  if (error || !data.user) throw new Error('That code is wrong or expired');
+  const e = email.trim().toLowerCase();
+  const token = code.replace(/\D/g, '');
+  let { data, error } = await supabase.auth.verifyOtp({ email: e, token, type: 'email' });
+  // A brand-new account's first code is a sign-up confirmation; some projects only accept it as 'signup'.
+  if (error && error.status !== 429) {
+    const again = await supabase.auth.verifyOtp({ email: e, token, type: 'signup' });
+    if (!again.error) ({ data, error } = again);
+  }
+  if (error || !data.user) throw new Error(codeError(error));
   return profileFor(data.user.id, role);
 }
 

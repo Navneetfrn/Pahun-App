@@ -5,6 +5,7 @@ import type { Cause } from '@/data/crafts';
 import type { LangCode } from '@/i18n';
 import type { Currency } from '@/lib/money';
 import { SAMPLE_ARTISAN_ORDERS, type ArtisanOrder } from '@/data/sample';
+import { config } from '@/services/config';
 
 export type Role = 'patron' | 'artisan';
 export type ToggleKey = 'ig' | 'wa' | 'x' | 'fb' | 'notif' | 'impact' | 'wall' | 'fsee' | 'clean';
@@ -149,7 +150,8 @@ export const useApp = create<AppState>()(
       set: (p) => set(p),
     }),
     {
-      name: 'pahun-app',
+      // Live and demo builds share a browser on pahun.in; keep their saved state apart.
+      name: config.demoMode ? 'pahun-app' : 'pahun-live',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated, ...rest }) => rest,
       onRehydrateStorage: () => () => useApp.setState({ hydrated: true }),
