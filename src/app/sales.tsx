@@ -1,12 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
-import { NotifButton } from '@/components/common';
-import { MyAvatar } from '@/components/MyAvatar';
-import { openNotifyFollowers } from '@/components/NotifyFollowers';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
-import { LangChip } from '@/components/SettingsScreen';
-import { Body, Button, Card, Chip, Col, Grid, Half, Heading, Header, ListRow, List, Pill, Row, Screen, Stat, T, Thumb } from '@/components/ui';
+import { Body, Button, Card, Chip, Col, Grid, Half, Heading, Header, Pill, Row, Screen, Stat, T, Thumb } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { PRODUCTS } from '@/data/sample';
@@ -43,9 +39,12 @@ function ShipSheet({ orderId }: { orderId: string }) {
   );
 }
 
-export default function Dashboard() {
+/**
+ * The artisan's sales: how much sold, money held and paid out, and the orders to pack and ship.
+ * Opened from Profile, so the first screen an artisan sees is My Network, not numbers.
+ */
+export default function Sales() {
   const t = useT();
-  const name = useApp((s) => s.displayName) || 'Artisan';
   const orders = useApp((s) => s.artisanOrders);
   const setStage = useApp((s) => s.setArtisanOrderStage);
   const held = orders.filter((o) => o.stage < 3).reduce((n, o) => n + PRODUCTS[o.product].inr, 0);
@@ -59,8 +58,8 @@ export default function Dashboard() {
   };
 
   return (
-    <Screen>
-      <Header back={false} left={<MyAvatar size="sm" />} title={`Namaste, ${name.split(' ')[0]}`} right={<><LangChip /><NotifButton badge={3} /></>} />
+    <Screen bottom>
+      <Header title={t('sales')} />
       <Body>
         <Grid>
           <Half><Stat icon="box" value="14" label="Sold this month" /></Half>
@@ -69,6 +68,7 @@ export default function Dashboard() {
           <Half><Stat icon="wallet" value="₹1.2L" label="Paid out" onPress={() => router.push('/payouts')} /></Half>
         </Grid>
         <Heading text={t('orders')} info={INFO.escrow} />
+        {!orders.length && <Card tone="panel"><T v="footnote" tone="mute">No orders yet. When a patron buys your work, it shows here to pack and ship.</T></Card>}
         {orders.map((o) => {
           const p = PRODUCTS[o.product];
           return (
@@ -85,13 +85,6 @@ export default function Dashboard() {
             </Card>
           );
         })}
-        <Heading text="Grow" />
-        <List>
-          <ListRow icon="upload" title="Add new work" chevron onPress={() => router.navigate('/upload')} />
-          <ListRow icon="bell" title={t('notify')} chevron onPress={() => openNotifyFollowers()} />
-          <ListRow icon="heart" title="Thank a patron" chevron onPress={() => router.navigate('/followers')} />
-          <ListRow icon="wallet" title={t('payouts')} chevron last onPress={() => router.push('/payouts')} />
-        </List>
       </Body>
     </Screen>
   );

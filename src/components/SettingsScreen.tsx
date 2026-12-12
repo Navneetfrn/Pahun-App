@@ -16,7 +16,7 @@ import { LangGrid } from './LangGrid';
 import { closeSheet, openSheet, toast } from './overlay';
 import { MyAvatar } from './MyAvatar';
 import { ProfileSheet } from './ProfileSheet';
-import { Avatar, Body, Card, Chip, Col, Header, Heading, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
+import { Avatar, Body, Card, Chip, Col, Header, Heading, List, ListRow, Pill, Row, Screen, Stat, T, Toggle } from './ui';
 
 function LanguageSheet() {
   const lang = useApp((s) => s.artisanLang);
@@ -69,6 +69,7 @@ export function SettingsScreen() {
   const st0 = useApp();
   const t = useT();
   const pat = st0.role === 'patron';
+  const open = st0.artisanOrders.filter((o) => o.stage < 2).length;
   // Show the saved name from the server (it may have been set on another device).
   useEffect(() => {
     if (config.demoMode) return;
@@ -96,7 +97,7 @@ export function SettingsScreen() {
   const switchView = () => {
     st0.switchRole();
     const role = useApp.getState().role;
-    router.replace(role === 'patron' ? '/explore' : '/dash');
+    router.replace(role === 'patron' ? '/explore' : '/followers');
     toast(`Now viewing as ${role}`);
   };
 
@@ -113,6 +114,21 @@ export function SettingsScreen() {
           </Col>
           <Icon name="right" size={size.iconSm} color={colors.mute} />
         </Card>
+
+        {/* Artisans: sales sit here, not on the first screen. */}
+        {!pat && (
+          <>
+            <Heading text={t('sales')} info={INFO.escrow} />
+            <Row gap="sm">
+              <Stat icon="box" value="14" label="Sold this month" onPress={() => router.push('/sales')} />
+              <Stat icon="wallet" value="₹1.2L" label="Paid out" onPress={() => router.push('/payouts')} />
+            </Row>
+            <List>
+              <ListRow icon="box" title={t('orders')} right={open ? <Pill text={`${open} to ship`} /> : undefined} chevron onPress={() => router.push('/sales')} />
+              <ListRow icon="bank" title={t('payouts')} chevron last onPress={() => router.push('/payouts')} />
+            </List>
+          </>
+        )}
 
         <Heading text="Social accounts" info={INFO.share} />
         <List>
@@ -137,7 +153,7 @@ export function SettingsScreen() {
           )}
         </List>
 
-        <Heading text={pat ? 'Addresses & payments' : 'Payouts & pickup'} />
+        <Heading text={pat ? 'Addresses & payments' : 'Pickup & verification'} />
         <List>
           {pat ? (
             <>
@@ -146,7 +162,6 @@ export function SettingsScreen() {
             </>
           ) : (
             <>
-              <ListRow icon="bank" title="Payouts" chevron onPress={() => router.push('/payouts')} />
               <ListRow icon="truck" title="Pickup address" chevron onPress={soon('Pickup address')} />
               <ListRow icon="shield" title="Verification" chevron last onPress={soon('Verification')} />
             </>
