@@ -49,15 +49,29 @@ function afterSignIn(role: Role) {
 function OtpSheet({ phone, email, role }: { phone?: string; email?: string; role: Role }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const signIn = useApp((s) => s.signIn);
+  const resend = async () => {
+    setError('');
+    try {
+      if (email) await requestEmailOtp(email, role);
+      else await requestOtp(phone ?? '', role);
+      setCode('');
+      setError('A new code is on its way. Use only the newest one.');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
   const verify = async () => {
     setBusy(true);
+    setError('');
     try {
       const r = email ? await verifyEmailOtp(email, code, role) : await verifyOtp(phone ?? '', code, role);
       signIn(r.role, r.name);
       afterSignIn(r.role);
     } catch (e) {
-      toast((e as Error).message);
+      // Shown inside the sheet: a toast would sit behind it.
+      setError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -68,17 +82,20 @@ function OtpSheet({ phone, email, role }: { phone?: string; email?: string; role
       <T v="subhead" tone="mute">{email ? `Sent to ${email}` : `Sent to +91 ${phone}`}</T>
       <TextInput
         value={code}
-        onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))}
+        // Supabase email codes can be 6 to 10 digits (8 on newer projects); never cut them short.
+        onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 10))}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
         autoComplete="sms-otp"
         autoFocus
         maxFontSizeMultiplier={maxFontScale}
-        placeholder="• • • •"
+        placeholder="• • • • • •"
         accessibilityLabel="One-time code"
         style={st.otp}
       />
+      {!!error && <T v="subhead" tone="red" accessibilityLiveRegion="polite">{error}</T>}
       <Button title={busy ? 'Checking…' : 'Verify'} onPress={verify} disabled={busy || code.length < 4} />
+      <T v="subhead" tone="red" center onPress={resend}>Send a new code</T>
     </>
   );
 }

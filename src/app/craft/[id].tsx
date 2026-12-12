@@ -53,12 +53,17 @@ export default function CraftScreen() {
         ) : d ? (
           <List>
             <Fold title="The story" icon="book" open><T v="body">{d.story}</T></Fold>
-            <Fold title="How it's made" icon="hand">
-              {d.steps.map((s, i) => <T key={s} v="body">{i + 1}. {s}</T>)}
-            </Fold>
-            <Fold title="Materials" icon="palette">
-              {d.materials.map((m) => <T key={m} v="body">• {m}</T>)}
-            </Fold>
+            {/* Crafts added from the GI Registry have no steps or materials yet: hide empty sections. */}
+            {d.steps.length > 0 && (
+              <Fold title="How it's made" icon="hand">
+                {d.steps.map((s, i) => <T key={s} v="body">{i + 1}. {s}</T>)}
+              </Fold>
+            )}
+            {d.materials.length > 0 && (
+              <Fold title="Materials" icon="palette">
+                {d.materials.map((m) => <T key={m} v="body">• {m}</T>)}
+              </Fold>
+            )}
             <Fold title="Sources" icon="link" last>
               {d.sources.map(([label, url]) => <T key={url} v="subhead" tone="red" onPress={() => Linking.openURL(url)}>{label}</T>)}
               {c.gi === 'check' && <T v="footnote" tone="mute">GI status to be confirmed</T>}

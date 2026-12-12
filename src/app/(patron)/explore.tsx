@@ -68,7 +68,11 @@ export default function Explore() {
   }, [version]);
   const giCrafts = CRAFTS.filter((c) => c.gi === 'yes');
   const [cat, setCat] = useState<string | undefined>();
-  const shown = cat ? CRAFTS.filter((c) => c.category === cat) : CRAFTS;
+  // Crafts with a photo first, so the grid opens on pictures; the rest keep their order.
+  const shown = (cat ? CRAFTS.filter((c) => c.category === cat) : CRAFTS)
+    .map((c, i) => ({ c, i, p: craftImage(c) ? 0 : 1 }))
+    .sort((a, b) => a.p - b.p || a.i - b.i)
+    .map((x) => x.c);
 
   return (
     <Screen>
