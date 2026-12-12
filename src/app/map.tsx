@@ -267,10 +267,10 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
         const mid = i * STEP;
         const range = [mid - 2 * STEP, mid - STEP, mid, mid + STEP, mid + 2 * STEP];
         const scale = x.interpolate({ inputRange: range, outputRange: [0.8, 0.9, 1, 0.9, 0.8], extrapolate: 'clamp' });
-        const dip = x.interpolate({ inputRange: range, outputRange: [22, 8, 0, 8, 22], extrapolate: 'clamp' });
+        const dip = x.interpolate({ inputRange: range, outputRange: [10, 4, 0, 4, 10], extrapolate: 'clamp' });
         const fade = x.interpolate({ inputRange: range, outputRange: [0.55, 0.85, 1, 0.85, 0.55], extrapolate: 'clamp' });
         // Side cards turn their face toward the middle, like pages of a book being flipped.
-        const turn = x.interpolate({ inputRange: range, outputRange: ['55deg', '40deg', '0deg', '-40deg', '-55deg'], extrapolate: 'clamp' });
+        const turn = x.interpolate({ inputRange: range, outputRange: ['30deg', '20deg', '0deg', '-20deg', '-30deg'], extrapolate: 'clamp' });
         return (
           <Animated.View key={n} style={[st.wheelItem, { opacity: fade, transform: [{ perspective: 700 }, { translateY: dip }, { rotateY: turn }, { scale }] }]}>
             <StateCard name={n} info={info[n]} on={sel === n} onPress={() => onPick(n)} />
@@ -384,15 +384,15 @@ const st = StyleSheet.create({
   scroll: { paddingBottom: space.xxl * 2 },
   pad: { paddingHorizontal: size.screenPad, paddingTop: space.md },
   mapBox: { alignSelf: 'center', marginTop: space.md },
-  cardImg: { overflow: 'hidden', height: imageHeight.card },
+  cardImg: { overflow: 'hidden', height: imageHeight.card, borderTopLeftRadius: radius.lg - 1, borderTopRightRadius: radius.lg - 1 },
   cardEmpty: { height: imageHeight.card, alignItems: 'center', justifyContent: 'center', padding: space.sm },
   cardText: { padding: space.md, gap: space.xxs },
   swatch: { width: size.iconSm, height: size.iconSm, borderRadius: radius.sm / 2 },
   group: { gap: space.sm },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   wheel: { marginHorizontal: -size.screenPad, flexGrow: 0 },
-  wheelInner: { gap: space.md, paddingVertical: space.sm },
-  wheelItem: { width: size.hCard },
+  wheelInner: { gap: space.md, paddingTop: space.sm, paddingBottom: space.lg },
+  wheelItem: { width: size.hCard, backfaceVisibility: 'hidden' },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch },
 });
 

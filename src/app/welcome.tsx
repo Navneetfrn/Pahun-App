@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { LangGrid } from '@/components/LangGrid';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
+import { ProfileSheet } from '@/components/ProfileSheet';
 import { Body, Button, Card, Field, Heading, InfoButton, Row, Screen, Segmented, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
@@ -40,10 +41,14 @@ function ArtisanOnboarding() {
   );
 }
 
-/** After sign-in: artisans tell us about their craft, patrons go straight to Explore. */
-function afterSignIn(role: Role) {
-  if (role === 'artisan') openSheet(<ArtisanOnboarding />);
-  else enter('patron');
+/**
+ * After sign-in: a new account first sets up its profile (name, age, city). Then artisans tell
+ * us about their craft and patrons go straight to Explore.
+ */
+function afterSignIn(role: Role, isNew = false) {
+  const next = () => (role === 'artisan' ? openSheet(<ArtisanOnboarding />) : enter('patron'));
+  if (isNew && !config.demoMode) openSheet(<ProfileSheet first onDone={next} />);
+  else next();
 }
 
 function OtpSheet({ phone, email, role }: { phone?: string; email?: string; role: Role }) {
@@ -68,7 +73,7 @@ function OtpSheet({ phone, email, role }: { phone?: string; email?: string; role
     try {
       const r = email ? await verifyEmailOtp(email, code, role) : await verifyOtp(phone ?? '', code, role);
       signIn(r.role, r.name);
-      afterSignIn(r.role);
+      afterSignIn(r.role, 'isNew' in r && !!r.isNew);
     } catch (e) {
       // Shown inside the sheet: a toast would sit behind it.
       setError((e as Error).message);
@@ -117,7 +122,7 @@ export default function Welcome() {
       .then((r) => {
         if (!r) return;
         signIn(r.role, r.name);
-        afterSignIn(r.role);
+        afterSignIn(r.role, 'isNew' in r && !!r.isNew);
       })
       .catch(() => toast('Sign-in did not finish. Try again.'));
   }, [signIn]);

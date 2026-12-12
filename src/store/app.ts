@@ -123,11 +123,12 @@ export const useApp = create<AppState>()(
       setSupportPrefs: (supportPrefs) => set({ supportPrefs }),
       addSentUpdate: (u) => set((s) => ({ sentUpdates: [u, ...s.sentUpdates] })),
 
-      signIn: (role, name) => set({ signedIn: true, role, displayName: name ?? (role === 'patron' ? 'Maya Sharma' : 'Ananya Devi') }),
+      signIn: (role, name) => set({ signedIn: true, role, displayName: name ?? (config.demoMode ? (role === 'patron' ? 'Maya Sharma' : 'Ananya Devi') : '') }),
       signOut: () => set({ signedIn: false, cart: [] }),
       switchRole: () => {
         const role = get().role === 'patron' ? 'artisan' : 'patron';
-        set({ role, displayName: role === 'patron' ? 'Maya Sharma' : 'Ananya Devi' });
+        // Sample names belong to the demo only; the live app keeps the person's own name.
+        set(config.demoMode ? { role, displayName: role === 'patron' ? 'Maya Sharma' : 'Ananya Devi' } : { role });
       },
       setLang: (artisanLang) => set({ artisanLang }),
       setCurrency: (currency) => set({ currency }),
