@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import * as ImageManipulator from 'expo-image-manipulator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -125,7 +126,11 @@ async function profileFor(id: string, role: Role) {
   return { role: (p?.role as Role) ?? role, name: p?.name || '', isNew: !p?.name };
 }
 
-export type MyProfile = { name: string; city: string; state: string; email: string; birthYear: number | null };
+export type MyProfile = { name: string; city: string; state: string; email: string; birthYear: number | null; photo: string };
+
+/** Public address of a person's profile photo; `at` (when it last changed) busts old copies. */
+const photoUrl = (id: string, at?: string | null) =>
+  at ? `${config.supabaseUrl}/storage/v1/object/public/avatars/${id}/avatar.jpg?v=${Date.parse(at) || 0}` : '';
 
 /** The signed-in person's own profile row (row rules let each person read only their own). */
 export async function loadMyProfile(): Promise<MyProfile | null> {
@@ -133,8 +138,8 @@ export async function loadMyProfile(): Promise<MyProfile | null> {
   const { data: s } = await supabase.auth.getSession();
   const user = s.session?.user;
   if (!user) return null;
-  const { data } = await supabase.from('profiles').select('name, city, state, email, birth_year').eq('id', user.id).maybeSingle();
-  return { name: data?.name ?? '', city: data?.city ?? '', state: data?.state ?? '', email: data?.email || user.email || '', birthYear: data?.birth_year ?? null };
+  const { data } = await supabase.from('profiles').select('name, city, state, email, birth_year, avatar_at').eq('id', user.id).maybeSingle();
+  return { name: data?.name ?? '', city: data?.city ?? '', state: data?.state ?? '', email: data?.email || user.email || '', birthYear: data?.birth_year ?? null, photo: photoUrl(user.id, data?.avatar_at) };
 }
 
 /** Saves name, age (as birth year), city and state. Only these columns are writable by the person (see grants). */
@@ -147,6 +152,33 @@ export async function saveMyProfile(p: { name: string; city: string; state: stri
   const { error } = await supabase.from('profiles').update(clean).eq('id', id);
   if (error) throw new Error('Could not save. Check your connection and try again.');
   return clean;
+}
+
+/**
+ * Saves a new profile photo: cropped square on the phone, shrunk here to 512 px JPEG (about 50 KB,
+ * well under the bucket's 1 MB cap), stored at avatars/<id>/avatar.jpg. Returns its address.
+ */
+export async function saveMyPhoto(uri: string) {
+  const { data: s } = await supabase.auth.getSession();
+  const id = s.session?.user.id;
+  if (!id) throw new Error('Please sign in again');
+  const small = await ImageManipulator.manipulateAsync(uri, [{ resize: { width: 512, height: 512 } }], { compress: 0.75, format: ImageManipulator.SaveFormat.JPEG });
+  const body = await (await fetch(small.uri)).arrayBuffer();
+  const up = await supabase.storage.from('avatars').upload(`${id}/avatar.jpg`, body, { contentType: 'image/jpeg', upsert: true, cacheControl: '86400' });
+  if (up.error) throw new Error('Could not upload the photo. Try again.');
+  const at = new Date().toISOString();
+  const { error } = await supabase.from('profiles').update({ avatar_at: at }).eq('id', id);
+  if (error) throw new Error('Could not save the photo. Try again.');
+  return photoUrl(id, at);
+}
+
+export async function removeMyPhoto() {
+  const { data: s } = await supabase.auth.getSession();
+  const id = s.session?.user.id;
+  if (!id) throw new Error('Please sign in again');
+  await supabase.storage.from('avatars').remove([`${id}/avatar.jpg`]);
+  const { error } = await supabase.from('profiles').update({ avatar_at: null }).eq('id', id);
+  if (error) throw new Error('Could not remove the photo. Try again.');
 }
 
 export async function signOutRemote() {

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { NotifButton } from '@/components/common';
+import { MyAvatar } from '@/components/MyAvatar';
 import { openNotifyFollowers } from '@/components/NotifyFollowers';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { LangChip } from '@/components/SettingsScreen';
-import { Avatar, Body, Button, Card, Chip, Col, Grid, Half, Heading, Header, ListRow, List, Pill, Row, Screen, Stat, T, Thumb } from '@/components/ui';
+import { Body, Button, Card, Chip, Col, Grid, Half, Heading, Header, ListRow, List, Pill, Row, Screen, Stat, T, Thumb } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { PRODUCTS } from '@/data/sample';
@@ -59,7 +60,7 @@ export default function Dashboard() {
 
   return (
     <Screen>
-      <Header back={false} left={<Avatar src={IMG.ananya_av} size="sm" />} title={`Namaste, ${name.split(' ')[0]}`} right={<><LangChip /><NotifButton badge={3} /></>} />
+      <Header back={false} left={<MyAvatar size="sm" />} title={`Namaste, ${name.split(' ')[0]}`} right={<><LangChip /><NotifButton badge={3} /></>} />
       <Body>
         <Grid>
           <Half><Stat icon="box" value="14" label="Sold this month" /></Half>

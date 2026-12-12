@@ -3,16 +3,77 @@
  * Shown from Profile > the name card, and right after a new account's first sign-in.
  */
 import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
-import { loadMyProfile, saveMyProfile } from '@/services/auth';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { loadMyProfile, removeMyPhoto, saveMyPhoto, saveMyProfile } from '@/services/auth';
 import { useApp } from '@/store/app';
-import { colors } from '@/theme';
+import { colors, space } from '@/theme';
+import { MyAvatar } from './MyAvatar';
 import { closeSheet, toast } from './overlay';
-import { Button, Card, Field, Heading, T } from './ui';
+import { Button, Card, Field, Heading, Row, T } from './ui';
 
 const YEAR = new Date().getFullYear();
 // India's DPDP Act needs a parent's consent for anyone under 18, which the app can't collect yet.
 const MIN_AGE = 18;
+
+/** The round photo with a camera badge. Tap it to take or choose a picture, or remove it. */
+function PhotoPicker() {
+  const photo = useApp((s) => s.photoUrl);
+  const update = useApp((s) => s.set);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const pick = async (camera: boolean) => {
+    setError('');
+    if (Platform.OS !== 'web') {
+      const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) return setError(camera ? 'Allow camera access in Settings to take a photo.' : 'Allow photo access in Settings to choose a photo.');
+    }
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8, cameraType: ImagePicker.CameraType.front };
+    const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    if (r.canceled || !r.assets[0]) return;
+    setBusy(true);
+    try {
+      update({ photoUrl: await saveMyPhoto(r.assets[0].uri) });
+      setOpen(false);
+      toast('Photo updated');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await removeMyPhoto();
+      update({ photoUrl: '' });
+      setOpen(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={st.photo}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityLabel={photo ? 'Change your photo' : 'Add your photo'} disabled={busy}>
+        <MyAvatar size="xl" camera />
+      </Pressable>
+      {busy ? <ActivityIndicator color={colors.red} /> : !open && <T v="footnote" tone="mute">{photo ? 'Tap to change your photo' : 'Tap to add your photo'}</T>}
+      {open && !busy && (
+        <Row gap="sm" wrap style={st.center}>
+          <Button small kind="soft" icon="cam" title="Take photo" onPress={() => pick(true)} />
+          <Button small kind="soft" icon="upload" title="Choose photo" onPress={() => pick(false)} />
+          {!!photo && <Button small kind="outline" title="Remove" onPress={remove} />}
+        </Row>
+      )}
+      {!!error && <T v="subhead" tone="red" center accessibilityLiveRegion="polite">{error}</T>}
+    </View>
+  );
+}
 
 export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () => void }) {
   const update = useApp((s) => s.set);
@@ -34,11 +95,12 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
           setCity(p.city);
           setState(p.state);
           setEmail(p.email);
+          update({ photoUrl: p.photo });
         }
       })
       .catch(() => null)
       .finally(() => setLoaded(true));
-  }, []);
+  }, [update]);
 
   const save = async () => {
     setError('');
@@ -66,6 +128,7 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
     <>
       <Heading text={first ? 'Set up your profile' : 'Edit profile'} />
       {first && <T v="subhead" tone="mute">Tell artisans a little about you. You can change this any time in Profile.</T>}
+      <PhotoPicker />
       <Field label="Your name" value={name} onChangeText={setNameText} placeholder="Full name" autoComplete="name" textContentType="name" maxLength={80} />
       <Field label="Age" value={age} onChangeText={(t) => setAge(t.replace(/\D/g, '').slice(0, 3))} placeholder="Years" keyboardType="number-pad" maxLength={3} />
       <Field label="City" value={city} onChangeText={setCity} placeholder="Jaipur" autoComplete="postal-address-locality" textContentType="addressCity" maxLength={80} />
@@ -76,3 +139,8 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
     </>
   );
 }
+
+const st = StyleSheet.create({
+  photo: { alignItems: 'center', gap: space.sm },
+  center: { justifyContent: 'center' },
+});

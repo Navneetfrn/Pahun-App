@@ -12,7 +12,7 @@ import { refreshCatalogue } from '@/services/content';
 import { listenForNotificationTaps } from '@/services/notifications';
 import { AppState } from 'react-native';
 import { flushOutbox } from '@/services/api';
-import { markActive } from '@/services/auth';
+import { loadMyProfile, markActive } from '@/services/auth';
 import { installErrorReporting } from '@/services/errors';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
@@ -39,6 +39,13 @@ export default function RootLayout() {
   useEffect(() => {
     refreshCatalogue();
   }, []);
+
+  // Signed in: bring in the person's own name and photo, so every screen shows them (not a sample person).
+  const signedIn = useApp((s) => s.signedIn);
+  useEffect(() => {
+    if (!hydrated || !signedIn) return;
+    loadMyProfile().then((p) => p && useApp.setState({ displayName: p.name || useApp.getState().displayName, photoUrl: p.photo })).catch(() => null);
+  }, [hydrated, signedIn]);
 
   // Back on screen: send changes made offline, and count today's visit once.
   useEffect(() => {

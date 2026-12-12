@@ -30,8 +30,8 @@
           "whatsapp",
           "instagram"
         ],
-        "NSCameraUsageDescription": "Pahun uses the camera so artisans can photograph their work.",
-        "NSPhotoLibraryUsageDescription": "Pahun needs your photos so artisans can add pictures and videos of their work.",
+        "NSCameraUsageDescription": "Pahun uses the camera for your profile photo and so artisans can photograph their work.",
+        "NSPhotoLibraryUsageDescription": "Pahun uses your photos for your profile picture and so artisans can add pictures and videos of their work.",
         "NSMicrophoneUsageDescription": "Pahun uses the microphone when artisans record a video of their craft."
       },
       "privacyManifests": {
@@ -113,8 +113,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Pahun needs your photos so artisans can add pictures and videos of their work.",
-          "cameraPermission": "Pahun uses the camera so artisans can photograph their work.",
+          "photosPermission": "Pahun uses your photos for your profile picture and so artisans can add pictures and videos of their work.",
+          "cameraPermission": "Pahun uses the camera for your profile photo and so artisans can photograph their work.",
           "microphonePermission": "Pahun uses the microphone when artisans record a video of their craft."
         }
       ],
