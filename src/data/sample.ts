@@ -175,14 +175,6 @@ export const PATRONS: Patron[] = [
   { name: 'Maya Sharma', badge: 'Heritage guardian', av: 'maya', text: 'Shared 12 times · 24.8k people reached', city: 'Bengaluru' },
 ];
 
-export type Video = { img: ImgKey; label: string; title: string; meta: string; kind: 'b' | 'h' | 'l' };
-export const VIDEOS: Video[] = [
-  { img: 'v1', label: 'Video 1', title: 'History of Ikat & natural dyeing', meta: '14 min', kind: 'b' },
-  { img: 'v2', label: 'Video 2', title: 'Preparation of silk threads & warp', meta: '22 min', kind: 'b' },
-  { img: 'v3', label: 'Video 3', title: 'Creating the geometric design', meta: '18 min', kind: 'h' },
-  { img: 'v4', label: 'Live masterclass', title: 'Madhubani freehand borders', meta: 'Tomorrow, 4 PM · with Ananya Devi', kind: 'l' },
-];
-
 export type Mela = { img: ImgKey; name: string; dates: string; text: string };
 export const MELAS: { ongoing: Mela[]; upcoming: Mela[] } = {
   ongoing: [

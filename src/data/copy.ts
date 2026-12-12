@@ -29,6 +29,7 @@ export const INFO = {
   impact: 'People reached counts views of the posts you shared. Orders from your shares are purchases made through your links.',
   melas: 'Fair dates are planning dates. Please confirm with the organisers before you travel.',
   cityMeets: 'Artisans visit cities to demonstrate their craft and meet patrons. Passes are free but limited.',
+  learnVideos: 'Until artisans post their own classes, Learn links to free craft videos on YouTube from Doordarshan, the Ministry of Textiles, Dsource and craft teachers. Videos open on YouTube; Pahun does not host or own them.',
   captions: 'Videos are captioned in English, translated from the artisan\'s own language. Change caption language in Settings.',
   messages: 'Messages are translated into the artisan\'s language for them, and their replies into English for you.',
   photoClean: 'When on, Pahun removes the background and corrects the colours of your photos when you publish.',
