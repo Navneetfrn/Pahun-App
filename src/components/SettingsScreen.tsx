@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Alert, Linking, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
@@ -6,14 +7,15 @@ import { MAP_CREDIT } from '@/data/indiaMap';
 import { IMG } from '@/data/images';
 import { LANGS, useT } from '@/i18n';
 import { RATES, type Currency } from '@/lib/money';
-import { deleteAccount, signOutRemote } from '@/services/auth';
+import { deleteAccount, loadMyProfile, signOutRemote } from '@/services/auth';
 import { config } from '@/services/config';
 import { useApp, type ToggleKey } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { LangGrid } from './LangGrid';
 import { closeSheet, openSheet, toast } from './overlay';
-import { Avatar, Body, Card, Chip, Col, Header, Heading, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
+import { ProfileSheet } from './ProfileSheet';
+import { Avatar, Body, Card, Chip, Col, Header, Heading, Initials, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
 
 function LanguageSheet() {
   const lang = useApp((s) => s.artisanLang);
@@ -65,6 +67,11 @@ export function SettingsScreen() {
   const st0 = useApp();
   const t = useT();
   const pat = st0.role === 'patron';
+  // Show the saved name from the server (it may have been set on another device).
+  useEffect(() => {
+    if (config.demoMode) return;
+    loadMyProfile().then((p) => p && useApp.setState({ displayName: p.name })).catch(() => null);
+  }, []);
   const soon = (l: string) => () => toast(`${l}: available at launch`);
 
   const tg = (k: ToggleKey, l: string, last?: boolean) => <ListRow title={l} last={last} right={<Toggle label={l} value={st0.toggles[k]} onChange={() => st0.toggle(k)} />} />;
@@ -95,11 +102,12 @@ export function SettingsScreen() {
     <Screen>
       <Header back={false} title={pat ? 'Profile' : t('profile')} right={pat ? undefined : <LangChip />} />
       <Body>
-        <Card row onPress={soon('Edit profile')}>
-          <Avatar src={IMG[pat ? 'maya' : 'ananya_av']} size="lg" />
+        <Card row onPress={config.demoMode ? soon('Edit profile') : () => openSheet(<ProfileSheet />)}>
+          {/* Sample photos belong to the demo; real people get their initials until photo upload arrives. */}
+          {config.demoMode ? <Avatar src={IMG[pat ? 'maya' : 'ananya_av']} size="lg" /> : <Initials name={st0.displayName} size="lg" />}
           <Col gap="xxs" style={st.grow}>
-            <T v="headline">{st0.displayName}</T>
-            <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}</T>
+            <T v="headline">{st0.displayName || 'Add your name'}</T>
+            <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}{config.demoMode ? '' : ' · Edit profile'}</T>
           </Col>
           <Icon name="right" size={size.iconSm} color={colors.mute} />
         </Card>

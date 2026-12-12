@@ -39,6 +39,12 @@ export const mapColors: Record<string, string> = {
   'Wood & toys': '#7A9A4E', // leaf
   'Clay & pottery': '#A8693F', // fired clay
   'Grass & cane': '#C9A86A', // straw
+  'Musical instruments': '#6B4E3D', // rosewood
+  Leather: '#8A5A3C', // tan
+  'Glass & beads': '#3F8A86', // teal glass
+  'Paper & papier mache': '#B07A8C', // rose paper
+  Stone: '#7D7A72', // sandstone grey
+  'Other crafts': '#9A6B4F', // warm earth
 };
 
 /* ---------- fonts ---------- */

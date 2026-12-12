@@ -27,7 +27,7 @@ export async function verifyOtp(phone: string, code: string, role: Role) {
   if (error || !data.user) throw new Error('That code is wrong or expired');
   const { data: p } = await supabase.from('profiles').select('role, name').eq('id', data.user.id).single();
   await supabase.rpc('touch_active');
-  return { role: (p?.role as Role) ?? role, name: p?.name || (role === 'artisan' ? 'New artisan' : 'New patron') };
+  return { role: (p?.role as Role) ?? role, name: p?.name || '', isNew: !p?.name };
 }
 
 /* ---------- email ---------- */
@@ -121,7 +121,32 @@ const label = (p: Provider) => (p === 'google' ? 'Google' : 'Apple');
 async function profileFor(id: string, role: Role) {
   const { data: p } = await supabase.from('profiles').select('role, name').eq('id', id).single();
   await supabase.rpc('touch_active');
-  return { role: (p?.role as Role) ?? role, name: p?.name || (role === 'artisan' ? 'New artisan' : 'New patron') };
+  // An empty name means a new account: the welcome screen then asks them to set up their profile.
+  return { role: (p?.role as Role) ?? role, name: p?.name || '', isNew: !p?.name };
+}
+
+export type MyProfile = { name: string; city: string; state: string; email: string; birthYear: number | null };
+
+/** The signed-in person's own profile row (row rules let each person read only their own). */
+export async function loadMyProfile(): Promise<MyProfile | null> {
+  if (config.demoMode) return null;
+  const { data: s } = await supabase.auth.getSession();
+  const user = s.session?.user;
+  if (!user) return null;
+  const { data } = await supabase.from('profiles').select('name, city, state, email, birth_year').eq('id', user.id).maybeSingle();
+  return { name: data?.name ?? '', city: data?.city ?? '', state: data?.state ?? '', email: data?.email || user.email || '', birthYear: data?.birth_year ?? null };
+}
+
+/** Saves name, age (as birth year), city and state. Only these columns are writable by the person (see grants). */
+export async function saveMyProfile(p: { name: string; city: string; state: string; birthYear: number | null }) {
+  const { data: s } = await supabase.auth.getSession();
+  const id = s.session?.user.id;
+  if (!id) throw new Error('Please sign in again');
+  const clean = { name: p.name.trim().slice(0, 80), city: p.city.trim().slice(0, 80) || null, state: p.state.trim().slice(0, 60) || null, birth_year: p.birthYear };
+  if (!clean.name) throw new Error('Add your name');
+  const { error } = await supabase.from('profiles').update(clean).eq('id', id);
+  if (error) throw new Error('Could not save. Check your connection and try again.');
+  return clean;
 }
 
 export async function signOutRemote() {

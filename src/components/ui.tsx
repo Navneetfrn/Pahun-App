@@ -289,6 +289,17 @@ export function Avatar({ src, size: s = 'md', ring }: { src: ImageSource; size?:
   return <Image source={src} style={[{ width: px, height: px, borderRadius: px / 2 }, st.panelBg, ring && st.ring]} contentFit="cover" />;
 }
 
+/** A neutral round badge with the person's initials, for people without a photo. */
+export function Initials({ name, size: s = 'md' }: { name: string; size?: AvatarSize }) {
+  const px = avatarPx[s];
+  const letters = name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+  return (
+    <View accessibilityLabel={name || 'Profile'} style={[{ width: px, height: px, borderRadius: px / 2 }, st.panelBg, st.initials]}>
+      {letters ? <T v={s === 'sm' ? 'caption' : 'headline'} tone="red">{letters}</T> : <Icon name="user" size={px / 2} color={colors.mute} />}
+    </View>
+  );
+}
+
 /** A photo at one of the theme's standard heights. */
 export function Photo({ src, h = 'hero', w = '100%', rounded = true, label }: { src: ImageSource; h?: keyof typeof imageHeight; w?: DimensionValue; rounded?: boolean; label?: string }) {
   return <Image source={src} accessibilityLabel={label} style={[{ width: w, height: imageHeight[h] }, rounded && st.rounded, st.panelBg]} contentFit="cover" transition={150} />;
@@ -413,6 +424,7 @@ const st = StyleSheet.create({
   input: { ...type.body, minHeight: size.input, borderWidth: border.hairline, borderColor: colors.line, backgroundColor: colors.bg, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.md },
   inputMulti: { minHeight: size.input * 2, textAlignVertical: 'top' },
   panelBg: { backgroundColor: colors.panel },
+  initials: { alignItems: 'center', justifyContent: 'center' },
   ring: { borderWidth: border.ring, borderColor: colors.bg },
   rounded: { borderRadius: radius.lg },
   clip: { overflow: 'hidden' },
