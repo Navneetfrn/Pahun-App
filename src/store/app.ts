@@ -40,6 +40,8 @@ type AppState = {
   signedIn: boolean;
   role: Role;
   displayName: string;
+  /** The signed-in person's profile photo address ('' = none, show initials). */
+  photoUrl: string;
   artisanLang: LangCode;
   currency: Currency;
   toggles: Record<ToggleKey, boolean>;
@@ -95,6 +97,7 @@ export const useApp = create<AppState>()(
       signedIn: false,
       role: 'patron',
       displayName: '',
+      photoUrl: '',
       artisanLang: 'en',
       currency: 'USD',
       toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true },
@@ -124,7 +127,7 @@ export const useApp = create<AppState>()(
       addSentUpdate: (u) => set((s) => ({ sentUpdates: [u, ...s.sentUpdates] })),
 
       signIn: (role, name) => set({ signedIn: true, role, displayName: name ?? (config.demoMode ? (role === 'patron' ? 'Maya Sharma' : 'Ananya Devi') : '') }),
-      signOut: () => set({ signedIn: false, cart: [] }),
+      signOut: () => set({ signedIn: false, cart: [], photoUrl: '', displayName: config.demoMode ? get().displayName : '' }),
       switchRole: () => {
         const role = get().role === 'patron' ? 'artisan' : 'patron';
         // Sample names belong to the demo only; the live app keeps the person's own name.

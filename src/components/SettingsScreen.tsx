@@ -14,8 +14,9 @@ import { colors, radius, size, space } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { LangGrid } from './LangGrid';
 import { closeSheet, openSheet, toast } from './overlay';
+import { MyAvatar } from './MyAvatar';
 import { ProfileSheet } from './ProfileSheet';
-import { Avatar, Body, Card, Chip, Col, Header, Heading, Initials, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
+import { Avatar, Body, Card, Chip, Col, Header, Heading, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
 
 function LanguageSheet() {
   const lang = useApp((s) => s.artisanLang);
@@ -70,7 +71,7 @@ export function SettingsScreen() {
   // Show the saved name from the server (it may have been set on another device).
   useEffect(() => {
     if (config.demoMode) return;
-    loadMyProfile().then((p) => p && useApp.setState({ displayName: p.name })).catch(() => null);
+    loadMyProfile().then((p) => p && useApp.setState({ displayName: p.name, photoUrl: p.photo })).catch(() => null);
   }, []);
   const soon = (l: string) => () => toast(`${l}: available at launch`);
 
@@ -104,7 +105,7 @@ export function SettingsScreen() {
       <Body>
         <Card row onPress={config.demoMode ? soon('Edit profile') : () => openSheet(<ProfileSheet />)}>
           {/* Sample photos belong to the demo; real people get their initials until photo upload arrives. */}
-          {config.demoMode ? <Avatar src={IMG[pat ? 'maya' : 'ananya_av']} size="lg" /> : <Initials name={st0.displayName} size="lg" />}
+          <MyAvatar size="lg" camera={!config.demoMode} />
           <Col gap="xxs" style={st.grow}>
             <T v="headline">{st0.displayName || 'Add your name'}</T>
             <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}{config.demoMode ? '' : ' · Edit profile'}</T>

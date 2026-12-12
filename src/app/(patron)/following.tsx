@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { NotifButton } from '@/components/common';
+import { MyAvatar } from '@/components/MyAvatar';
 import { ASK_KINDS, openAsk } from '@/components/AskSheet';
 import { ImpactChart } from '@/components/ImpactChart';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
@@ -63,7 +64,7 @@ export default function MyNetwork() {
       <Header back={false} title="My Network" info={INFO.network} right={<NotifButton />} />
       <Body>
         <Row>
-          <Avatar src={IMG.maya} size="xl" />
+          <MyAvatar size="xl" />
           <Col gap="xxs" style={st.grow}>
             <T v="title1">{name}</T>
             <Pill text="Heritage guardian" icon="award" />
