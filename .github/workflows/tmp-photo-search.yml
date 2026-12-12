@@ -1,0 +1,21 @@
+name: tmp craft photo search
+on:
+  push:
+    branches: [tmp/craft-photo-search]
+permissions:
+  contents: read
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 tools-tmp/search.py tools-tmp/targets.tsv tools-tmp/cands.json
+      - run: python3 tools-tmp/download.py tools-tmp/cands.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: photos
+          path: |
+            tools-tmp/cands.json
+            thumbs/
+          retention-days: 3
