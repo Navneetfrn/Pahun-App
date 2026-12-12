@@ -141,7 +141,11 @@ export default function ArtisanExplore() {
           {CIRCLES.map((c, i) => (
             <ListRow key={c.id} icon="users" title={c.title} sub={c.sub} last={i === CIRCLES.length - 1}
               right={<Button small kind={joined[c.id] ? 'soft' : 'outline'} icon={joined[c.id] ? 'check' : undefined} title={joined[c.id] ? 'Joined' : 'Join'}
-                onPress={() => { setJoined({ ...joined, [c.id]: !joined[c.id] }); if (!joined[c.id]) toast('Joined. You can ask and help here.'); }} />} />
+                onPress={() => {
+                  if (!config.demoMode) return toast('Circles start soon. We will tell you when this one opens.');
+                  setJoined({ ...joined, [c.id]: !joined[c.id] });
+                  if (!joined[c.id]) toast('Joined. You can ask and help here.');
+                }} />} />
           ))}
         </List>
 
