@@ -14,7 +14,7 @@ strip=lambda h: re.sub(r'\s+',' ',re.sub(r'<[^>]+>','',h or '')).strip()
 for line in open(sys.argv[1]):
     cid,q=line.rstrip('\n').split('\t')
     if cid in res: continue
-    u='https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':q+' filetype:bitmap','gsrlimit':8,'prop':'imageinfo','iiprop':'url|extmetadata|size','iiurlwidth':800})
+    u='https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':q,'gsrlimit':12,'prop':'imageinfo','iiprop':'url|extmetadata|size','iiurlwidth':800})
     try: d=get(u)
     except Exception as e: print(cid,'ERR',e); continue
     pages=sorted((d.get('query') or {}).get('pages',{}).values(), key=lambda p:p.get('index',99))
