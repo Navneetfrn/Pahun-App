@@ -35,6 +35,7 @@ function openCredits() {
       <T v="title3">Credits</T>
       <T v="callout">{MAP_CREDIT}, github.com/datameet/maps.</T>
       <T v="callout">Craft photos are openly licensed (CC0, CC BY, CC BY-SA or public domain). Each photo's author and licence are shown under it on the craft's page.</T>
+      <T v="callout">Famous craft masters: profiles are public information from Wikipedia. Photos are from Wikimedia Commons (CC BY, CC BY-SA or GODL-India for Government of India photos), cropped, with the author and licence shown on each profile.</T>
     </>,
   );
 }
