@@ -5,14 +5,14 @@
  * Their public face (cover, work, followers) lives in My Network, so it is not repeated here.
  */
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { ARTISANS } from '@/data/sample';
 import { LANGS, useT } from '@/i18n';
 import { loadMyProfile } from '@/services/auth';
 import { config } from '@/services/config';
 import { useApp } from '@/store/app';
-import { colors, size } from '@/theme';
+import { colors, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
 import { MenuTile } from './MenuTile';
 import { MyAvatar } from './MyAvatar';
@@ -20,7 +20,7 @@ import { openSheet, toast } from './overlay';
 import { ProfileSheet } from './ProfileSheet';
 import { LangChip } from './SettingsScreen';
 import { SOCIALS } from './Sections';
-import { Body, Card, Col, Grid, Half, Header, Screen, T } from './ui';
+import { Body, Card, Col, Grid, Half, Header, Row, Screen, T } from './ui';
 
 const soon = (l: string) => () => toast(`${l}: available at launch`);
 
@@ -35,6 +35,8 @@ export function ArtisanProfile() {
   const orders = useApp((s) => s.artisanOrders);
   const toggles = useApp((s) => s.toggles);
   const lang = useApp((s) => s.artisanLang);
+  const photo = useApp((s) => s.photoUrl);
+  const updates = useApp((s) => s.sentUpdates.length);
   const [place, setPlace] = useState(demo ? me.village : '');
   useEffect(() => {
     if (demo) return;
@@ -49,12 +51,23 @@ export function ArtisanProfile() {
   const toShip = orders.filter((o) => o.stage < 2).length;
   const linked = SOCIALS.filter((s) => toggles[s.key]).length;
   const sub = [demo ? me.role : 'Artisan', place].filter(Boolean).join(' · ');
+  // Zeigarnik + goal-gradient: how much of their page is set up, and the one next step.
+  const edit = demo ? soon('Edit profile') : () => openSheet(<ProfileSheet />);
+  const steps = [
+    { ok: !!name, key: 'pgNextName' as const, go: edit },
+    { ok: demo || !!photo, key: 'pgNextPhoto' as const, go: edit },
+    { ok: !!place, key: 'pgNextPlace' as const, go: edit },
+    { ok: linked === SOCIALS.length, key: 'pgNextSocial' as const, go: () => router.push('/me/social') },
+    { ok: updates > 0, key: 'pgNextUpdate' as const, go: () => router.push('/followers') },
+  ];
+  const done = steps.filter((s) => s.ok).length;
+  const next = steps.find((s) => !s.ok);
 
   return (
     <Screen>
       <Header back={false} title={t('profile')} right={<LangChip />} />
       <Body>
-        <Card row onPress={demo ? soon('Edit profile') : () => openSheet(<ProfileSheet />)}>
+        <Card row onPress={edit}>
           <MyAvatar size="lg" camera={!demo} />
           <Col gap="xxs" style={st.grow}>
             <T v="headline">{name || 'Add your name'}</T>
@@ -63,6 +76,16 @@ export function ArtisanProfile() {
           </Col>
           <Icon name="right" size={size.iconSm} color={colors.mute} />
         </Card>
+        {next && (
+          <Card tone="tint" onPress={next.go}>
+            <Row>
+              <T v="headline" style={st.grow}>{t('pageDone').replace('{n}', String(done)).replace('{of}', String(steps.length))}</T>
+              <T v="subhead" tone="red">{t('finish')}</T>
+            </Row>
+            <View style={st.track}><View style={[st.fill, { width: `${(done / steps.length) * 100}%` }]} /></View>
+            <T v="subhead" tone="mute">{t(next.key)}</T>
+          </Card>
+        )}
         <Grid>
           <Half><MenuTile icon="trend" title={t('sales')} sub={`${t('orders')} · ${orders.length}`} badge={toShip ? `${toShip} to ship` : undefined} onPress={() => router.push('/sales')} /></Half>
           <Half><MenuTile icon="bank" title={t('payouts')} sub="Bank and money" onPress={() => router.push('/payouts')} /></Half>
@@ -76,4 +99,8 @@ export function ArtisanProfile() {
   );
 }
 
-const st = StyleSheet.create({ grow: { flex: 1 } });
+const st = StyleSheet.create({
+  grow: { flex: 1 },
+  track: { height: space.xs, borderRadius: radius.pill, backgroundColor: colors.bg, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.red },
+});

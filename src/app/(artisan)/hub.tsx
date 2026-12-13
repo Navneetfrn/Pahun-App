@@ -142,7 +142,7 @@ export default function ArtisanExplore() {
           <List>
             {peers.map((a, i) => (
               <ListRow key={a.id} img={IMG[a.av]} title={a.name} sub={`${craftById(a.craft)?.name} · ${a.state}`} last={i === peers.length - 1}
-                right={<Button small kind={connections[a.id] ? 'soft' : 'primary'} icon={connections[a.id] ? 'check' : 'plus'} title={connections[a.id] ? 'Following' : 'Follow'}
+                right={<Button small kind={connections[a.id] ? 'soft' : 'outline'} icon={connections[a.id] ? 'check' : 'plus'} title={connections[a.id] ? 'Following' : 'Follow'}
                   onPress={() => { toggleConnection(a.id); setConnection(a.id, !connections[a.id]).catch(() => null); }} />} />
             ))}
           </List>

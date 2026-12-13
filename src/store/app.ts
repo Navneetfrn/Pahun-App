@@ -56,6 +56,8 @@ type AppState = {
   reminders: Record<string, boolean>;
   subscribed: boolean;
   thanksSent: number;
+  /** Artisan: the half-written upload, kept so nothing is lost if they leave the screen. */
+  uploadDraft: { title: string; story: string; price: string; mode: number };
   sentUpdates: { id: string; text: string; at: number; reached: number }[];
   /** Patron: reasons they support (causes and home state), used to suggest artisans. */
   supportPrefs: { causes: Cause[]; state?: string };
@@ -115,6 +117,7 @@ export const useApp = create<AppState>()(
       reminders: {},
       subscribed: false,
       thanksSent: 0,
+      uploadDraft: { title: '', story: '', price: '', mode: 0 },
       sentUpdates: demo ? [{ id: 's1', text: 'New Radha Krishna canvas is ready', at: Date.parse('2026-12-02'), reached: 1840 }] : [],
       supportPrefs: demo ? { causes: ['women'], state: 'Bihar' } : { causes: [] },
       connections: (demo ? { 'Rohit Verma': true } : {}) as Record<string, boolean>,
