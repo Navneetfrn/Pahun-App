@@ -16,7 +16,7 @@
  * Add ?frame=0 to the URL to skip the phone frame on a computer.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -138,9 +138,30 @@ const site = process.argv[2];
 if (site) {
   const dest = join(resolve(site), 'app');
   if (!existsSync(join(resolve(site), 'index.html'))) throw new Error(`${site} does not look like the website folder`);
+  // Keep the previous release's script and style files for one more release. A browser can hold
+  // the old index.html in its cache for up to 10 minutes; if the files it points at were deleted,
+  // the app would open as a blank white screen.
+  const STATIC = join('_expo', 'static');
+  const LIST = 'release-files.json';
+  const keep = new Map();
+  try {
+    for (const f of JSON.parse(readFileSync(join(dest, LIST), 'utf8'))) {
+      const from = join(dest, f);
+      if (existsSync(from)) keep.set(f, readFileSync(from));
+    }
+  } catch {
+    // First release with this list, or no app folder yet: nothing to carry over.
+  }
   rmSync(dest, { recursive: true, force: true });
   mkdirSync(dest, { recursive: true });
   cpSync(out, dest, { recursive: true, filter: (p) => !p.endsWith('404.html') && !p.endsWith('metadata.json') });
+  for (const [f, bytes] of keep) {
+    const to = join(dest, f);
+    if (existsSync(to)) continue;
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, bytes);
+  }
+  writeFileSync(join(dest, LIST), JSON.stringify(listFiles(join(out, STATIC)).map((f) => join(STATIC, f)), null, 1));
   cpSync(join(out, '404.html'), join(resolve(site), '404.html'));
   // Without this, GitHub Pages runs Jekyll, which drops folders starting with "_" (the app's _expo/).
   writeFileSync(join(resolve(site), '.nojekyll'), '');
@@ -148,6 +169,13 @@ if (site) {
 }
 
 // -----------------------------------------------------------------------------
+
+function listFiles(dir, prefix = '') {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? listFiles(join(dir, e.name), join(prefix, e.name)) : [join(prefix, e.name)],
+  );
+}
 
 function hasSupabase() {
   if (process.env.EXPO_PUBLIC_SUPABASE_URL) return true;
