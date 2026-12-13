@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { openLive } from '@/components/media';
 import { openStallMap } from '@/components/MelaParts';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
-import { Avatar, Body, Button, Card, Chip, Col, Field, Heading, Header, Hero, IconButton, List, ListRow, Row, Screen, Segmented, T, Thumb } from '@/components/ui';
+import { Avatar, Body, Button, Card, Chip, Col, Field, Heading, Header, Hero, IconButton, List, ListRow, Row, Screen, Segmented, T, Thumb, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { ARTISANS, CITIES, MELAS } from '@/data/sample';
@@ -58,7 +58,7 @@ export default function Melas() {
         ) : (
           <>
             <Hero src={IMG.mela_hero} h="hero" title="Surajkund Crafts Mela" sub="1–15 Feb 2027 · 38 artisans" onPress={() => openStallMap('Surajkund Crafts Mela')} />
-            <Segmented items={['Now', 'Upcoming', 'Stalls']} value={mTab} onChange={setMTab} />
+            <UnderlineTabs items={['Now', 'Upcoming', 'Stalls']} value={mTab} onChange={setMTab} />
             {list
               ? list.map((m) => (
                   <Card key={m.name + m.dates} row onPress={() => openStallMap(m.name)}>

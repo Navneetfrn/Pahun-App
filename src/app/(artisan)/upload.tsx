@@ -29,10 +29,14 @@ export default function Upload() {
   const name = useApp((s) => s.displayName) || 'Artisan';
   const [media, setMedia] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [sending, setSending] = useState(false);
-  const [title, setTitle] = useState('');
-  const [story, setStory] = useState('');
-  const [price, setPrice] = useState('');
-  const [mode, setMode] = useState(0);
+  // Title, story, price and mode are kept in the store as a draft, so leaving the screen loses nothing.
+  const draft = useApp((s) => s.uploadDraft);
+  const setDraft = (p: Partial<typeof draft>) => useApp.setState((s) => ({ uploadDraft: { ...s.uploadDraft, ...p } }));
+  const { title, story, price, mode } = draft;
+  const setTitle = (v: string) => setDraft({ title: v });
+  const setStory = (v: string) => setDraft({ story: v });
+  const setPrice = (v: string) => setDraft({ price: v });
+  const setMode = (v: number) => setDraft({ mode: v });
   const [tell, setTell] = useState(true);
   const pr = +price.replace(/\D/g, '');
 
@@ -60,14 +64,17 @@ export default function Upload() {
       return toast((e as Error).message);
     }
     setSending(false);
-    setMedia([]); setTitle(''); setStory(''); setPrice('');
-    router.navigate('/followers');
+    const sent = title.trim();
+    setMedia([]);
+    useApp.setState({ uploadDraft: { title: '', story: '', price: '', mode: 0 } });
+    router.navigate({ pathname: '/published', params: { title: sent, tell: tell ? '1' : '' } });
   };
 
   return (
     <Screen>
       <Header back={false} title={t('uploadT')} right={<LangChip />} />
       <Body>
+        <UploadProgress steps={[media.length > 0, !!title.trim(), !!story.trim(), pr > 0]} saved={!!(title || story || price)} />
         <View style={st.drop}>
           <Row wrap gap="sm" style={st.center}>
             {(media.length ? media.map((a) => ({ uri: a.uri })) : [IMG.upload_thumb]).map((src, i) => <Image key={i} source={src} style={st.thumb} contentFit="cover" />)}
@@ -93,7 +100,28 @@ export default function Upload() {
   );
 }
 
+/** Goal-gradient: a bar that fills as each part is added, and names the next part. */
+function UploadProgress({ steps, saved }: { steps: boolean[]; saved: boolean }) {
+  const t = useT();
+  const done = steps.filter(Boolean).length;
+  const nextKey = (['upNextPhotos', 'upNextTitle', 'upNextStory', 'upNextPrice'] as const)[steps.indexOf(false)];
+  return (
+    <View style={st.prog} accessibilityLabel={`${done} / ${steps.length}`}>
+      <Row>
+        <T v="headline" style={st.grow}>{t('upDone').replace('{n}', String(done)).replace('{of}', String(steps.length))}</T>
+        {saved && <T v="footnote" tone="mute">{t('draftSaved')}</T>}
+      </Row>
+      <View style={st.track}><View style={[st.fill, { width: `${Math.max(done / steps.length, 0.04) * 100}%` }]} /></View>
+      <T v="subhead" tone="mute">{nextKey ? t(nextKey) : t('upReady')}</T>
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
+  grow: { flex: 1 },
+  prog: { gap: space.xs },
+  track: { height: space.xs, borderRadius: radius.pill, backgroundColor: colors.panel, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.red },
   center: { justifyContent: 'center' },
   drop: { alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg, borderWidth: border.strong, borderStyle: 'dashed', borderColor: colors.line, backgroundColor: colors.panel },
   thumb: { width: size.thumb + space.lg, height: size.thumb + space.lg, borderRadius: radius.md, borderWidth: border.ring, borderColor: colors.bg },

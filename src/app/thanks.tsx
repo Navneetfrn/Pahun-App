@@ -3,7 +3,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { toast } from '@/components/overlay';
-import { Avatar, Body, Button, Card, Field, Header, Row, Screen, T } from '@/components/ui';
+import { Avatar, Body, Button, Field, Header, Row, Screen, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { PATRONS } from '@/data/sample';
@@ -41,9 +41,9 @@ export default function Thanks() {
           <T v="body" style={[st.serif, st.right]}>— {name}</T>
         </View>
         <Field label="Personal note" value={note} onChangeText={setNote} maxLength={120} placeholder="Add a few words" />
-        <Button title={t('sendT')} onPress={send} />
-        <Button kind="outline" icon="wa" title="Send on WhatsApp" onPress={() => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(`Dear ${first}, thank you for sharing my craft! — ${name}, on Pahun`)}`)} />
-        <Card tone="panel"><T v="footnote" tone="mute">{sent} sent</T></Card>
+        <Button icon="wa" title="Send on WhatsApp" onPress={() => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(`Dear ${first}, thank you for sharing my craft! — ${name}, on Pahun`)}`)} />
+        <Button kind="outline" title={t('sendT')} onPress={send} />
+        {sent > 0 && <T v="footnote" tone="mute" center>{t('sentSoFar').replace('{n}', String(sent))}</T>}
       </Body>
     </Screen>
   );

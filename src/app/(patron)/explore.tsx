@@ -7,7 +7,7 @@ import { ArtisanCard, ArtisanRow, CartButton, CraftTile, NotifButton, craftImage
 import { Icon } from '@/components/Icon';
 import { MasterCard, openAllMasters } from '@/components/Masters';
 import { closeSheet, openSheet } from '@/components/overlay';
-import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Row, Screen, Segmented, T, UnderlineTabs } from '@/components/ui';
+import { Body, Button, Card, Chip, Grid, Half, Heading, HItem, HScroll, List, ListRow, Row, Screen, T, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { CATEGORIES, CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
@@ -98,12 +98,11 @@ export default function Explore() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
   const [cat, setCat] = useState<string | undefined>();
-  // Search within the open tab, and show the list 50 at a time.
+  // The list shows 50 at a time. (The top search box finds crafts, states and artisans.)
   const [fq, setFq] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const f = fq.trim().toLowerCase();
   const pickTab = (i: number) => { setTab(i); setFq(''); setLimit(PAGE); };
-  const filter = (v: string) => { setFq(v); setLimit(PAGE); };
   const giAll = CRAFTS.filter((c) => c.gi === 'yes');
   const giCrafts = f ? giAll.filter((c) => has(f, [c.name, c.state, c.region, c.category])) : giAll;
   const states = f ? byState.filter(([s, cs]) => has(f, [s]) || cs.some((c) => has(f, [c.name]))) : byState;
@@ -138,6 +137,12 @@ export default function Explore() {
           </Pressable>
         </Row>
 
+        {!hits && (
+          <HScroll tight>
+            {['Madhubani', 'Blue pottery', 'Bihar', 'Pattachitra', 'Odisha'].map((w) => <Chip key={w} text={w} onPress={() => setQ(w)} />)}
+          </HScroll>
+        )}
+
         {hits && (
           <List>
             {hits.crafts.map((c) => <ListRow key={c.id} img={craftImage(c)} icon={craftImage(c) ? undefined : 'palette'} title={c.name} sub={c.state} onPress={() => router.push(`/craft/${c.id}`)} />)}
@@ -155,7 +160,10 @@ export default function Explore() {
         </Card>
 
         <Heading text="Meet the artisans" right={<Button small kind="soft" title="See all" onPress={() => (who ? openAllMasters() : router.push('/discover'))} />} />
-        <Segmented items={['On Pahun', 'Famous masters']} value={who} onChange={setWho} />
+        <Row gap="xs">
+          <Chip text="On Pahun" on={who === 0} onPress={() => setWho(0)} />
+          <Chip text="Famous masters" on={who === 1} onPress={() => setWho(1)} />
+        </Row>
         {who === 0 ? (
           <HScroll>
             {arts.map((a) => <HItem key={a.id}><ArtisanCard a={a} /></HItem>)}
@@ -178,13 +186,6 @@ export default function Explore() {
 
         <UnderlineTabs items={TABS} value={tab} onChange={pickTab} />
         <Heading text={['Indian art heritage', 'Crafts by state', 'GI-tagged crafts', 'Heritage masters'][tab]} info={INFO.craftContent} />
-        {tab < 3 && (
-          <ListSearch
-            value={fq}
-            onChange={filter}
-            placeholder={[`Search ${CRAFTS.length} art forms`, `Search ${byState.length} states`, `Search ${giAll.length} GI crafts`][tab]}
-          />
-        )}
         {noMatch}
         {tab === 0 && (
           <>
