@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
@@ -38,6 +38,10 @@ export default function Splash() {
         <Icon name={sound ? 'vol' : 'mute'} size={size.iconSm} color={colors.mute} />
         <Text style={st.chipT}>{sound ? 'Sound on' : 'Tap for sound'}</Text>
       </Pressable>
+      <View style={[st.foot, { bottom: ins.bottom + space.xxl }]}>
+        <ActivityIndicator color={colors.mute} />
+        <Text style={st.chipT}>Crafting connections…</Text>
+      </View>
     </Pressable>
   );
 }
@@ -47,4 +51,5 @@ const st = StyleSheet.create({
   chip: { position: 'absolute', minHeight: size.buttonSmall, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill },
   snd: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line },
   chipT: { ...type.footnote, color: colors.mute },
+  foot: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: space.sm },
 });
