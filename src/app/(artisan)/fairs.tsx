@@ -1,34 +1,43 @@
 import { StyleSheet } from 'react-native';
+import { router } from 'expo-router';
 import { openStallMap } from '@/components/MelaParts';
 import { openNotifyFollowers } from '@/components/NotifyFollowers';
-import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { LangChip } from '@/components/SettingsScreen';
-import { Body, Button, Card, Col, Field, Heading, Header, Hero, List, ListRow, Screen, T, Thumb } from '@/components/ui';
+import { Body, Button, Card, Col, Heading, Header, Hero, List, ListRow, Pill, Screen, T, Thumb } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { MELAS } from '@/data/sample';
 import { useT } from '@/i18n';
-
-function openClass() {
-  openSheet(
-    <>
-      <T v="title3">Create a class</T>
-      <Field label="Title" defaultValue="Madhubani for beginners" />
-      <Field label="Price per seat (₹)" defaultValue="2400" keyboardType="number-pad" />
-      <Button title="Publish class" onPress={() => { closeSheet(); toast('Class published'); }} />
-    </>,
-  );
-}
+import { useApp } from '@/store/app';
 
 /** Artisan's fairs and classes: announce a stall, see upcoming melas, run classes. */
 export default function Fairs() {
   const t = useT();
+  const myClasses = useApp((s) => s.myClasses);
+  const stage = { asked: t('clsAsked'), venue: t('clsVenue'), open: t('clsOpen'), done: t('clsDone') };
   return (
     <Screen>
       <Header back={false} title={t('melas')} info={INFO.melas} right={<LangChip />} />
       <Body>
         <Hero src={IMG.mela_hero} h="hero" title="Surajkund Crafts Mela" sub="1–15 Feb · your stall 24" onPress={() => openStallMap('Surajkund Crafts Mela')} />
         <Button icon="mega" title="Announce my stall" onPress={() => openNotifyFollowers('Visit me at Surajkund, stall 24')} />
+        <Heading text={t('classes')} info={INFO.organizeClass} />
+        <Card tone="tint" row onPress={() => router.push('/class/new')}>
+          <Thumb src={IMG.meet_hero} />
+          <Col gap="xxs" style={st.grow}>
+            <T v="headline">{t('clsOrganize')}</T>
+            <T v="subhead" tone="mute" numberOfLines={2}>{t('clsStep2')} · {t('clsStep3')}</T>
+          </Col>
+        </Card>
+        {myClasses.length > 0 && (
+          <List>
+            {myClasses.map((c, i) => (
+              <ListRow key={c.id} icon="book" title={c.title} sub={c.when ? `${c.when} · ${c.booked}/${c.seats} ${t('clsBooked')}` : c.city}
+                right={<Pill text={stage[c.stage]} kind={c.stage === 'open' ? 'solid' : 'tint'} />} last={i === myClasses.length - 1}
+                onPress={() => router.push(`/class/${c.id}`)} />
+            ))}
+          </List>
+        )}
         <Heading text="Upcoming melas" />
         {MELAS.upcoming.map((m) => (
           <Card key={m.name} row onPress={() => openStallMap(m.name)}>
@@ -36,9 +45,7 @@ export default function Fairs() {
             <Col gap="xxs" style={st.grow}><T v="headline" numberOfLines={2}>{m.name}</T><T v="subhead" tone="mute">{m.dates}</T></Col>
           </Card>
         ))}
-        <Heading text="Classes" />
         <List>
-          <ListRow icon="book" title="Create a class" chevron onPress={openClass} />
           <ListRow icon="mega" title="Go live" chevron last onPress={() => openNotifyFollowers('I am live now, come watch')} />
         </List>
       </Body>

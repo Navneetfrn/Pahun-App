@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { ClassCard } from '@/components/ClassParts';
 import { Icon } from '@/components/Icon';
 import { openVideo } from '@/components/media';
 import { openAsk } from '@/components/AskSheet';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { Avatar, Body, Button, Card, Foot, Grid, Half, Heading, Header, Hero, InfoButton, LinkText, List, ListRow, Photo, Pill, Row, Screen, Stat, T, Tile } from '@/components/ui';
+import { classesBy } from '@/data/classes';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { causeLabel, craftById } from '@/data/crafts';
@@ -60,6 +62,7 @@ export default function ArtisanProfile() {
   const c = craftById(a.craft)!;
   const prods = Object.values(PRODUCTS).filter((p) => p.by === a.id);
   const lessons = lessonsOf(a.id);
+  const classes = classesBy(a.id).filter((x) => x.daysLeft > 0);
   const awarded = a.awards.length > 0;
   const openLesson = (l: Lesson) => (l.free || unlocked[l.id] ? openVideo(l.title) : openSheet(<ContributeSheet a={a} l={l} />));
 
@@ -128,6 +131,13 @@ export default function ArtisanProfile() {
                 </View>
               </Card>
             ))}
+          </>
+        )}
+
+        {classes.length > 0 && (
+          <>
+            <Heading text={`Learn with ${first(a)} in person`} info={INFO.classes} />
+            {classes.map((x) => <ClassCard key={x.id} c={x} />)}
           </>
         )}
 

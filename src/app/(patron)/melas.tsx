@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { openLive } from '@/components/media';
+import { ClassCard } from '@/components/ClassParts';
 import { openStallMap } from '@/components/MelaParts';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { Avatar, Body, Button, Card, Chip, Col, Field, Heading, Header, Hero, IconButton, List, ListRow, Row, Screen, Segmented, T, Thumb, UnderlineTabs } from '@/components/ui';
+import { CLASSES } from '@/data/classes';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { ARTISANS, CITIES, MELAS } from '@/data/sample';
+import { config } from '@/services/config';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
 
@@ -36,10 +39,12 @@ export default function Melas() {
 
   return (
     <Screen>
-      <Header back={false} title={seg ? 'City meets' : 'Melas'} info={seg ? INFO.cityMeets : INFO.melas} />
+      <Header back={false} title={['Melas', 'Classes', 'City meets'][seg]} info={[INFO.melas, INFO.classes, INFO.cityMeets][seg]} />
       <Body>
-        <Segmented items={['Melas', 'City meets']} value={seg} onChange={setSeg} />
+        <Segmented items={['Melas', 'Classes', 'City meets']} value={seg} onChange={setSeg} />
         {seg === 1 ? (
+          <ClassesList />
+        ) : seg === 2 ? (
           <>
             <Row wrap gap="sm">{Object.keys(CITIES).map((k) => <Chip key={k} text={k} on={k === city} onPress={() => setCity(k)} />)}</Row>
             <Hero src={IMG.meet_hero} h="hero" title={`Meet the makers · ${city}`} sub={`Sun 13 Dec · ${c.venue}`} />
@@ -85,6 +90,27 @@ export default function Melas() {
         )}
       </Body>
     </Screen>
+  );
+}
+
+/** Offline classes artisans teach in cities. Upcoming first; past ones you attended after. */
+function ClassesList() {
+  const seats = useApp((s) => s.seats);
+  const shown = config.demoMode ? CLASSES : [];
+  const upcoming = shown.filter((c) => c.daysLeft > 0);
+  const attended = shown.filter((c) => c.daysLeft === 0 && seats[c.id]);
+  if (!shown.length) return <Card tone="panel"><T v="callout" tone="mute">Classes in your city start soon.</T></Card>;
+  return (
+    <>
+      <Hero src={IMG.meet_hero} h="banner" title="Learn from the maker" sub="In person · seats are limited" />
+      {upcoming.map((c) => <ClassCard key={c.id} c={c} />)}
+      {attended.length > 0 && (
+        <>
+          <Heading text="Classes you attended" />
+          {attended.map((c) => <ClassCard key={c.id} c={c} />)}
+        </>
+      )}
+    </>
   );
 }
 
