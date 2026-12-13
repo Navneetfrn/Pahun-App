@@ -1,16 +1,9 @@
-import { AppTabs } from '@/components/TabBar';
+import { AppTabs, useSideTabs } from '@/components/TabBar';
 
-/** Patron tabs. "My Network" sits in the centre. */
+/**
+ * Patron tabs. "My Network" sits in the centre.
+ * The same tabs show on inner pages through GlobalNav (components/TabBar).
+ */
 export default function PatronTabs() {
-  return (
-    <AppTabs
-      tabs={[
-        { name: 'explore', title: 'Explore', icon: 'compass' },
-        { name: 'learn', title: 'Learn', icon: 'book' },
-        { name: 'following', title: 'My Network', icon: 'users', centre: true },
-        { name: 'melas', title: 'Melas', icon: 'store' },
-        { name: 'settings', title: 'Profile', icon: 'user' },
-      ]}
-    />
-  );
+  return <AppTabs tabs={useSideTabs()} />;
 }

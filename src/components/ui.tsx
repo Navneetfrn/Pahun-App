@@ -24,6 +24,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { border, colors, fonts, grid, imageHeight, maxFontScale, radius, shadow, size, space, type, type TypeName } from '@/theme';
 import { Icon, type IconName } from './Icon';
+import { useGlobalNav } from './TabBar';
 import { openSheet } from './overlay';
 
 /* ================= text ================= */
@@ -113,7 +114,9 @@ export function Body({ children }: { children: ReactNode }) {
 
 export function Screen({ children, bottom }: { children: ReactNode; bottom?: boolean }) {
   const ins = useSafeAreaInsets();
-  return <View style={[st.screen, { paddingTop: ins.top, paddingBottom: bottom ? ins.bottom : 0 }]}>{children}</View>;
+  // Under the shared bottom bar (GlobalNav) the bar takes care of the bottom inset.
+  const nav = useGlobalNav();
+  return <View style={[st.screen, { paddingTop: ins.top, paddingBottom: bottom && !nav ? ins.bottom : 0 }]}>{children}</View>;
 }
 
 /** Top bar: back button, title (+ info), right-side actions. */
@@ -134,7 +137,8 @@ export function Header({ title, info, back = true, right, left }: { title?: stri
 /** Bottom action bar. `inTabs` when the screen sits above the tab bar. */
 export function Foot({ children, inTabs }: { children: ReactNode; inTabs?: boolean }) {
   const ins = useSafeAreaInsets();
-  return <View style={[st.foot, { paddingBottom: inTabs ? space.md : Math.max(space.lg, ins.bottom) }]}>{children}</View>;
+  const nav = useGlobalNav();
+  return <View style={[st.foot, { paddingBottom: inTabs || nav ? space.md : Math.max(space.lg, ins.bottom) }]}>{children}</View>;
 }
 
 /* ================= controls ================= */

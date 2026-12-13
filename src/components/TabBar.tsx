@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Tabs } from 'expo-router';
+import { router, Tabs, usePathname } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useT } from '@/i18n';
+import { useApp } from '@/store/app';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { colors, fonts, motion, radius, shadow, size, space, type } from '@/theme';
+import { border, colors, fonts, motion, radius, shadow, size, space, type } from '@/theme';
 import { Icon, type IconName } from './Icon';
 
 export type TabDef = { name: string; title: string; icon: IconName; centre?: boolean };
@@ -109,6 +112,8 @@ const bubbleTop = space.xs - raise + (size.icon - size.tabCenter) / 2;
 
 const st = StyleSheet.create({
   bar: { backgroundColor: colors.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: space.xs },
+  // On inner pages the bar sits under scrolling content, so give it a clearer dividing line.
+  globalBar: { borderTopWidth: border.hairline, borderTopColor: colors.line, paddingTop: space.sm },
   row: { flexDirection: 'row' },
   overlay: { position: 'absolute', left: 0, right: 0, top: space.xs },
   item: { flex: 1, alignItems: 'center', minHeight: size.touch, gap: space.xxs },
@@ -129,3 +134,73 @@ const st = StyleSheet.create({
     ...shadow.raised,
   },
 });
+
+/* ================= tabs on every page ================= */
+
+/** The tab routes of each side, in bar order. Their layouts and the bar on inner pages share them. */
+export function useSideTabs(): (TabDef & { path: string })[] {
+  const t = useT();
+  const role = useApp((s) => s.role);
+  return role === 'patron'
+    ? [
+        { name: 'explore', path: '/explore', title: 'Explore', icon: 'compass' },
+        { name: 'learn', path: '/learn', title: 'Learn', icon: 'book' },
+        { name: 'following', path: '/following', title: 'My Network', icon: 'users', centre: true },
+        { name: 'melas', path: '/melas', title: 'Melas', icon: 'store' },
+        { name: 'settings', path: '/settings', title: 'Profile', icon: 'user' },
+      ]
+    : [
+        { name: 'hub', path: '/hub', title: t('explore'), icon: 'compass' },
+        { name: 'upload', path: '/upload', title: t('upload'), icon: 'upload' },
+        { name: 'followers', path: '/followers', title: t('network'), icon: 'users', centre: true },
+        { name: 'fairs', path: '/fairs', title: t('melas'), icon: 'store' },
+        { name: 'account', path: '/account', title: t('profile'), icon: 'user' },
+      ];
+}
+
+const TAB_PATHS = ['/explore', '/learn', '/following', '/melas', '/settings', '/hub', '/upload', '/followers', '/fairs', '/account'];
+/** Pages without the bar: the tab pages (they have their own), sign-in, and the payment step. */
+const NO_BAR = [/^\/$/, /^\/welcome/, /^\/auth/, /^\/order\//];
+
+/** Whether the shared bottom bar shows on this page. Screen uses it to skip its own bottom inset. */
+export function useGlobalNav() {
+  const path = usePathname();
+  const signedIn = useApp((s) => s.signedIn);
+  return signedIn && !TAB_PATHS.includes(path) && !NO_BAR.some((r) => r.test(path));
+}
+
+/** Which tab an inner page belongs to, so it stays highlighted there. */
+function parentTab(path: string, role: string) {
+  const artisan: [RegExp, string][] = [[/^\/me\/(followers|requests|artisans|updates|notifications)/, 'followers'], [/^\/(me|sales|payouts)/, 'account'], [/^\/thanks/, 'followers']];
+  const patron: [RegExp, string][] = [[/^\/me\/notifications/, 'following'], [/^\/me/, 'settings'], [/^\/(craft|map|discover|product|artisan|cart)/, 'explore'], [/^\/network/, 'following']];
+  return (role === 'patron' ? patron : artisan).find(([r]) => r.test(path))?.[1];
+}
+
+/**
+ * The same bottom bar on inner pages (product, artisan, sales, tile pages…), so people can jump
+ * to another tab without pressing back. Drawn as a plain bar: the page's own tab is in red.
+ */
+export function GlobalNav() {
+  const show = useGlobalNav();
+  const tabs = useSideTabs();
+  const path = usePathname();
+  const role = useApp((s) => s.role);
+  const insets = useSafeAreaInsets();
+  if (!show) return null;
+  const on = parentTab(path, role);
+  return (
+    <View style={[st.bar, st.globalBar, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>
+      <View style={st.row} role="tablist">
+        {tabs.map((d) => {
+          const focused = d.name === on;
+          return (
+            <Pressable key={d.name} role="tab" aria-selected={focused} accessibilityLabel={d.title} style={st.item} onPress={() => router.navigate(d.path as never)}>
+              <View style={[st.iconBox, st.iconCenter]}><Icon name={d.icon} color={focused ? colors.red : colors.mute} /></View>
+              <Text allowFontScaling={false} style={[st.label, focused && st.labelOn]}>{d.title}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}

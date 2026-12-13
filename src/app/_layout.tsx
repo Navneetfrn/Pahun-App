@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { router, Stack } from 'expo-router';
+import { GlobalNav } from '@/components/TabBar';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -75,6 +76,7 @@ export default function RootLayout() {
         <Stack.Screen name="(artisan)" options={{ animation: 'fade' }} />
         <Stack.Screen name="order/[id]" options={{ gestureEnabled: false }} />
       </Stack>
+      <GlobalNav />
       <OverlayHost />
     </SafeAreaProvider>
   );
