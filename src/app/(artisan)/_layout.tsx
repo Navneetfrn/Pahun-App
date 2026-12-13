@@ -1,22 +1,10 @@
-import { AppTabs } from '@/components/TabBar';
-import { useT } from '@/i18n';
+import { AppTabs, useSideTabs } from '@/components/TabBar';
 
 /**
  * Artisan tabs. My Network sits in the centre and is the first screen an artisan lands on, so
- * there is no separate Home. Sales (sold, payouts, orders) live in Profile. Explore is the
- * artisan's support hub: guides, melas, circles and fellow artisans, not the patron catalogue.
+ * there is no separate Home. Explore is the artisan's support hub, not the patron catalogue.
+ * The same tabs show on inner pages through GlobalNav (components/TabBar).
  */
 export default function ArtisanTabs() {
-  const t = useT();
-  return (
-    <AppTabs
-      tabs={[
-        { name: 'hub', title: t('explore'), icon: 'compass' },
-        { name: 'upload', title: t('upload'), icon: 'upload' },
-        { name: 'followers', title: t('network'), icon: 'users', centre: true },
-        { name: 'fairs', title: t('melas'), icon: 'store' },
-        { name: 'account', title: t('profile'), icon: 'user' },
-      ]}
-    />
-  );
+  return <AppTabs tabs={useSideTabs()} />;
 }
