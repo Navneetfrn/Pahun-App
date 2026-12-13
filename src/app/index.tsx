@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
@@ -39,7 +39,6 @@ export default function Splash() {
         <Text style={st.chipT}>{sound ? 'Sound on' : 'Tap for sound'}</Text>
       </Pressable>
       <View style={[st.foot, { bottom: ins.bottom + space.xxl }]}>
-        <ActivityIndicator color={colors.mute} />
         <Text style={st.chipT}>Crafting connections…</Text>
       </View>
     </Pressable>
