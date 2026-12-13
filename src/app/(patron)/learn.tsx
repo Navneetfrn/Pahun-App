@@ -8,6 +8,7 @@ import { Body, Button, Chip, Col, Heading, Header, HScroll, LinkText, Row, Scree
 import { CLASSES } from '@/data/classes';
 import { CRAFTS } from '@/data/crafts';
 import { INFO } from '@/data/copy';
+import { recordWatch } from '@/services/titles';
 import { LEARN_VIDEOS, type LearnVideo, youtubeThumb, youtubeUrl } from '@/data/learnVideos';
 import { useApp } from '@/store/app';
 import { border, colors, maxFontScale, radius, size, space, type } from '@/theme';
@@ -16,7 +17,7 @@ const TABS = ['All', 'Learn how', 'Documentaries'];
 const STATES = [...new Set(LEARN_VIDEOS.map((v) => v.state))].sort();
 
 /** Opens the video on YouTube: a new tab on the web, the YouTube app or browser on phones. */
-const watch = (v: LearnVideo) => Linking.openURL(youtubeUrl(v.id)).catch(() => toast('Could not open YouTube'));
+const watch = (v: LearnVideo) => { recordWatch(`yt:${v.id}`); Linking.openURL(youtubeUrl(v.id)).catch(() => toast('Could not open YouTube')); };
 const label = (v: LearnVideo) => `${v.kind === 'how' ? 'Learn how' : 'Documentary'} · ${v.mins} min`;
 
 /** Words too common to tell crafts apart. */
