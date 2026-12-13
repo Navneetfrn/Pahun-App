@@ -5,10 +5,9 @@
  * Their public face (cover, work, followers) lives in My Network, so it is not repeated here.
  */
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { ARTISANS } from '@/data/sample';
-import { INFO } from '@/data/copy';
 import { LANGS, useT } from '@/i18n';
 import { loadMyProfile } from '@/services/auth';
 import { config } from '@/services/config';
@@ -19,57 +18,14 @@ import { MenuTile } from './MenuTile';
 import { MyAvatar } from './MyAvatar';
 import { openSheet, toast } from './overlay';
 import { ProfileSheet } from './ProfileSheet';
-import { confirmDeleteAccount, LangChip, openLanguagePicker, signOutAndLeave, SOCIALS, SocialSheet, switchDemoView } from './SettingsScreen';
-import { Body, Card, Col, Grid, Half, Header, Heading, List, ListRow, Pill, Screen, T, Toggle } from './ui';
+import { LangChip } from './SettingsScreen';
+import { SOCIALS } from './Sections';
+import { Body, Card, Col, Grid, Half, Header, Screen, T } from './ui';
 
 const soon = (l: string) => () => toast(`${l}: available at launch`);
 
-function PrefsSheet() {
-  const t = useT();
-  const toggles = useApp((s) => s.toggles);
-  const toggle = useApp((s) => s.toggle);
-  const lang = useApp((s) => s.artisanLang);
-  return (
-    <>
-      <Heading text={t('prefs')} />
-      <List>
-        <ListRow icon="bell" title="Notifications" right={<Toggle label="Notifications" value={toggles.notif} onChange={() => toggle('notif')} />} />
-        <ListRow icon="globe" title={t('lang')} right={<Pill text={LANGS[lang].n} />} chevron onPress={openLanguagePicker} />
-        <ListRow icon="wand" title="Auto-clean photos" last right={<Toggle label="Auto-clean photos" value={toggles.clean} onChange={() => toggle('clean')} />} />
-      </List>
-    </>
-  );
-}
 
-function PickupSheet() {
-  const t = useT();
-  return (
-    <>
-      <Heading text={t('pickup')} info={INFO.shipping} />
-      <List>
-        <ListRow icon="truck" title="Pickup address" chevron onPress={soon('Pickup address')} />
-        <ListRow icon="shield" title="Verification" sub={config.demoMode ? 'Verified' : 'Visit pending'} chevron last onPress={soon('Verification')} />
-      </List>
-    </>
-  );
-}
 
-function AccountSheet() {
-  const t = useT();
-  return (
-    <>
-      <Heading text={t('account')} />
-      <List>
-        {config.demoMode && <ListRow icon="users" title="Switch to patron view" chevron onPress={switchDemoView} />}
-        <ListRow icon="help" title="Help" chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
-        <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
-        <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
-        <ListRow icon="x" title="Delete account" chevron onPress={confirmDeleteAccount} />
-        <ListRow icon="logout" iconColor={colors.red} title="Log out" last onPress={signOutAndLeave} />
-      </List>
-    </>
-  );
-}
 
 export function ArtisanProfile() {
   const t = useT();
@@ -110,10 +66,10 @@ export function ArtisanProfile() {
         <Grid>
           <Half><MenuTile icon="trend" title={t('sales')} sub={`${t('orders')} · ${orders.length}`} badge={toShip ? `${toShip} to ship` : undefined} onPress={() => router.push('/sales')} /></Half>
           <Half><MenuTile icon="bank" title={t('payouts')} sub="Bank and money" onPress={() => router.push('/payouts')} /></Half>
-          <Half><MenuTile icon="share" title={t('social')} sub={`${linked} linked · reach`} onPress={() => openSheet(<SocialSheet title={t('social')} />)} /></Half>
-          <Half><MenuTile icon="sliders" title={t('prefs')} sub={LANGS[lang].n} onPress={() => openSheet(<PrefsSheet />)} /></Half>
-          <Half><MenuTile icon="truck" title={t('pickup')} sub="Address, checks" onPress={() => openSheet(<PickupSheet />)} /></Half>
-          <Half><MenuTile icon="help" title={t('account')} sub="Privacy, log out" onPress={() => openSheet(<AccountSheet />)} /></Half>
+          <Half><MenuTile icon="share" title={t('social')} sub={`${linked} linked · reach`} onPress={() => router.push('/me/social')} /></Half>
+          <Half><MenuTile icon="sliders" title={t('prefs')} sub={LANGS[lang].n} onPress={() => router.push('/me/prefs')} /></Half>
+          <Half><MenuTile icon="truck" title={t('pickup')} sub="Address, checks" onPress={() => router.push('/me/pickup')} /></Half>
+          <Half><MenuTile icon="help" title={t('account')} sub="Privacy, log out" onPress={() => router.push('/me/account')} /></Half>
         </Grid>
       </Body>
     </Screen>

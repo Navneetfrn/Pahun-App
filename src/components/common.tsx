@@ -5,42 +5,18 @@ import { causeLabel } from '@/data/crafts';
 import { artisanCount, causesOf } from '@/data/tags';
 import { contentUri } from '@/services/content';
 import { useApp } from '@/store/app';
-import { openSheet } from './overlay';
 import { StyleSheet, View } from 'react-native';
 import { imageHeight, space } from '@/theme';
 import { Card, IconButton, List, ListRow, Photo, Pill, T, Tile } from './ui';
-import type { IconName } from './Icon';
 
 export function CartButton() {
   const n = useApp((s) => s.cart.length);
   return <IconButton name="cart" label="Cart" badge={n} onPress={() => router.push('/cart')} />;
 }
 
-const NOTIFS: [IconName, string][] = [
-  ['mega', 'Ananya Devi is live at Surajkund'],
-  ['truck', 'Your painting has shipped'],
-  ['heart', 'Rameshwar Lal thanked you'],
-  ['cal', 'Bengaluru meet on Sunday'],
-];
-
+/** The bell in headers. Opens the full Notifications page. */
 export function NotifButton({ badge }: { badge?: number }) {
-  return (
-    <IconButton
-      name="bell"
-      label="Notifications"
-      badge={badge}
-      onPress={() =>
-        openSheet(
-          <>
-            <T v="title3">Notifications</T>
-            <List>
-              {NOTIFS.map(([i, t], k) => <ListRow key={t} icon={i} title={t} last={k === NOTIFS.length - 1} />)}
-            </List>
-          </>,
-        )
-      }
-    />
-  );
+  return <IconButton name="bell" label="Notifications" badge={badge} onPress={() => router.push('/me/notifications')} />;
 }
 
 export const statusKind = (sc: Craft['sc']) => (sc === 'g' ? 'outline' : sc === 'm' ? 'panel' : 'tint') as 'outline' | 'panel' | 'tint';
