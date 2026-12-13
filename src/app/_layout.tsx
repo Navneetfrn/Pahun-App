@@ -8,12 +8,14 @@ import { useFonts } from 'expo-font';
 import { Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat';
-import { OverlayHost } from '@/components/overlay';
+import { OverlayHost, toast } from '@/components/overlay';
 import { refreshCatalogue } from '@/services/content';
 import { listenForNotificationTaps } from '@/services/notifications';
 import { AppState } from 'react-native';
 import { flushOutbox } from '@/services/api';
-import { loadMyProfile, markActive } from '@/services/auth';
+import { loadMyProfile, markActive, signingOutOnPurpose } from '@/services/auth';
+import { config } from '@/services/config';
+import { supabase } from '@/services/supabase';
 import { installErrorReporting } from '@/services/errors';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
@@ -56,6 +58,19 @@ export default function RootLayout() {
       })
       .catch(() => null);
   }, [hydrated, signedIn]);
+
+  // The session ended while the app was open (expired, or signed out on another device):
+  // go to sign-in with a short note, never leave an empty screen behind.
+  useEffect(() => {
+    if (config.demoMode) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== 'SIGNED_OUT' || signingOutOnPurpose() || !useApp.getState().signedIn) return;
+      useApp.getState().signOut();
+      router.replace('/welcome');
+      toast('You were signed out. Please sign in again.');
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   // Back on screen: send changes made offline, and count today's visit once.
   useEffect(() => {

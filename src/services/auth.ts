@@ -197,8 +197,17 @@ export async function removeMyPhoto() {
   if (error) throw new Error('Could not remove the photo. Try again.');
 }
 
+let leaving = false;
+/** True while the person is signing out on purpose (so it isn't reported as "session ended"). */
+export const signingOutOnPurpose = () => leaving;
+
 export async function signOutRemote() {
-  if (!config.demoMode) await supabase.auth.signOut({ scope: 'local' });
+  leaving = true;
+  try {
+    if (!config.demoMode) await supabase.auth.signOut({ scope: 'local' });
+  } finally {
+    setTimeout(() => { leaving = false; }, 2000);
+  }
 }
 
 /** "I opened the app today" (one row a day, for the admin's active-people numbers). */
