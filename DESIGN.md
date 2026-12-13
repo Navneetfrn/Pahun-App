@@ -47,7 +47,7 @@ Android** (Material 3). Users' larger-text settings scale everything up to 1.6×
 ## Writing rule
 
 On-screen text stays at **about 8 words or fewer**. Anything longer goes behind the small
-**ⓘ info button** that sits right against its heading (like a ® mark). Use
+**ⓘ info mark**, a tiny superscript at the top-right of its heading (like a ® mark). Use
 `<Heading text="…" info="…" />`, `<Header title="…" info="…" />` or `<Field label="…" info="…" />`.
 Longer explanations live in `src/data/copy.ts` so they're written once.
 

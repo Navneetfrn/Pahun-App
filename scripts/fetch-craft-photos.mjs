@@ -4,6 +4,8 @@
  * Run on a machine with internet:  node scripts/fetch-craft-photos.mjs
  *
  * - Uses the lead image of the craft's Wikipedia article (pilicense=free: no fair-use images).
+ *   If there is none, searches Wikimedia Commons for the craft's name and takes the first photo
+ *   that is public domain or CC0 (no credit needed); failing that, CC BY / CC BY-SA (credit shown).
  * - Keeps only Public domain, CC0, CC BY and CC BY-SA. Anything else is skipped.
  * - Saves an 800px copy to content/crafts/img/<id>.jpg and writes credit, licence and source
  *   into content/crafts/details/<id>.json -> photos[]. The app shows the credit under the photo.
@@ -28,6 +30,18 @@ const get = async (u, tries = 4) => {
 };
 const strip = (html = '') => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
+/** Commons search for photos of the craft; public domain / CC0 first, then CC BY(-SA). Returns "File:…" or null. */
+async function searchCommons(name) {
+  const q = `${name.replace(/\s+of\s+.*$/i, '')} filetype:bitmap`;
+  const r = await (await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=extmetadata|mime`)).json();
+  const files = Object.values(r.query?.pages ?? {}).sort((a, b) => a.index - b.index)
+    .filter((p) => /image\/(jpeg|png)/.test(p.imageinfo?.[0]?.mime ?? ''))
+    .map((p) => ({ title: p.title, lic: strip(p.imageinfo[0].extmetadata?.LicenseShortName?.value) }));
+  const free = files.find((f) => /^(public domain|pd|cc0)/i.test(f.lic)) ?? files.find((f) => OK.test(f.lic));
+  await sleep(1500);
+  return free?.title ?? null;
+}
+
 await fs.mkdir(path.join(root, 'img'), { recursive: true });
 const files = (await fs.readdir(path.join(root, 'details'))).filter((f) => f.endsWith('.json'));
 for (const f of files) {
@@ -38,8 +52,8 @@ for (const f of files) {
   try {
     const q = await (await get(`https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&pilicense=free&titles=${encodeURIComponent(title)}`)).json();
     const page = Object.values(q.query.pages)[0];
-    if (!page?.pageimage) { console.log(`- ${d.id}: no free lead image`); continue; }
-    const file = 'File:' + page.pageimage;
+    const file = page?.pageimage ? 'File:' + page.pageimage : await searchCommons((d.name || title).replace(/_/g, ' '));
+    if (!file) { console.log(`- ${d.id}: no free photo found`); continue; }
     // en.wikipedia serves Commons file metadata too, and is less often rate-limited than commons.wikimedia.org.
     const info = await (await get(`https://en.wikipedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&titles=${encodeURIComponent(file)}`)).json();
     const ii = Object.values(info.query.pages)[0]?.imageinfo?.[0];

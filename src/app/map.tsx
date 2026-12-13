@@ -131,7 +131,7 @@ export default function CraftMap() {
   const [craft, setCraft] = useState<string | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { width } = useWindowDimensions();
-  const mapW = Math.min(width, 480) - size.screenPad * 2;
+  const mapW = Math.min(width, 520) - size.screenPad;
   const mapH = (mapW * INDIA_MAP.h) / INDIA_MAP.w;
 
   // "Pop out": the chosen state lifts and grows a little, with a shadow under it.
@@ -158,7 +158,6 @@ export default function CraftMap() {
     <Screen>
       <Header title="Craft map of India" />
       <ScrollView ref={scroll} contentContainerStyle={st.scroll}>
-        <T v="subhead" tone="mute" style={st.pad}>Each state shows its best-known craft. Tap your home state to meet its artisans.</T>
         <View style={[st.mapBox, { width: mapW, height: mapH }]}>
           <Svg width={mapW} height={mapH} viewBox={`0 0 ${INDIA_MAP.w} ${INDIA_MAP.h}`}>
             <Defs>
@@ -181,7 +180,6 @@ export default function CraftMap() {
         </View>
 
         <Body>
-          <T v="title3">{sel ? 'States' : 'Or pick a state'}</T>
           <StateCarousel names={names} info={info} sel={sel} onPick={choose} />
           {sel && <StatePanel name={sel} info={info[sel]} craft={craft} setCraft={setCraft} />}
         </Body>
@@ -382,8 +380,7 @@ const st = StyleSheet.create({
   grow: { flex: 1 },
   center: { justifyContent: 'center' },
   scroll: { paddingBottom: space.xxl * 2 },
-  pad: { paddingHorizontal: size.screenPad, paddingTop: space.md },
-  mapBox: { alignSelf: 'center', marginTop: space.md },
+  mapBox: { alignSelf: 'center', marginTop: space.xs },
   cardImg: { overflow: 'hidden', height: imageHeight.card, borderTopLeftRadius: radius.lg - 1, borderTopRightRadius: radius.lg - 1 },
   cardEmpty: { height: imageHeight.card, alignItems: 'center', justifyContent: 'center', padding: space.sm },
   cardText: { padding: space.md, gap: space.xxs },

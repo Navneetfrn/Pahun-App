@@ -105,7 +105,7 @@ export const size = {
   iconSm: 18,
   icon: 24,
   iconLg: 28,
-  info: 18, // the ⓘ info button glyph; its tap area is still `touch`
+  info: 11, // the tiny superscript ⓘ (like a ® mark); its tap area is still `touch`
   avatarSm: 40,
   avatar: 48,
   avatarLg: 64,

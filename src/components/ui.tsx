@@ -412,9 +412,10 @@ const st = StyleSheet.create({
   half: { width: grid.half },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch + space.md, paddingHorizontal: space.sm, paddingVertical: space.xs, borderBottomWidth: border.hairline, borderBottomColor: colors.line, backgroundColor: colors.bg },
   heading: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  headingText: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xxs, flexShrink: 1 },
-  info: { width: size.info, height: size.info, borderRadius: size.info / 2, borderWidth: border.strong, borderColor: colors.red, alignItems: 'center', justifyContent: 'center', marginTop: space.xxs },
-  infoGlyph: { fontFamily: fonts.bold, fontSize: size.info * 0.6, lineHeight: size.info * 0.72, color: colors.red },
+  headingText: { flexDirection: 'row', alignItems: 'flex-start', gap: 1, flexShrink: 1 },
+  // Superscript, like ®: tiny, raised to the top of the word, not a word of its own.
+  info: { width: size.info, height: size.info, borderRadius: size.info / 2, borderWidth: border.hairline, borderColor: colors.red, alignItems: 'center', justifyContent: 'center', marginTop: 0 },
+  infoGlyph: { fontFamily: fonts.bold, fontSize: size.info * 0.7, lineHeight: size.info * 0.85, color: colors.red, includeFontPadding: false },
   foot: { flexDirection: 'row', gap: space.md, paddingHorizontal: size.screenPad, paddingTop: space.md, borderTopWidth: border.hairline, borderTopColor: colors.line, backgroundColor: colors.bg },
   btn: { minHeight: size.button, paddingHorizontal: space.lg, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   btnSmall: { minHeight: size.buttonSmall, paddingHorizontal: space.md },

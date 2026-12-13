@@ -20,7 +20,7 @@ import { LangGrid } from './LangGrid';
 import { openNotifyFollowers } from './NotifyFollowers';
 import { toast } from './overlay';
 import { confirmDeleteAccount, openCredits, signOutAndLeave } from './SettingsScreen';
-import { Button, Card, Chip, Col, Heading, List, ListRow, Pill, Row, Stat, T, Toggle } from './ui';
+import { Button, Card, Chip, Col, Heading, IconButton, List, ListRow, Pill, Row, Stat, T, Toggle } from './ui';
 
 const soon = (l: string) => () => toast(`${l}: available at launch`);
 const me = ARTISANS.ananya;
@@ -37,7 +37,14 @@ export const SOCIALS: Social[] = [
   { key: 'x', icon: 'xl', name: 'X', posts: 6, reach: 900 },
   { key: 'fb', icon: 'fb', name: 'Facebook', posts: 0, reach: 0 },
 ];
-const MORE: [IconName, string][] = [['play', 'YouTube'], ['pint', 'Pinterest']];
+/** Every other platform people use. Tap + to add one to your accounts. */
+const MORE: [IconName, string][] = [
+  ['play', 'YouTube'], ['pint', 'Pinterest'], ['link', 'LinkedIn'], ['msg', 'Reddit'], ['msg', 'Threads'], ['msg', 'Telegram'],
+  ['cam', 'Snapchat'], ['play', 'Moj'], ['play', 'Josh'], ['msg', 'ShareChat'], ['globe', 'Bluesky'], ['globe', 'Mastodon'],
+  ['palette', 'Behance'], ['palette', 'Dribbble'], ['cam', 'Flickr'], ['play', 'Vimeo'], ['file', 'Tumblr'], ['file', 'Medium'],
+  ['file', 'Substack'], ['help', 'Quora'], ['msg', 'Discord'], ['msg', 'Signal'], ['store', 'Etsy'], ['play', 'TikTok'],
+  ['msg', 'WeChat'], ['msg', 'Line'], ['globe', 'Website or blog'],
+];
 const num = (n: number) => n.toLocaleString('en-IN');
 
 export function PrefsSection() {
@@ -89,6 +96,11 @@ export function SocialSection() {
   const toggle = useApp((s) => s.toggle);
   const demo = config.demoMode;
   const on = SOCIALS.filter((s) => toggles[s.key]);
+  const more = useApp((s) => s.moreSocials);
+  const setApp = useApp((s) => s.set);
+  const setMore = (m: string[]) => setApp({ moreSocials: m });
+  const added = MORE.filter(([, n]) => more.includes(n));
+  const rest = MORE.filter(([, n]) => !more.includes(n));
   const posts = demo ? on.reduce((n, s) => n + s.posts, 0) : 0;
   const reach = demo ? on.reduce((n, s) => n + s.reach, 0) : 0;
   return (
@@ -104,10 +116,19 @@ export function SocialSection() {
             right={<Toggle label={s.name} value={toggles[s.key]} onChange={() => toggle(s.key)} />} />
         ))}
       </List>
+      {added.length > 0 && (
+        <List>
+          {added.map(([icon, name], i) => (
+            <ListRow key={name} icon={icon} title={name} sub="Linked · no posts yet" last={i === added.length - 1}
+              right={<IconButton name="minus" label={`Remove ${name}`} onPress={() => setMore(more.filter((m) => m !== name))} />} />
+          ))}
+        </List>
+      )}
       <Heading text="Add more" v="headline" />
       <List>
-        {MORE.map(([icon, name], i) => (
-          <ListRow key={name} icon={icon} title={name} last={i === MORE.length - 1} right={<Button small kind="outline" icon="plus" title="Add" onPress={() => toast(`${name}: available at launch`)} />} />
+        {rest.map(([icon, name], i) => (
+          <ListRow key={name} icon={icon} title={name} last={i === rest.length - 1}
+            right={<IconButton name="plus" color={colors.red} label={`Add ${name}`} onPress={() => { setMore([...more, name]); toast(`${name} added`); }} />} />
         ))}
       </List>
       {demo && <Card tone="panel"><T v="footnote" tone="mute">Sample numbers until launch</T></Card>}
@@ -125,10 +146,6 @@ export function PatronPrefsSection() {
         {tg('wall', 'Show me on patron walls', 'eye')}
         {tg('fsee', 'Friends see who I follow', 'users', true)}
       </List>
-      <Heading text="Second currency" info={INFO.paidInRupees} />
-      <Row wrap gap="sm">
-        {(Object.keys(RATES) as Currency[]).map((k) => <Chip key={k} text={k} on={k === st0.currency} onPress={() => st0.setCurrency(k)} />)}
-      </Row>
       <Heading text="Second currency" info={INFO.paidInRupees} />
       <Row wrap gap="sm">
         {(Object.keys(RATES) as Currency[]).map((k) => <Chip key={k} text={k} on={k === st0.currency} onPress={() => st0.setCurrency(k)} />)}

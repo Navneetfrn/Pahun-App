@@ -1,50 +1,133 @@
-import { useMemo, useState } from 'react';
-import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
-import { Avatar, Body, Button, Card, Chip, Col, Heading, Header, Hero, HScroll, Row, Screen, T, UnderlineTabs } from '@/components/ui';
+import { Body, Button, Chip, Col, Heading, Header, HScroll, LinkText, Row, Screen, T, UnderlineTabs } from '@/components/ui';
+import { CLASSES } from '@/data/classes';
+import { CRAFTS } from '@/data/crafts';
 import { INFO } from '@/data/copy';
-import { IMG } from '@/data/images';
-import { FEATURED_VIDEO, LEARN_VIDEOS, type LearnVideo, youtubeThumb, youtubeUrl } from '@/data/learnVideos';
+import { LEARN_VIDEOS, type LearnVideo, youtubeThumb, youtubeUrl } from '@/data/learnVideos';
 import { useApp } from '@/store/app';
 import { border, colors, maxFontScale, radius, size, space, type } from '@/theme';
 
 const TABS = ['All', 'Learn how', 'Documentaries'];
 const STATES = [...new Set(LEARN_VIDEOS.map((v) => v.state))].sort();
-const featured = LEARN_VIDEOS.find((v) => v.id === FEATURED_VIDEO)!;
 
 /** Opens the video on YouTube: a new tab on the web, the YouTube app or browser on phones. */
 const watch = (v: LearnVideo) => Linking.openURL(youtubeUrl(v.id)).catch(() => toast('Could not open YouTube'));
 const label = (v: LearnVideo) => `${v.kind === 'how' ? 'Learn how' : 'Documentary'} · ${v.mins} min`;
 
-function VideoCard({ v }: { v: LearnVideo }) {
+/** Words too common to tell crafts apart. */
+const COMMON = new Set(['painting', 'paintings', 'craft', 'crafts', 'with', 'from', 'for', 'beginners', 'step', 'making', 'of', 'the', 'and', 'art', 'that', 'speaks', 'explained', 'sacred', 'land', 'work', 'products', 'saree', 'sarees']);
+const keyWords = (t: string) => t.toLowerCase().replace(/[^a-z\s-]/g, ' ').split(/[\s-]+/).filter((w) => w.length > 3 && !COMMON.has(w));
+
+/** The craft in the catalogue that a video is about: the one in the same state sharing the most telling words. */
+function craftOf(v: LearnVideo) {
+  const words = keyWords(v.craft);
+  let best: (typeof CRAFTS)[number] | undefined;
+  let score = 0;
+  for (const c of CRAFTS) {
+    if (c.state !== v.state) continue;
+    const name = c.name.toLowerCase();
+    const n = words.filter((w) => name.includes(w)).length;
+    if (n > score) { best = c; score = n; }
+  }
+  return best;
+}
+
+/** A class for this video's craft, if an artisan teaches one. */
+const classFor = (v: LearnVideo) => {
+  const words = keyWords(v.craft);
+  return CLASSES.find((c) => c.daysLeft > 0 && words.some((w) => c.title.toLowerCase().includes(w)));
+};
+
+/**
+ * One carousel of videos: swipe sideways to switch, and the details of the video in front sit
+ * right under it, with Book a class. No video is pinned above the others.
+ */
+function VideoCarousel({ vids, at, onAt }: { vids: LearnVideo[]; at: number; onAt: (i: number) => void }) {
+  const { width } = useWindowDimensions();
+  const cardW = Math.min(width, 520) - size.screenPad * 2;
+  const step = cardW + space.md;
+  const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => { ref.current?.scrollTo({ x: 0, animated: false }); }, [vids]);
   return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={`${v.craft}, ${v.state}. ${label(v)}. Opens on YouTube`}
-      onPress={() => watch(v)}
-      style={({ pressed }) => [st.card, pressed && st.pressed]}
-    >
-      <View style={st.thumb}>
-        <Image source={youtubeThumb(v.id)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-        <View style={st.play}><Icon name="play" size={size.iconSm} color={colors.onRed} /></View>
-      </View>
-      <Col gap="xxs" style={st.grow}>
-        <T v="headline" numberOfLines={2}>{v.craft}</T>
-        <T v="subhead" tone="mute" numberOfLines={1}>{v.state} · {v.channel}</T>
-        <T v="footnote" tone="red" numberOfLines={1}>{label(v)} · YouTube</T>
+    <View style={st.bleed}>
+      <ScrollView
+        ref={ref}
+        horizontal
+        snapToInterval={step}
+        decelerationRate="fast"
+        disableIntervalMomentum
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={st.carousel}
+        scrollEventThrottle={32}
+        onScroll={(e) => { const i = Math.round(e.nativeEvent.contentOffset.x / step); if (i !== at && i >= 0 && i < vids.length) onAt(i); }}
+      >
+        {vids.map((v, i) => (
+          <Pressable
+            key={v.id}
+            accessibilityRole="link"
+            accessibilityLabel={`${v.craft}, ${v.state}. ${label(v)}. Opens on YouTube`}
+            onPress={() => (i === at ? watch(v) : (ref.current?.scrollTo({ x: i * step, animated: true }), onAt(i)))}
+            style={[st.slide, { width: cardW, height: (cardW * 9) / 16 }, i !== at && st.dim]}
+          >
+            <Image source={youtubeThumb(v.id, i === at)} placeholder={youtubeThumb(v.id)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+            <View style={st.bigPlay}><Icon name="play" size={size.icon} color={colors.onRed} /></View>
+          </Pressable>
+        ))}
+      </ScrollView>
+      {vids.length > 1 && (
+        <View style={st.dots} accessibilityLabel={`Video ${at + 1} of ${vids.length}`}>
+          {vids.slice(0, 12).map((v, i) => <View key={v.id} style={[st.dot, (i === at || (at >= 11 && i === 11)) && st.dotOn]} />)}
+          <T v="caption" tone="mute">{at + 1} / {vids.length}</T>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function VideoDetails({ v }: { v: LearnVideo }) {
+  const craft = craftOf(v);
+  const cls = classFor(v);
+  const book = () =>
+    cls
+      ? router.push(`/class/${cls.id}`)
+      : openSheet(
+          <>
+            <T v="title3">{`Learn ${craft?.name ?? v.craft} in person`}</T>
+            <T v="body">No class for this craft yet. We’ll ask an artisan to teach one and tell you when seats open.</T>
+            <Button title="Tell me when" onPress={() => { closeSheet(); toast('We’ll tell you'); }} />
+          </>,
+        );
+  return (
+    <Col gap="sm">
+      <Col gap="xxs">
+        <T v="title3">{v.craft}</T>
+        <T v="subhead" tone="mute">{v.state} · {v.channel} · {label(v)}</T>
       </Col>
-    </Pressable>
+      {!!craft?.summary && <T v="body" numberOfLines={4}>{craft.summary}</T>}
+      <Row gap="sm">
+        <Button flex icon="play" title="Watch" onPress={() => watch(v)} />
+        <Button flex kind="outline" title="Book a class" onPress={book} />
+      </Row>
+      {craft && <LinkText onPress={() => router.push(`/craft/${craft.id}`)}>{`More about ${craft.name}`}</LinkText>}
+    </Col>
   );
 }
 
 export default function Learn() {
-  const [tab, setTab] = useState(0);
-  const [state, setState] = useState<string>();
-  const [q, setQ] = useState('');
-  const subscribed = useApp((s) => s.subscribed);
+  const [tab, setTab0] = useState(0);
+  const [state, setState0] = useState<string>();
+  const [q, setQ0] = useState('');
+  const [at, setAt] = useState(0);
+  // A new filter starts the carousel from its first video.
+  const setTab = (v: number) => { setTab0(v); setAt(0); };
+  const setState = (v?: string) => { setState0(v); setAt(0); };
+  const setQ = (v: string) => { setQ0(v); setAt(0); };
+  const following = useApp((s) => s.subscribed);
   const set = useApp((s) => s.set);
 
   const vids = useMemo(() => {
@@ -56,16 +139,7 @@ export default function Learn() {
         (!needle || `${v.craft} ${v.state} ${v.channel}`.toLowerCase().includes(needle)),
     );
   }, [tab, state, q]);
-
-  const book = () =>
-    openSheet(
-      <>
-        <T v="title3">Madhubani for beginners</T>
-        <T v="body">4 Sundays from 3 Jan · online</T>
-        <T v="price">₹2,400</T>
-        <Button title="Book" onPress={() => { closeSheet(); toast('Booked. Invite sent.'); }} />
-      </>,
-    );
+  const cur = vids[Math.min(at, vids.length - 1)];
 
   return (
     <Screen>
@@ -75,38 +149,38 @@ export default function Learn() {
           <Icon name="search" size={size.iconSm} color={colors.mute} />
           <TextInput value={q} onChangeText={setQ} placeholder="Search a craft or state" placeholderTextColor={colors.mute} maxFontSizeMultiplier={maxFontScale} style={st.searchInput} accessibilityLabel="Search craft videos" />
         </Row>
-        <Col gap="xs">
-          <Hero src={youtubeThumb(featured.id, true)} h="hero" tag="Watch on YouTube" play onPress={() => watch(featured)} />
-          <T v="headline">{featured.craft}</T>
-          <T v="subhead" tone="mute">{featured.state} · {featured.channel} · {featured.mins} min</T>
-        </Col>
         <UnderlineTabs items={TABS} value={tab} onChange={setTab} />
         <HScroll tight>
           <Chip text="All states" on={!state} onPress={() => setState(undefined)} />
           {STATES.map((s) => <Chip key={s} text={s} on={state === s} onPress={() => setState(state === s ? undefined : s)} />)}
         </HScroll>
-        {vids.length ? vids.map((v) => <VideoCard key={v.id} v={v} />) : <T v="body" tone="mute">No videos match yet. Try another craft or state.</T>}
-        <T v="footnote" tone="mute">Free videos from YouTube channels such as Doordarshan, the Ministry of Textiles and Dsource. They open on YouTube.</T>
-        <Heading text="Book a class" />
-        <Card row>
-          <Avatar src={IMG.ananya_av} />
-          <Col gap="xxs" style={st.grow}><T v="headline">Madhubani basics</T><T v="subhead" tone="mute">Online · ₹2,400</T></Col>
-          <Button small title="Book" onPress={book} />
-        </Card>
-        <Button kind="outline" title={subscribed ? 'Subscribed' : 'Support artisan teachers'} onPress={() => { set({ subscribed: true }); toast('Thank you!'); }} />
+        {cur ? (
+          <>
+            <VideoCarousel vids={vids} at={at} onAt={setAt} />
+            <VideoDetails v={cur} />
+          </>
+        ) : (
+          <T v="body" tone="mute">No videos match yet. Try another craft or state.</T>
+        )}
+        <Heading text="Artisan teachers" info={INFO.learnTeachers} />
+        <Button kind={following ? 'soft' : 'outline'} icon={following ? 'check' : 'plus'} title={following ? 'Following artisan teachers' : 'Follow artisan teachers'}
+          onPress={() => { set({ subscribed: !following }); toast(following ? 'Unfollowed' : 'We’ll tell you about new classes'); }} />
         <Button kind="soft" icon="share" title="Share a class" onPress={() => router.push('/share/ananya')} />
       </Body>
     </Screen>
   );
 }
 
-const thumbH = size.thumb + space.md;
 const st = StyleSheet.create({
   grow: { flex: 1 },
   search: { minHeight: size.input, paddingHorizontal: space.md, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.md },
   searchInput: { ...type.body, flex: 1, minHeight: size.input },
-  card: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  pressed: { opacity: 0.7 },
-  thumb: { width: (thumbH * 16) / 9, height: thumbH, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
-  play: { width: size.iconSm + space.md, height: size.iconSm + space.md, borderRadius: radius.pill, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },
+  bleed: { marginHorizontal: -size.screenPad, gap: space.sm },
+  carousel: { paddingHorizontal: size.screenPad, gap: space.md },
+  slide: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
+  dim: { opacity: 0.55 },
+  bigPlay: { width: size.touch + space.md, height: size.touch + space.md, borderRadius: radius.pill, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },
+  dots: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs },
+  dot: { width: space.xs + 2, height: space.xs + 2, borderRadius: radius.pill, backgroundColor: colors.line },
+  dotOn: { backgroundColor: colors.red, width: space.md },
 });

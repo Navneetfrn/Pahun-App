@@ -126,7 +126,7 @@ async function profileFor(id: string, role: Role) {
   return { role: (p?.role as Role) ?? role, name: p?.name || '', isNew: !p?.name };
 }
 
-export type MyProfile = { role: Role | null; name: string; city: string; state: string; email: string; birthYear: number | null; photo: string };
+export type MyProfile = { role: Role | null; name: string; city: string; state: string; email: string; mobile: string; birthYear: number | null; photo: string };
 
 /** Public address of a person's profile photo; `at` (when it last changed) busts old copies. */
 const photoUrl = (id: string, at?: string | null) =>
@@ -138,17 +138,27 @@ export async function loadMyProfile(): Promise<MyProfile | null> {
   const { data: s } = await supabase.auth.getSession();
   const user = s.session?.user;
   if (!user) return null;
-  const { data } = await supabase.from('profiles').select('role, name, city, state, email, birth_year, avatar_at').eq('id', user.id).maybeSingle();
-  return { role: (data?.role as Role | undefined) ?? null, name: data?.name ?? '', city: data?.city ?? '', state: data?.state ?? '', email: data?.email || user.email || '', birthYear: data?.birth_year ?? null, photo: photoUrl(user.id, data?.avatar_at) };
+  const { data } = await supabase.from('profiles').select('role, name, city, state, email, mobile, phone, birth_year, avatar_at').eq('id', user.id).maybeSingle();
+  return { role: (data?.role as Role | undefined) ?? null, name: data?.name ?? '', city: data?.city ?? '', state: data?.state ?? '', email: data?.email || user.email || '', birthYear: data?.birth_year ?? null, mobile: data?.mobile || (data?.phone ? `+${String(data.phone).replace(/^\+/, '')}` : ''), photo: photoUrl(user.id, data?.avatar_at) };
 }
 
-/** Saves name, age (as birth year), city and state. Only these columns are writable by the person (see grants). */
-export async function saveMyProfile(p: { name: string; city: string; state: string; birthYear: number | null }) {
+/** "+91 98765 43210", "98765 43210" or "919876543210" -> "+919876543210" (India if no country code). null if empty or not a number. */
+export function cleanMobile(v?: string) {
+  const raw = (v ?? '').trim();
+  if (!raw) return null;
+  let d = raw.replace(/[^0-9]/g, '');
+  if (!raw.startsWith('+') && d.length === 10) d = `91${d}`;
+  return /^[1-9][0-9]{9,14}$/.test(d) ? `+${d}` : null;
+}
+
+/** Saves name, age (as birth year), mobile, city and state. Only these columns are writable by the person (see grants). */
+export async function saveMyProfile(p: { name: string; city: string; state: string; birthYear: number | null; mobile?: string }) {
   const { data: s } = await supabase.auth.getSession();
   const id = s.session?.user.id;
   if (!id) throw new Error('Please sign in again');
-  const clean = { name: p.name.trim().slice(0, 80), city: p.city.trim().slice(0, 80) || null, state: p.state.trim().slice(0, 60) || null, birth_year: p.birthYear };
+  const clean = { name: p.name.trim().slice(0, 80), city: p.city.trim().slice(0, 80) || null, state: p.state.trim().slice(0, 60) || null, birth_year: p.birthYear, mobile: cleanMobile(p.mobile) };
   if (!clean.name) throw new Error('Add your name');
+  if (p.mobile?.trim() && !clean.mobile) throw new Error('Enter a mobile number with its country code, like +91 98765 43210');
   const { error } = await supabase.from('profiles').update(clean).eq('id', id);
   if (error) throw new Error('Could not save. Check your connection and try again.');
   return clean;

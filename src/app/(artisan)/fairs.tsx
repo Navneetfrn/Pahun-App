@@ -6,7 +6,8 @@ import { LangChip } from '@/components/SettingsScreen';
 import { Body, Button, Card, Col, Heading, Header, Hero, List, ListRow, Pill, Screen, T, Thumb } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { MELAS } from '@/data/sample';
+import { melaImg } from '@/components/MeetParts';
+import { isUpcoming, melaDates, MELAS_BUNDLED } from '@/data/melas';
 import { useT } from '@/i18n';
 import { useApp } from '@/store/app';
 
@@ -39,10 +40,10 @@ export default function Fairs() {
           </List>
         )}
         <Heading text="Upcoming melas" />
-        {MELAS.upcoming.map((m) => (
-          <Card key={m.name} row onPress={() => openStallMap(m.name)}>
-            <Thumb src={IMG[m.img]} />
-            <Col gap="xxs" style={st.grow}><T v="headline" numberOfLines={2}>{m.name}</T><T v="subhead" tone="mute">{m.dates}</T></Col>
+        {MELAS_BUNDLED.filter(isUpcoming).slice(0, 4).map((m) => (
+          <Card key={m.id} row onPress={() => openStallMap(m.name)}>
+            <Thumb src={melaImg(m)} />
+            <Col gap="xxs" style={st.grow}><T v="headline" numberOfLines={2}>{m.name}</T><T v="subhead" tone="mute">{melaDates(m)}</T></Col>
           </Card>
         ))}
         <List>

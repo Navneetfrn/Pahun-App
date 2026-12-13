@@ -175,26 +175,6 @@ export const PATRONS: Patron[] = [
   { name: 'Maya Sharma', badge: 'Heritage guardian', av: 'maya', text: 'Shared 12 times · 24.8k people reached', city: 'Bengaluru' },
 ];
 
-export type Mela = { img: ImgKey; name: string; dates: string; text: string };
-export const MELAS: { ongoing: Mela[]; upcoming: Mela[] } = {
-  ongoing: [
-    { img: 'm2', name: 'Dilli Haat Crafts Bazaar, Delhi', dates: 'Ongoing until 20 Dec', text: 'Meet 12 master potters & weavers' },
-    { img: 'm1', name: 'Shilpgram Utsav, Udaipur', dates: '21–30 Dec', text: '18 Pahun artisans live' },
-  ],
-  upcoming: [
-    { img: 'm3', name: 'Kala Ghoda Arts Festival, Mumbai', dates: 'Jan 2027', text: 'Meet & buy direct' },
-    { img: 'mela_hero', name: 'Surajkund International Crafts Mela', dates: '1–15 Feb 2027', text: '38 Pahun artisans exhibiting' },
-    { img: 'm1', name: 'Pushkar Craft Mela, Rajasthan', dates: 'Nov 2027', text: '24 Pahun artisans expected' },
-  ],
-};
-
-export const CITIES: Record<string, { venue: string; host: string; featuring: string; attending: number }> = {
-  Bengaluru: { venue: 'Karnataka Chitrakala Parishath', host: 'Pahun Patron Community Bengaluru', featuring: 'Master weaver Rameshwar Lal & 4 Odisha Pattachitra artists', attending: 32 },
-  Mumbai: { venue: 'Artisans Centre, Kala Ghoda', host: 'Pahun Patron Community Mumbai', featuring: 'Rameshwar Lal (Jaipur blue pottery)', attending: 21 },
-  Delhi: { venue: 'Dilli Haat, INA', host: 'Pahun Patron Community Delhi', featuring: 'Ananya Devi & 3 Madhubani painters', attending: 48 },
-  Pune: { venue: 'Community meet, Koregaon Park', host: 'Pahun Patron Community Pune', featuring: 'Sita Bai (Warli painting)', attending: 14 },
-};
-
 export type ArtisanOrder = { id: string; product: string; patron: string; stage: 0 | 1 | 2 };
 export const SAMPLE_ARTISAN_ORDERS: ArtisanOrder[] = [
   { id: 'PH-2041', product: 'tree', patron: 'Maya Sharma', stage: 1 },

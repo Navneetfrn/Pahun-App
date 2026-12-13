@@ -11,6 +11,7 @@ import { colors, space } from '@/theme';
 import { MyAvatar } from './MyAvatar';
 import { closeSheet, toast } from './overlay';
 import { Button, Card, Field, Heading, Row, T } from './ui';
+import { INFO } from '@/data/copy';
 
 const YEAR = new Date().getFullYear();
 // India's DPDP Act needs a parent's consent for anyone under 18, which the app can't collect yet.
@@ -83,6 +84,7 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [email, setEmail] = useState('');
+  const [mobile, setMobile] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -95,6 +97,7 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
           setCity(p.city);
           setState(p.state);
           setEmail(p.email);
+          setMobile(p.mobile);
           update({ photoUrl: p.photo });
         }
       })
@@ -111,7 +114,7 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
     }
     setBusy(true);
     try {
-      const saved = await saveMyProfile({ name, city, state, birthYear: age ? YEAR - n : null });
+      const saved = await saveMyProfile({ name, city, state, mobile, birthYear: age ? YEAR - n : null });
       update({ displayName: saved.name });
       closeSheet();
       toast(first ? `Welcome, ${saved.name.split(' ')[0]}` : 'Profile saved');
@@ -131,6 +134,7 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
       <PhotoPicker />
       <Field label="Your name" value={name} onChangeText={setNameText} placeholder="Full name" autoComplete="name" textContentType="name" maxLength={80} />
       <Field label="Age" value={age} onChangeText={(t) => setAge(t.replace(/\D/g, '').slice(0, 3))} placeholder="Years" keyboardType="number-pad" maxLength={3} />
+      <Field label="Mobile number" info={INFO.mobile} value={mobile} onChangeText={setMobile} placeholder="+91 98765 43210" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={20} />
       <Field label="City" value={city} onChangeText={setCity} placeholder="Jaipur" autoComplete="postal-address-locality" textContentType="addressCity" maxLength={80} />
       <Field label="State" value={state} onChangeText={setState} placeholder="Rajasthan" autoComplete="postal-address-region" textContentType="addressState" maxLength={60} />
       {!!email && <T v="footnote" tone="mute">Signed in as {email}</T>}

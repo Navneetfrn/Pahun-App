@@ -16,8 +16,6 @@ export type LearnVideo = {
   kind: 'how' | 'doc';
 };
 
-export const FEATURED_VIDEO = 'tVWf6fF0boI';
-
 export const LEARN_VIDEOS: LearnVideo[] = [
   // Bihar
   { id: 'tVWf6fF0boI', craft: 'Madhubani painting with Manoj Kumar Choudhary', state: 'Bihar', channel: 'Doordarshan National', mins: 24, kind: 'doc' },
