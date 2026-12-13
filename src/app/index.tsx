@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
@@ -7,7 +7,7 @@ import { SplashVideo } from '@/components/SplashVideo';
 import { useApp } from '@/store/app';
 import { colors, radius, size, space, type } from '@/theme';
 
-/** Animated logo splash (the founder's video), then route by session. */
+/** Animated logo splash (the founder's video), then route by session. No skip: it covers loading. */
 export default function Splash() {
   const ins = useSafeAreaInsets();
   const [sound, setSound] = useState(false);
@@ -29,16 +29,13 @@ export default function Splash() {
   const toggleSound = () => setSound((v) => !v);
 
   return (
-    <Pressable style={st.root} onPress={leave} accessibilityLabel="Pahun logo animation. Tap to skip.">
+    <View style={st.root} accessibilityLabel="Pahun logo animation">
       <SplashVideo muted={!sound} onEnd={ended} onError={failed} />
-      <Pressable onPress={leave} style={[st.chip, { top: ins.top + space.sm, left: space.md }]} accessibilityRole="button">
-        <Text style={st.chipT}>Skip</Text>
-      </Pressable>
       <Pressable onPress={toggleSound} style={[st.chip, st.snd, { top: ins.top + space.sm, right: space.md }]} accessibilityRole="button" accessibilityLabel="Toggle sound">
         <Icon name={sound ? 'vol' : 'mute'} size={size.iconSm} color={colors.mute} />
         <Text style={st.chipT}>{sound ? 'Sound on' : 'Tap for sound'}</Text>
       </Pressable>
-    </Pressable>
+    </View>
   );
 }
 
