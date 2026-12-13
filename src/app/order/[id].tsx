@@ -45,7 +45,7 @@ export default function OrderScreen() {
           {STEPS.map((step, i) => (
             <Row key={step}>
               <View style={[st.dot, (i <= s || i === s + 1) && st.dotNext, i <= s && st.dotDone]}>{i <= s && <Icon name="check" size={size.iconSm - 4} color={colors.onRed} />}</View>
-              <T v={i <= s ? 'headline' : 'body'}>{step}{i === 2 && order.awb ? ` · ${order.awb}` : ''}</T>
+              <T v={i <= s ? 'headline' : 'body'}>{step}{i === 2 && order.awb ? <>{' · '}<T v="code">{order.awb}</T></> : null}</T>
             </Row>
           ))}
         </Card>

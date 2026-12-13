@@ -96,6 +96,24 @@ html = html
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Pahun" />
+    <!-- Link previews (WhatsApp, X, Facebook): title, text and a picture instead of a bare link. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pahun" />
+    <meta property="og:title" content="Pahun · Indian crafts, straight from the artisan" />
+    <meta property="og:description" content="Discover crafts, follow makers and buy straight from the artisan." />
+    <meta property="og:url" content="https://pahun.in${base}/" />
+    <meta property="og:image" content="https://pahun.in${base}/icon-1024.png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <meta name="twitter:card" content="summary" />
+    <style id="pahun-polish-css">
+      /* Nothing scrolls sideways; the app fills the visible screen as phone toolbars show and hide. */
+      html, body { overflow-x: hidden; }
+      @supports (height: 100dvh) { html:not(.pahun-desktop) body, html:not(.pahun-desktop) #root { height: 100dvh; } }
+      /* Keep a visible focus ring for keyboard and switch users. */
+      [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="link"]:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid #B83A24 !important; outline-offset: 2px; }
+    </style>
     <link rel="manifest" href="${base}/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="${base}/icon-1024.png" />
     <style id="pahun-frame-css">${FRAME_CSS()}</style>
