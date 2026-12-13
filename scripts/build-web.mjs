@@ -232,7 +232,10 @@ if (!/^${baseUrl.replace(/\//g, '\\/')}(\\/|$)/.test(location.pathname)) {
   window.__PAHUN_NOT_FOUND__ = true;
   // Share links: pahun.in/<artisan> opens that artisan in the app.
   var slug = location.pathname.match(/^\\/([a-z0-9-]{2,60})\\/?$/);
-  if (slug) location.replace('${baseUrl}/' + slug[1] + location.search);
+  // Personal share links: pahun.in/s/<code> are counted for the sharer, then open the artisan.
+  var short = location.pathname.match(/^\\/s\\/([A-Za-z0-9]{8})\\/?$/);
+  if (short) location.replace('${baseUrl}/s/' + short[1]);
+  else if (slug) location.replace('${baseUrl}/' + slug[1] + location.search);
   else document.addEventListener('DOMContentLoaded', function () {
     document.title = 'Page not found \u00b7 Pahun';
     document.body.innerHTML = '<div style="font:16px/1.5 system-ui,sans-serif;text-align:center;padding:80px 24px;color:#26221E;background:#F7F5F0;height:100%;box-sizing:border-box">' +

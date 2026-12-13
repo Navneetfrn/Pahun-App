@@ -4,6 +4,7 @@
  * 20261214100000_patron_titles.sql). Following an artisan is counted by the database itself;
  * shares and videos are reported here and checked, capped and de-duplicated on the server.
  */
+import { api } from './api';
 import { config } from './config';
 import { supabase } from './supabase';
 
@@ -49,4 +50,24 @@ export function recordShare(target: string) {
 export function recordWatch(videoId: string) {
   if (config.demoMode) return;
   supabase.rpc('record_watch', { p_video: videoId }).then(() => null, () => null);
+}
+
+/** The patron's own short link for a target (pahun.in/s/<code>), so clicks count for them. Null when offline or signed out. */
+export async function getShareLink(target: string): Promise<string | null> {
+  if (config.demoMode) return null;
+  try {
+    return (await api<{ url: string }>('/share-links', { body: { target } })).url;
+  } catch {
+    return null;
+  }
+}
+
+/** A visit to a share link: counted for the sharer on the server. Returns where it points, e.g. `artisan:ananya`. */
+export async function openShareLink(code: string): Promise<string | null> {
+  if (config.demoMode) return null;
+  try {
+    return (await api<{ target: string | null }>('/go', { body: { code } })).target;
+  } catch {
+    return null;
+  }
 }
