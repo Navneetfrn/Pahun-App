@@ -36,11 +36,12 @@ rmSync(out, { recursive: true, force: true });
 execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', out, '--clear'], {
   cwd: root,
   stdio: 'inherit',
-  // No backend yet: the browser app runs on the built-in demo data.
+  // With Supabase set, the browser app uses real sign-in and data. Without it, it runs on the
+  // built-in demo data (any code signs you in as a sample person), so never publish that build.
   env: {
     ...process.env,
     NODE_ENV: 'production',
-    EXPO_PUBLIC_DEMO_MODE: process.env.EXPO_PUBLIC_DEMO_MODE ?? 'true',
+    EXPO_PUBLIC_DEMO_MODE: process.env.EXPO_PUBLIC_DEMO_MODE ?? (hasSupabase() ? 'false' : 'true'),
     // Craft content pack (stories, photos) is served next to the app at /app/content/.
     // An absolute URL, so it also works on deep links such as /app/craft/madhubani.
     // When Supabase is set, the app reads published crafts from Supabase storage instead.
