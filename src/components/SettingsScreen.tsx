@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { INFO } from '@/data/copy';
 import { MAP_CREDIT } from '@/data/indiaMap';
 import { IMG } from '@/data/images';
-import { LANGS, useT } from '@/i18n';
+import { LANGS } from '@/i18n';
 import { RATES, type Currency } from '@/lib/money';
 import { deleteAccount, loadMyProfile, signOutRemote } from '@/services/auth';
 import { config } from '@/services/config';
@@ -14,9 +14,10 @@ import { colors, radius, size, space } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { LangGrid } from './LangGrid';
 import { closeSheet, openSheet, toast } from './overlay';
+import { MenuTile } from './MenuTile';
 import { MyAvatar } from './MyAvatar';
 import { ProfileSheet } from './ProfileSheet';
-import { Avatar, Body, Card, Chip, Col, Header, Heading, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
+import { Avatar, Body, Button, Card, Chip, Col, Grid, Half, Header, Heading, List, ListRow, Pill, Row, Screen, Stat, T, Toggle } from './ui';
 
 function LanguageSheet() {
   const lang = useApp((s) => s.artisanLang);
@@ -89,87 +90,131 @@ export function switchDemoView() {
 }
 
 /** Patron Profile (settings). The artisan Profile is ArtisanProfile. */
+type Social = { key: ToggleKey; icon: IconName; name: string; posts: number; reach: number };
+/** Sample numbers belong to the demo. A real account starts at zero until sharing is tracked. */
+export const SOCIALS: Social[] = [
+  { key: 'ig', icon: 'insta', name: 'Instagram', posts: 18, reach: 6400 },
+  { key: 'wa', icon: 'wa', name: 'WhatsApp', posts: 42, reach: 2100 },
+  { key: 'x', icon: 'xl', name: 'X', posts: 6, reach: 900 },
+  { key: 'fb', icon: 'fb', name: 'Facebook', posts: 0, reach: 0 },
+];
+const MORE: [IconName, string][] = [['play', 'YouTube'], ['pint', 'Pinterest']];
+const num = (n: number) => n.toLocaleString('en-IN');
+
+/** Linked social accounts with posts shared and people reached. Used on both Profiles. */
+export function SocialSheet({ title }: { title: string }) {
+  const toggles = useApp((s) => s.toggles);
+  const toggle = useApp((s) => s.toggle);
+  const demo = config.demoMode;
+  const on = SOCIALS.filter((s) => toggles[s.key]);
+  const posts = demo ? on.reduce((n, s) => n + s.posts, 0) : 0;
+  const reach = demo ? on.reduce((n, s) => n + s.reach, 0) : 0;
+  return (
+    <>
+      <Heading text={title} info={INFO.share} />
+      <Row gap="sm">
+        <Stat value={num(posts)} label="Posts shared" />
+        <Stat value={num(reach)} label="People reached" />
+      </Row>
+      <List>
+        {SOCIALS.map((s, i) => (
+          <ListRow key={s.key} icon={s.icon} title={s.name} last={i === SOCIALS.length - 1}
+            sub={!toggles[s.key] ? 'Not linked' : demo ? `${s.posts} posts · ${num(s.reach)} reached` : 'Linked · no posts yet'}
+            right={<Toggle label={s.name} value={toggles[s.key]} onChange={() => toggle(s.key)} />} />
+        ))}
+      </List>
+      <Heading text="Add more" v="headline" />
+      <List>
+        {MORE.map(([icon, name], i) => (
+          <ListRow key={name} icon={icon} title={name} last={i === MORE.length - 1} right={<Button small kind="outline" icon="plus" title="Add" onPress={() => toast(`${name}: available at launch`)} />} />
+        ))}
+      </List>
+      {demo && <Card tone="panel"><T v="footnote" tone="mute">Sample numbers until launch</T></Card>}
+    </>
+  );
+}
+
+
+function PatronPrefsSheet() {
+  const st0 = useApp();
+  const tg = (k: ToggleKey, l: string, icon: IconName, last?: boolean) => <ListRow icon={icon} title={l} last={last} right={<Toggle label={l} value={st0.toggles[k]} onChange={() => st0.toggle(k)} />} />;
+  return (
+    <>
+      <Heading text="Preferences" />
+      <List>
+        {tg('notif', 'Notifications', 'bell')}
+        <ListRow icon="wallet" title="Second currency" right={<Pill text={st0.currency} />} chevron onPress={() => openSheet(<CurrencySheet />)} />
+        {tg('wall', 'Show me on patron walls', 'eye')}
+        {tg('fsee', 'Friends see who I follow', 'users', true)}
+      </List>
+    </>
+  );
+}
+
+function AddressesSheet() {
+  const soon = (l: string) => () => toast(`${l}: available at launch`);
+  return (
+    <>
+      <Heading text="Addresses & payments" />
+      <List>
+        <ListRow icon="home" title="Saved addresses" chevron onPress={soon('Saved addresses')} />
+        <ListRow icon="card" title="Saved payments" chevron last onPress={soon('Saved payments')} />
+      </List>
+    </>
+  );
+}
+
+function PatronAccountSheet() {
+  return (
+    <>
+      <Heading text="Help & account" />
+      <List>
+        {/* Demo only: a real account is a patron or an artisan, as set on the server. */}
+        {config.demoMode && <ListRow icon="users" title="Switch to artisan view" chevron onPress={switchDemoView} />}
+        <ListRow icon="help" title="Help" chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
+        <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
+        <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
+        <ListRow icon="file" title="Credits" chevron onPress={openCredits} />
+        <ListRow icon="x" title="Delete account" chevron onPress={confirmDeleteAccount} />
+        <ListRow icon="logout" iconColor={colors.red} title="Log out" last onPress={signOutAndLeave} />
+      </List>
+    </>
+  );
+}
+
+/**
+ * Patron Profile, in the same layout as the artisan Profile: a small photo card (tap to edit),
+ * then tiles that each open their section. The artisan Profile is ArtisanProfile.
+ */
 export function SettingsScreen() {
   const st0 = useApp();
-  const t = useT();
-  const pat = st0.role === 'patron';
   // Show the saved name from the server (it may have been set on another device).
   useEffect(() => {
     if (config.demoMode) return;
     loadMyProfile().then((p) => p && useApp.setState({ displayName: p.name, photoUrl: p.photo })).catch(() => null);
   }, []);
-  const soon = (l: string) => () => toast(`${l}: available at launch`);
-
-  const tg = (k: ToggleKey, l: string, last?: boolean) => <ListRow title={l} last={last} right={<Toggle label={l} value={st0.toggles[k]} onChange={() => st0.toggle(k)} />} />;
-  const soc = (k: ToggleKey, i: IconName, l: string, last?: boolean) => <ListRow icon={i} title={l} last={last} right={<Toggle label={l} value={st0.toggles[k]} onChange={() => st0.toggle(k)} />} />;
-
-  const logout = signOutAndLeave;
-  const confirmDelete = confirmDeleteAccount;
-  const switchView = switchDemoView;
+  const linked = SOCIALS.filter((s) => st0.toggles[s.key]).length;
 
   return (
     <Screen>
-      <Header back={false} title={pat ? 'Profile' : t('profile')} right={pat ? undefined : <LangChip />} />
+      <Header back={false} title="Profile" />
       <Body>
-        <Card row onPress={config.demoMode ? soon('Edit profile') : () => openSheet(<ProfileSheet />)}>
+        <Card row onPress={config.demoMode ? () => toast('Edit profile: available at launch') : () => openSheet(<ProfileSheet />)}>
           {/* Sample photos belong to the demo; real people get their initials until photo upload arrives. */}
           <MyAvatar size="lg" camera={!config.demoMode} />
           <Col gap="xxs" style={st.grow}>
             <T v="headline">{st0.displayName || 'Add your name'}</T>
-            <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}{config.demoMode ? '' : ' · Edit profile'}</T>
+            <T v="subhead" tone="mute">Patron</T>
+            <T v="footnote" tone="red">Edit profile</T>
           </Col>
           <Icon name="right" size={size.iconSm} color={colors.mute} />
         </Card>
-
-        <Heading text="Social accounts" info={INFO.share} />
-        <List>
-          {soc('ig', 'insta', 'Instagram')}
-          {soc('wa', 'wa', 'WhatsApp')}
-          {soc('x', 'xl', 'X')}
-          {soc('fb', 'fb', 'Facebook', true)}
-        </List>
-
-        <Heading text="Preferences" />
-        <List>
-          {tg('notif', 'Notifications')}
-          {!pat && <ListRow icon="globe" title={t('lang')} right={<Pill text={LANGS[st0.artisanLang].n} />} chevron onPress={openLanguagePicker} />}
-          {pat && <ListRow icon="wallet" title="Second currency" right={<Pill text={st0.currency} />} chevron onPress={() => openSheet(<CurrencySheet />)} />}
-          {pat ? (
-            <>
-              {tg('wall', 'Show me on patron walls')}
-              {tg('fsee', 'Friends see who I follow', true)}
-            </>
-          ) : (
-            <ListRow icon="wand" title="Auto-clean photos" last right={<Toggle label="Auto-clean photos" value={st0.toggles.clean} onChange={() => st0.toggle('clean')} />} />
-          )}
-        </List>
-
-        <Heading text={pat ? 'Addresses & payments' : 'Pickup & verification'} />
-        <List>
-          {pat ? (
-            <>
-              <ListRow icon="home" title="Saved addresses" chevron onPress={soon('Saved addresses')} />
-              <ListRow icon="card" title="Saved payments" chevron last onPress={soon('Saved payments')} />
-            </>
-          ) : (
-            <>
-              <ListRow icon="truck" title="Pickup address" chevron onPress={soon('Pickup address')} />
-              <ListRow icon="shield" title="Verification" chevron last onPress={soon('Verification')} />
-            </>
-          )}
-        </List>
-
-        <Heading text="Support" />
-        <List>
-          {/* Demo only: a real account is a patron or an artisan, as set on the server. */}
-          {config.demoMode && <ListRow icon="users" title={pat ? 'Switch to artisan view' : 'Switch to patron view'} chevron onPress={switchView} />}
-          <ListRow icon="help" title="Help" chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
-          <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
-          <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
-          {pat && <ListRow icon="file" title="Credits" chevron onPress={openCredits} />}
-          <ListRow icon="x" title="Delete account" chevron onPress={confirmDelete} />
-          <ListRow icon="logout" iconColor={colors.red} title="Log out" last onPress={logout} />
-        </List>
+        <Grid>
+          <Half><MenuTile icon="share" title="Social accounts" sub={`${linked} linked · reach`} onPress={() => openSheet(<SocialSheet title="Social accounts" />)} /></Half>
+          <Half><MenuTile icon="sliders" title="Preferences" sub={`Currency ${st0.currency}`} onPress={() => openSheet(<PatronPrefsSheet />)} /></Half>
+          <Half><MenuTile icon="card" title="Addresses & payments" sub="Saved for checkout" onPress={() => openSheet(<AddressesSheet />)} /></Half>
+          <Half><MenuTile icon="help" title="Help & account" sub="Privacy, log out" onPress={() => openSheet(<PatronAccountSheet />)} /></Half>
+        </Grid>
 
         <Col gap="xs" style={st.center}>
           <Avatar src={IMG.icon} size="lg" />
