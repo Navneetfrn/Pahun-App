@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { Linking, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
 import { LangChip } from '@/components/SettingsScreen';
 import { openSheet, toast } from '@/components/overlay';
-import { Body, Button, Card, Col, Heading, Header, HItem, HScroll, List, ListRow, Note, Pill, Row, Screen, T, Thumb } from '@/components/ui';
+import { Body, Button, Card, Col, Heading, Header, HItem, HScroll, List, ListRow, Note, Pill, Row, Screen, T } from '@/components/ui';
 import type { IconName } from '@/components/Icon';
 import { Icon } from '@/components/Icon';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { craftById } from '@/data/crafts';
-import { ARTISANS, MELAS } from '@/data/sample';
+import { ARTISANS } from '@/data/sample';
 import { LANGS, useT } from '@/i18n';
 import { config } from '@/services/config';
 import { setConnection } from '@/services/network';
@@ -97,7 +96,8 @@ function GuideSheet({ g }: { g: Guide }) {
 
 /**
  * Artisan Explore: a support hub, not the patron craft catalogue. How-to guides (melas, bank
- * account, selling, photos, schemes), upcoming melas, artisan circles, and fellow artisans to follow.
+ * account, selling, photos, schemes), artisan circles, and fellow artisans to follow. Mela dates
+ * are in the Melas tab, so they are not repeated here.
  */
 export default function ArtisanExplore() {
   const t = useT();
@@ -123,18 +123,6 @@ export default function ArtisanExplore() {
             </HItem>
           ))}
         </HScroll>
-
-        <Heading text="Melas coming up" info={INFO.melas} />
-        {MELAS.upcoming.slice(0, 2).map((m) => (
-          <Card key={m.name} row onPress={() => openSheet(<GuideSheet g={GUIDES[0]} />)}>
-            <Thumb src={IMG[m.img]} />
-            <Col gap="xxs" style={st.grow}>
-              <T v="headline" numberOfLines={2}>{m.name}</T>
-              <T v="subhead" tone="mute">{m.dates} · How to get a stall</T>
-            </Col>
-          </Card>
-        ))}
-        <Button kind="outline" icon="store" title="See all melas" onPress={() => router.navigate('/fairs')} />
 
         <Heading text={t('circles')} info={INFO.peers} />
         <List>

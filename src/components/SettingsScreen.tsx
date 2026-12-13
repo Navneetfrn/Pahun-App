@@ -116,7 +116,6 @@ export function SettingsScreen({ intro }: { intro?: ReactNode } = {}) {
             <Icon name="right" size={size.iconSm} color={colors.mute} />
           </Card>
         )}
-        {intro && <Heading text={t('settings')} v="title2" />}
 
         <Heading text="Social accounts" info={INFO.share} />
         <List>

@@ -8,10 +8,11 @@ import { MyAvatar } from '@/components/MyAvatar';
 import { openSheet, toast } from '@/components/overlay';
 import { ProfileSheet } from '@/components/ProfileSheet';
 import { Icon } from '@/components/Icon';
-import { Avatar, Body, Button, Card, Col, Header, Heading, List, ListRow, Photo, Pill, Row, Screen, Stat, T, UnderlineTabs } from '@/components/ui';
+import { Avatar, Body, Button, Card, Col, Header, Heading, HItem, HScroll, List, ListRow, Photo, Pill, Row, Screen, Stat, T, Tile, UnderlineTabs } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { ARTISANS, FOLLOWERS } from '@/data/sample';
+import { ARTISANS, FOLLOWERS, PRODUCTS } from '@/data/sample';
+import { inr } from '@/lib/money';
 import { answerAsk, setConnection } from '@/services/network';
 import { ASK_KINDS } from '@/components/AskSheet';
 import { craftById } from '@/data/crafts';
@@ -39,7 +40,9 @@ export default function ArtisanNetwork() {
   const [tab, setTab] = useState(0);
   const demo = config.demoMode;
   const me = ARTISANS.ananya;
-  const peers = demo ? Object.values(ARTISANS).filter((a) => a.id !== me.id) : [];
+  // Artisans this artisan follows. Finding new ones is in Explore.
+  const peers = demo ? Object.values(ARTISANS).filter((a) => a.id !== me.id && connections[a.id]) : [];
+  const work = demo ? Object.values(PRODUCTS).filter((p) => p.by === me.id) : [];
   const followers = demo ? FOLLOWERS : [];
   const fresh = inbox.filter((m) => m.status === 'new').length;
   const reply = (id: string, status: 'accepted' | 'declined') => {
@@ -75,6 +78,15 @@ export default function ArtisanNetwork() {
         <Button icon="bell" title={t('notify')} onPress={() => openNotifyFollowers()} />
         {demo && <Button kind="outline" icon="eye" title="See my public page" onPress={() => router.push(`/artisan/${me.id}`)} />}
 
+        <Heading text={t('myWork')} right={<Button small kind="soft" icon="plus" title={t('upload')} onPress={() => router.navigate('/upload')} />} />
+        {work.length ? (
+          <HScroll>
+            {work.map((p) => <HItem key={p.id}><Tile src={IMG[p.img]} h="card" title={p.name} sub={inr(p.inr)} onPress={() => router.push(`/product/${p.id}`)} /></HItem>)}
+          </HScroll>
+        ) : (
+          <Card tone="panel"><T v="footnote" tone="mute">Work you upload shows here once the Pahun team has checked it.</T></Card>
+        )}
+
         <UnderlineTabs items={[t('followers'), `${t('requests')}${fresh ? ` (${fresh})` : ''}`, 'Artisans', 'Sent updates']} value={tab} onChange={setTab} />
         {tab === 1 && (
           <>
@@ -108,14 +120,19 @@ export default function ArtisanNetwork() {
         {tab === 2 && (
           <>
             <Heading text="Fellow artisans" v="headline" info={INFO.peers} />
-            <List>
+            {peers.length > 0 && <List>
               {peers.map((a, i) => (
                 <ListRow key={a.id} img={IMG[a.av]} title={a.name} sub={`${craftById(a.craft)?.name} · ${a.state}`} last={i === peers.length - 1}
-                  right={<Button small kind={connections[a.id] ? 'soft' : 'primary'} icon={connections[a.id] ? 'check' : 'plus'} title={connections[a.id] ? 'Connected' : 'Connect'}
+                  right={<Button small kind={connections[a.id] ? 'soft' : 'primary'} icon={connections[a.id] ? 'check' : 'plus'} title={connections[a.id] ? 'Following' : 'Follow'}
                     onPress={() => { toggleConnection(a.id); setConnection(a.id, !connections[a.id]).catch(() => null); }} />} />
               ))}
-            </List>
-            {!peers.length && <Card tone="panel"><T v="footnote" tone="mute">Fellow artisans on Pahun will show here, so you can connect with them.</T></Card>}
+            </List>}
+            {!peers.length && (
+              <Card tone="panel">
+                <T v="footnote" tone="mute">Artisans you follow show here. Find fellow artisans in Explore.</T>
+                <Button small kind="outline" icon="compass" title={t('explore')} onPress={() => router.navigate('/hub')} />
+              </Card>
+            )}
           </>
         )}
         {tab === 0 && !followers.length && <Card tone="panel"><T v="footnote" tone="mute">No followers yet. Share your page so patrons can follow you.</T></Card>}
