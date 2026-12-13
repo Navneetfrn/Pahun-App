@@ -29,6 +29,7 @@ import { border, colors, fonts, grid, imageHeight, maxFontScale, motion, radius,
 import { Icon, type IconName } from './Icon';
 import { useGlobalNav } from './TabBar';
 import { openSheet } from './overlay';
+import { dur } from '@/lib/motion';
 
 /* ================= text ================= */
 type Tone = 'ink' | 'mute' | 'red' | 'onRed';
@@ -185,7 +186,7 @@ export function IconButton({ name, label, onPress, badge, color = colors.ink, se
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     swap.setValue(0);
-    Animated.timing(swap, { toValue: 1, duration: motion.base, easing: Easing.out(Easing.back(1.6)), useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(swap, { toValue: 1, duration: dur(motion.base), easing: Easing.out(Easing.back(1.6)), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [name, color, selected, swap]);
   const anim = { opacity: swap.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }), transform: [{ scale: swap.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] };
   return (

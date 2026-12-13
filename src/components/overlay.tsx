@@ -3,6 +3,7 @@ import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { border, colors, motion, radius, size, space, type } from '@/theme';
+import { dur, useReduceMotion } from '@/lib/motion';
 
 type OverlayState = {
   sheet: ReactNode | null;
@@ -29,20 +30,21 @@ export function OverlayHost() {
   const key = useOverlay((s) => s.toastKey);
   const ins = useSafeAreaInsets();
   const [op] = useState(() => new Animated.Value(0));
+  const still = useReduceMotion();
 
   useEffect(() => {
     if (!msg) return;
     op.setValue(0);
     Animated.sequence([
-      Animated.timing(op, { toValue: 1, duration: motion.fast, useNativeDriver: true }),
+      Animated.timing(op, { toValue: 1, duration: dur(motion.fast), useNativeDriver: true }),
       Animated.delay(motion.toast),
-      Animated.timing(op, { toValue: 0, duration: motion.base, useNativeDriver: true }),
+      Animated.timing(op, { toValue: 0, duration: dur(motion.base), useNativeDriver: true }),
     ]).start();
   }, [key, msg, op]);
 
   return (
     <>
-      <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={closeSheet} statusBarTranslucent>
+      <Modal visible={!!sheet} transparent animationType={still ? 'none' : 'slide'} onRequestClose={closeSheet} statusBarTranslucent>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
           <Pressable style={st.scrim} onPress={closeSheet} accessibilityLabel="Close" />
           <View style={[st.pan, { paddingBottom: Math.max(space.xl, ins.bottom + space.sm) }]}>
