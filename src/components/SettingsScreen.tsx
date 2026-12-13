@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Alert, Linking, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
@@ -16,7 +16,7 @@ import { LangGrid } from './LangGrid';
 import { closeSheet, openSheet, toast } from './overlay';
 import { MyAvatar } from './MyAvatar';
 import { ProfileSheet } from './ProfileSheet';
-import { Avatar, Body, Card, Chip, Col, Header, Heading, List, ListRow, Pill, Row, Screen, Stat, T, Toggle } from './ui';
+import { Avatar, Body, Card, Chip, Col, Header, Heading, List, ListRow, Pill, Row, Screen, T, Toggle } from './ui';
 
 function LanguageSheet() {
   const lang = useApp((s) => s.artisanLang);
@@ -65,11 +65,11 @@ function CurrencySheet() {
   );
 }
 
-export function SettingsScreen() {
+/** Settings for both sides. The artisan Profile passes `intro` (their artisan profile) to show above the settings. */
+export function SettingsScreen({ intro }: { intro?: ReactNode } = {}) {
   const st0 = useApp();
   const t = useT();
   const pat = st0.role === 'patron';
-  const open = st0.artisanOrders.filter((o) => o.stage < 2).length;
   // Show the saved name from the server (it may have been set on another device).
   useEffect(() => {
     if (config.demoMode) return;
@@ -105,30 +105,18 @@ export function SettingsScreen() {
     <Screen>
       <Header back={false} title={pat ? 'Profile' : t('profile')} right={pat ? undefined : <LangChip />} />
       <Body>
-        <Card row onPress={config.demoMode ? soon('Edit profile') : () => openSheet(<ProfileSheet />)}>
-          {/* Sample photos belong to the demo; real people get their initials until photo upload arrives. */}
-          <MyAvatar size="lg" camera={!config.demoMode} />
-          <Col gap="xxs" style={st.grow}>
-            <T v="headline">{st0.displayName || 'Add your name'}</T>
-            <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}{config.demoMode ? '' : ' · Edit profile'}</T>
-          </Col>
-          <Icon name="right" size={size.iconSm} color={colors.mute} />
-        </Card>
-
-        {/* Artisans: sales sit here, not on the first screen. */}
-        {!pat && (
-          <>
-            <Heading text={t('sales')} info={INFO.escrow} />
-            <Row gap="sm">
-              <Stat icon="box" value="14" label="Sold this month" onPress={() => router.push('/sales')} />
-              <Stat icon="wallet" value="₹1.2L" label="Paid out" onPress={() => router.push('/payouts')} />
-            </Row>
-            <List>
-              <ListRow icon="box" title={t('orders')} right={open ? <Pill text={`${open} to ship`} /> : undefined} chevron onPress={() => router.push('/sales')} />
-              <ListRow icon="bank" title={t('payouts')} chevron last onPress={() => router.push('/payouts')} />
-            </List>
-          </>
+        {intro ?? (
+          <Card row onPress={config.demoMode ? soon('Edit profile') : () => openSheet(<ProfileSheet />)}>
+            {/* Sample photos belong to the demo; real people get their initials until photo upload arrives. */}
+            <MyAvatar size="lg" camera={!config.demoMode} />
+            <Col gap="xxs" style={st.grow}>
+              <T v="headline">{st0.displayName || 'Add your name'}</T>
+              <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}{config.demoMode ? '' : ' · Edit profile'}</T>
+            </Col>
+            <Icon name="right" size={size.iconSm} color={colors.mute} />
+          </Card>
         )}
+        {intro && <Heading text={t('settings')} v="title2" />}
 
         <Heading text="Social accounts" info={INFO.share} />
         <List>
