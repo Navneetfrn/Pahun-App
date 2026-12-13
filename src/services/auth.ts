@@ -3,18 +3,21 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import { api, ApiError } from './api';
+import { api, ApiError, isNetworkError, OFFLINE_MSG } from './api';
 import { config } from './config';
 import { supabase } from './supabase';
 import type { Role } from '@/store/app';
+
+/** Saved with a new account (Supabase user metadata) as the record of the sign-up privacy consent. */
+const consent = () => ({ privacy_agreed_at: new Date().toISOString(), privacy_version: config.privacyVersion });
 
 const e164 = (digits: string) => (digits.startsWith('+') ? digits : `+91${digits.replace(/\D/g, '').slice(-10)}`);
 
 /** Sends a one-time code by SMS (Supabase Auth; the server caps codes per number per day). */
 export async function requestOtp(phone: string, role: Role = 'patron') {
   if (config.demoMode) return { ok: true };
-  const { error } = await supabase.auth.signInWithOtp({ phone: e164(phone), options: { data: { role } } });
-  if (error) throw new Error(error.status === 429 ? 'Too many codes for this number today. Try again tomorrow.' : 'Could not send the code. Check the number and try again.');
+  const { error } = await supabase.auth.signInWithOtp({ phone: e164(phone), options: { data: { role, ...consent() } } });
+  if (error) throw new Error(isNetworkError(error) ? OFFLINE_MSG : error.status === 429 ? 'Too many codes for this number today. Try again tomorrow.' : 'Could not send the code. Check the number and try again.');
   return { ok: true };
 }
 
@@ -24,8 +27,8 @@ export async function verifyOtp(phone: string, code: string, role: Role) {
     if (!/^\d{4,6}$/.test(code)) throw new Error('Enter the code we sent');
     return { role, name: role === 'patron' ? 'Maya Sharma' : 'Ananya Devi' };
   }
-  const { data, error } = await supabase.auth.verifyOtp({ phone: e164(phone), token: code.replace(/\D/g, ''), type: 'sms' });
-  if (error || !data.user) throw new Error('That code is wrong or expired');
+  const { data, error } = await supabase.auth.verifyOtp({ phone: e164(phone), token: code.replace(/\D/g, ''), type: 'sms' }).catch((e) => ({ data: { user: null }, error: e }));
+  if (error || !data.user) throw new Error(codeError(error));
   const { data: p } = await supabase.from('profiles').select('role, name').eq('id', data.user.id).single();
   await supabase.rpc('touch_active');
   return { role: (p?.role as Role) ?? role, name: p?.name || '', isNew: !p?.name };
@@ -34,7 +37,9 @@ export async function verifyOtp(phone: string, code: string, role: Role) {
 /* ---------- email ---------- */
 
 /** Plain words for why Supabase refused a code. */
-function codeError(error: { status?: number; code?: string; message?: string } | null) {
+function codeError(error: { status?: number; code?: string; message?: string; name?: string } | null) {
+  // "No internet" must never look like a wrong code.
+  if (isNetworkError(error)) return OFFLINE_MSG;
   if (error?.status === 429) return 'Too many tries. Wait a minute, then try again.';
   if (error?.code === 'otp_expired' || /expired|invalid/i.test(error?.message ?? '')) return 'That code is wrong or has expired. Check it, or tap "Send a new code".';
   return `Could not check the code (${error?.message || 'no answer from the server'}). Try again.`;
@@ -49,8 +54,8 @@ export { isEmail };
  */
 export async function requestEmailOtp(email: string, role: Role = 'patron') {
   if (config.demoMode) return { ok: true };
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { data: { role }, shouldCreateUser: true } });
-  if (error) throw new Error(error.status === 429 ? 'Too many codes for this email. Try again in an hour.' : 'Could not send the code. Check the email and try again.');
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { data: { role, ...consent() }, shouldCreateUser: true } });
+  if (error) throw new Error(isNetworkError(error) ? OFFLINE_MSG : error.status === 429 ? 'Too many codes for this email. Try again in an hour.' : 'Could not send the code. Check the email and try again.');
   return { ok: true };
 }
 
@@ -63,7 +68,7 @@ export async function verifyEmailOtp(email: string, code: string, role: Role) {
   const token = code.replace(/\D/g, '');
   let { data, error } = await supabase.auth.verifyOtp({ email: e, token, type: 'email' });
   // A brand-new account's first code is a sign-up confirmation; some projects only accept it as 'signup'.
-  if (error && error.status !== 429) {
+  if (error && error.status !== 429 && !isNetworkError(error)) {
     const again = await supabase.auth.verifyOtp({ email: e, token, type: 'signup' });
     if (!again.error) ({ data, error } = again);
   }
@@ -165,7 +170,8 @@ export async function saveMyProfile(p: { name: string; city: string; state: stri
 }
 
 /**
- * Saves a new profile photo: cropped square on the phone, shrunk here to 512 px JPEG (about 50 KB,
+ * Saves a new profile photo: cropped square on the phone, shrunk here to 512 px JPEG (saved afresh,
+ * so no EXIF or GPS location goes with it) (about 50 KB,
  * well under the bucket's 1 MB cap), stored at avatars/<id>/avatar.jpg. Returns its address.
  */
 export async function saveMyPhoto(uri: string) {

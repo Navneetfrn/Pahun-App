@@ -15,6 +15,7 @@ import { config } from '@/services/config';
 import { loadMyProfile } from '@/services/auth';
 import { listMeets, loadMelas, type CityMeet } from '@/services/meets';
 import { useApp } from '@/store/app';
+import { LoadError } from '@/components/LoadState';
 
 const MELA_TABS = ['Now', 'Upcoming', 'Every year', 'Stalls'];
 
@@ -68,14 +69,19 @@ export default function Melas() {
 function CityMeets() {
   const [city, setCity0] = useState('Bengaluru');
   const [meets, setMeets] = useState<CityMeet[] | null>(null);
+  const [failed, setFailed] = useState<unknown>(null);
+  const [tries, setTries] = useState(0);
   // Start on the person's own city from their profile.
   useEffect(() => { if (!config.demoMode) loadMyProfile().then((p) => { if (p?.city) { setMeets(null); setCity0(p.city); } }).catch(() => null); }, []);
   const setCity = (c: string) => { if (c !== city) { setMeets(null); setCity0(c); } };
   useEffect(() => {
     let live = true;
-    (config.demoMode ? Promise.resolve(sampleMeets(city)) : listMeets(city)).then((m) => live && setMeets(m)).catch(() => live && setMeets([]));
+    (config.demoMode ? Promise.resolve(sampleMeets(city)) : listMeets(city))
+      .then((m) => { if (live) { setFailed(null); setMeets(m); } })
+      .catch((e) => { if (live) setFailed(e ?? 'error'); });
     return () => { live = false; };
-  }, [city]);
+  }, [city, tries]);
+  const retry = () => { setFailed(null); setMeets(null); setTries((n) => n + 1); };
   const put = (m: CityMeet) => setMeets((l) => (l ?? []).map((x) => (x.id === m.id ? m : x)));
   const added = (m: CityMeet) => setMeets((l) => [m, ...(l ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
 
@@ -84,7 +90,7 @@ function CityMeets() {
       <CitySearch city={city} onCity={setCity} />
       <Button icon="plus" title={`Organize a meet in ${city}`} onPress={() => openOrganiseMeet(city, added)} />
       <Heading text={`Meets in ${city}`} />
-      {meets === null ? <MeetsLoading /> : meets.length ? meets.map((m) => <MeetCard key={m.id} m={m} onChange={put} />) : (
+      {failed ? <LoadError error={failed} onRetry={retry} /> : meets === null ? <MeetsLoading /> : meets.length ? meets.map((m) => <MeetCard key={m.id} m={m} onChange={put} />) : (
         <Card tone="panel"><T v="callout" tone="mute">No meets in {city} yet. Be the first to organize one.</T></Card>
       )}
       <Heading text="Artisans travelling" />

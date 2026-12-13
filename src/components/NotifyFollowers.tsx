@@ -4,6 +4,7 @@ import { notifyFollowers } from '@/services/notifications';
 import { useApp } from '@/store/app';
 import { closeSheet, openSheet, toast } from './overlay';
 import { Button, Field, Heading, ListRow, Toggle } from './ui';
+import { fmtNum } from '@/lib/format';
 
 function NotifySheet({ preset, productId }: { preset?: string; productId?: string }) {
   const name = useApp((s) => s.displayName) || 'Your artisan';
@@ -18,7 +19,7 @@ function NotifySheet({ preset, productId }: { preset?: string; productId?: strin
       const r = await notifyFollowers({ title: name, body: askShare ? `${text.trim()} · Please support and share` : text.trim(), productId, askToShare: askShare });
       add({ id: String(Date.now()), text: text.trim(), at: Date.now(), reached: r.sent });
       closeSheet();
-      toast(`Sent to ${r.sent.toLocaleString('en-IN')} followers`);
+      toast(`Sent to ${fmtNum(r.sent)} followers`);
     } catch (e) {
       toast((e as Error).message);
     } finally {

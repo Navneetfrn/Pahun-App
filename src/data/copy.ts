@@ -45,6 +45,6 @@ export const INFO = {
   payoutAccount: 'Your bank details are verified by Razorpay when your payout account is created.',
   thanks: 'Thank-you cards appear in the patron\'s app and can be shared to their socials. Each one moves them toward their next patron title.',
   autoRelease: 'If the patron doesn\'t confirm, payment releases 7 days after the courier marks it delivered.',
-  terms: 'By continuing you agree to Pahun\'s terms and privacy policy.',
+  terms: 'The rules for using Pahun as a patron or artisan. Read them in full at pahun.in/terms.',
   demo: 'Demo mode: any 4 digits work.',
 } as const;

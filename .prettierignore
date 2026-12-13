@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-web
+content
+assets
+store
+package-lock.json
+src/i18n/langs.json
+src/data/indiaMap.ts
+src/data/craftDetails.ts

@@ -1,3 +1,5 @@
+import { fmtInr } from './format';
+
 /** Artisans are always paid in ₹. Patrons see a second currency alongside. */
 export type Currency = 'USD' | 'EUR' | 'GBP' | 'AED';
 
@@ -9,7 +11,7 @@ export const RATES: Record<Currency, { sym: string; inrPer: number }> = {
   AED: { sym: 'AED ', inrPer: 24 },
 };
 
-export const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
+export const inr = fmtInr;
 export const foreign = (n: number, c: Currency) => RATES[c].sym + Math.round(n / RATES[c].inrPer).toLocaleString('en-US');
 export const dualPrice = (n: number, c: Currency) => `${foreign(n, c)} · ${inr(n)}`;
 

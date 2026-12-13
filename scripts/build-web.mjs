@@ -126,7 +126,7 @@ html = html
       html, body { overflow-x: hidden; }
       @supports (height: 100dvh) { html:not(.pahun-desktop) body, html:not(.pahun-desktop) #root { height: 100dvh; } }
       /* Keep a visible focus ring for keyboard and switch users. */
-      [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="link"]:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="link"]:focus-visible, [role="checkbox"]:focus-visible, [role="switch"]:focus-visible, [tabindex]:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
         outline: 3px solid #B83A24 !important; outline-offset: 2px; }
     </style>
     <link rel="manifest" href="${base}/manifest.webmanifest" />

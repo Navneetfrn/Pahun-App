@@ -21,13 +21,14 @@ import { openNotifyFollowers } from './NotifyFollowers';
 import { toast } from './overlay';
 import { confirmDeleteAccount, openCredits, signOutAndLeave } from './SettingsScreen';
 import { Button, Card, Chip, Col, Heading, IconButton, List, ListRow, Pill, Row, Stat, T, Toggle } from './ui';
+import { fmtDay, fmtNum } from '@/lib/format';
 
 const soon = (l: string) => () => toast(`${l}: available at launch`);
 const me = ARTISANS.ananya;
 export const followersList = () => (config.demoMode ? FOLLOWERS : []);
 export const followedArtisans = (connections: Record<string, boolean>) =>
   config.demoMode ? Object.values(ARTISANS).filter((a) => a.id !== me.id && connections[a.id]) : [];
-const fmt = (ms: number) => new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+const fmt = fmtDay;
 
 type Social = { key: ToggleKey; icon: IconName; name: string; posts: number; reach: number };
 /** Sample numbers belong to the demo. A real account starts at zero until sharing is tracked. */
@@ -45,7 +46,7 @@ const MORE: [IconName, string][] = [
   ['file', 'Substack'], ['help', 'Quora'], ['msg', 'Discord'], ['msg', 'Signal'], ['store', 'Etsy'], ['play', 'TikTok'],
   ['msg', 'WeChat'], ['msg', 'Line'], ['globe', 'Website or blog'],
 ];
-const num = (n: number) => n.toLocaleString('en-IN');
+const num = fmtNum;
 
 export function PrefsSection() {
   const t = useT();
@@ -80,7 +81,7 @@ export function AccountSection() {
   return (
     <>
       <List>
-        <ListRow icon="help" title="Help" chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
+        <ListRow icon="help" title="Help & support" chevron onPress={() => router.push('/help')} />
         <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
         <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
         <ListRow icon="x" title="Delete account" chevron onPress={confirmDeleteAccount} />
@@ -171,7 +172,7 @@ export function PatronAccountSection() {
     <>
       <List>
         {/* Demo only: a real account is a patron or an artisan, as set on the server. */}
-        <ListRow icon="help" title="Help" chevron onPress={() => Linking.openURL(`mailto:${config.supportEmail}`)} />
+        <ListRow icon="help" title="Help & support" chevron onPress={() => router.push('/help')} />
         <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
         <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
         <ListRow icon="file" title="Credits" chevron onPress={openCredits} />
@@ -270,7 +271,7 @@ export function UpdatesSection() {
       {!sent.length && <Card tone="panel"><T v="footnote" tone="mute">Updates you send to your followers show here.</T></Card>}
       {sent.length > 0 && (
         <List>
-          {sent.map((u, i) => <ListRow key={u.id} icon="bell" title={u.text} sub={`${fmt(u.at)} · ${u.reached.toLocaleString('en-IN')} reached`} last={i === sent.length - 1} />)}
+          {sent.map((u, i) => <ListRow key={u.id} icon="bell" title={u.text} sub={`${fmt(u.at)} · ${fmtNum(u.reached)} reached`} last={i === sent.length - 1} />)}
         </List>
       )}
       <Button icon="bell" title={t('notify')} onPress={() => { openNotifyFollowers(); }} />

@@ -5,6 +5,7 @@
  * and in the demo.
  */
 import type { ImgKey } from './images';
+import { fmtDateRange, localISODate, MONTHS } from '@/lib/format';
 
 export type Mela = {
   id: string;
@@ -46,17 +47,13 @@ export const MELAS_BUNDLED: Mela[] = [
   m('kullu', 'Kullu Dussehra', 'Kullu', 'Himachal Pradesh', 10, null, null, 'm1', 0, 'A week-long fair with Kullu shawls and woollens.'),
 ];
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const today = () => new Date().toISOString().slice(0, 10);
+// The phone's own date, not UTC (in India, UTC is still "yesterday" until 5:30 am).
+const today = () => localISODate();
 
 /** "1–15 Feb 2027", "28 Jan – 3 Feb 2027" or "Usually in Feb". */
 export function melaDates(x: Mela) {
   if (!x.startsOn || (x.endsOn ?? x.startsOn) < today()) return x.usualMonth ? `Usually in ${MONTHS[x.usualMonth - 1]}` : 'Dates soon';
-  const a = new Date(`${x.startsOn}T00:00:00`);
-  const b = new Date(`${x.endsOn ?? x.startsOn}T00:00:00`);
-  const y = b.getFullYear();
-  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ${MONTHS[b.getMonth()]} ${y}`;
-  return `${a.getDate()} ${MONTHS[a.getMonth()]} – ${b.getDate()} ${MONTHS[b.getMonth()]} ${y}`;
+  return fmtDateRange(x.startsOn, x.endsOn ?? x.startsOn);
 }
 
 export const isOn = (x: Mela) => !!x.startsOn && x.startsOn <= today() && (x.endsOn ?? x.startsOn) >= today();

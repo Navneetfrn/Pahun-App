@@ -26,8 +26,15 @@ export const config = {
   razorpayKeyId: process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID ?? '',
   /** When true (or Supabase isn't set) the app runs on bundled sample data and simulated payments. */
   demoMode: process.env.EXPO_PUBLIC_DEMO_MODE === 'true' || !process.env.EXPO_PUBLIC_SUPABASE_URL,
+  /**
+   * "Continue with Google / Apple". Hidden until both are set up and tested end to end:
+   * set EXPO_PUBLIC_SOCIAL_SIGN_IN=true to show them.
+   */
+  socialSignIn: process.env.EXPO_PUBLIC_SOCIAL_SIGN_IN === 'true',
   appVersion: '1.0.0',
-  supportEmail: 'hello@pahun.in',
+  supportEmail: 'support@pahun.in',
+  /** Version of the short privacy notice shown at sign-up; stored with each new account's consent. */
+  privacyVersion: '2026-12-11',
   privacyUrl: 'https://pahun.in/privacy',
   termsUrl: 'https://pahun.in/terms',
 };

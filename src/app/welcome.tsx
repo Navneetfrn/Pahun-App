@@ -6,7 +6,8 @@ import { LangGrid } from '@/components/LangGrid';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
 import { ProfileSheet } from '@/components/ProfileSheet';
-import { Body, Button, Card, Field, Heading, InfoButton, Row, Screen, Segmented, T } from '@/components/ui';
+import * as WebBrowser from 'expo-web-browser';
+import { Body, Button, Card, CheckBox, Field, Heading, InfoButton, Row, Screen, Segmented, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { finishOAuth, isEmail, requestEmailOtp, requestOtp, signInWithProvider, verifyEmailOtp, verifyOtp, type Provider } from '@/services/auth';
@@ -107,12 +108,36 @@ function OtpSheet({ phone, email, role }: { phone?: string; email?: string; role
 
 const METHODS = ['Mobile number', 'Email'];
 
+/** What we collect and why, in short. The full notice is on the website. Separate from the terms. */
+const PRIVACY_ITEMS = [
+  'Your mobile number or email, to sign you in with a code.',
+  'Your name, city and whether you are a patron or artisan, for your profile.',
+  'Who you follow, what you buy and what you upload, to run the app.',
+];
+
+function PrivacyNotice({ agreed, onChange }: { agreed: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <Card tone="panel">
+      <T v="headline">Your privacy</T>
+      {PRIVACY_ITEMS.map((t) => (
+        <T key={t} v="subhead">{`\u2022 ${t}`}</T>
+      ))}
+      <T v="subhead" tone="mute">Kept on servers in India. Never sold. Delete your account any time from Settings.</T>
+      <T v="subhead" tone="red" accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(config.privacyUrl)}>Read the full privacy notice</T>
+      <CheckBox value={agreed} onChange={onChange} label="I agree to Pahun using my details as described in the privacy notice">
+        <T v="subhead">I agree to Pahun using my details as described above.</T>
+      </CheckBox>
+    </Card>
+  );
+}
+
 export default function Welcome() {
   const [role, setRole] = useState<Role>('patron');
   const [method, setMethod] = useState(0);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState<Provider | null>(null);
+  const [agreed, setAgreed] = useState(false);
   const signIn = useApp((s) => s.signIn);
   const ref = useRef<React.ComponentRef<typeof TextInput>>(null);
 
@@ -128,6 +153,10 @@ export default function Welcome() {
   }, [signIn]);
 
   const sendCode = async () => {
+    if (!agreed) {
+      toast('Tick the box to agree to the privacy notice first');
+      return;
+    }
     try {
       if (method === 1) {
         const e = email.trim();
@@ -154,6 +183,10 @@ export default function Welcome() {
   };
 
   const social = async (p: Provider) => {
+    if (!agreed) {
+      toast('Tick the box to agree to the privacy notice first');
+      return;
+    }
     setBusy(p);
     try {
       const r = await signInWithProvider(p, role);
@@ -204,11 +237,16 @@ export default function Welcome() {
               placeholder="you@example.com" placeholderTextColor={colors.mute} maxFontSizeMultiplier={maxFontScale} style={st.input} returnKeyType="done" onSubmitEditing={sendCode} accessibilityLabel="Email" />
           </View>
         )}
-        <Button title="Send code" onPress={sendCode} />
-        <OrDivider />
-        <SocialSignIn onPress={social} busy={busy} />
+        <PrivacyNotice agreed={agreed} onChange={setAgreed} />
+        <Button title="Send code" onPress={sendCode} disabled={!agreed} />
+        {config.socialSignIn && (
+          <>
+            <OrDivider />
+            <SocialSignIn onPress={social} busy={busy} />
+          </>
+        )}
         <Row gap="xs" style={st.centerRow}>
-          <T v="footnote" tone="mute">Terms & privacy</T>
+          <T v="footnote" tone="mute">Terms of use</T>
           <InfoInline />
         </Row>
       </Body>
@@ -216,7 +254,7 @@ export default function Welcome() {
   );
 }
 
-const InfoInline = () => <InfoButton title="Terms & privacy" body={INFO.terms} />;
+const InfoInline = () => <InfoButton title="Terms of use" body={INFO.terms} />;
 
 const st = StyleSheet.create({
   grow: { flex: 1 },

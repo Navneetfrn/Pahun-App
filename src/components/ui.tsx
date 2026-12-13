@@ -294,6 +294,16 @@ export function ListRow({ icon, img, title, sub, right, onPress, chevron, last, 
   );
 }
 
+/** A tick box with its label. Starts unticked; the whole row is the touch target. */
+export function CheckBox({ value, onChange, children, label }: { value: boolean; onChange: (v: boolean) => void; children: ReactNode; label: string }) {
+  return (
+    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={st.check}>
+      <View style={[st.box, value && st.boxOn]}>{value && <Icon name="check" size={size.iconSm} color={colors.onRed} />}</View>
+      <View style={st.grow}>{children}</View>
+    </Pressable>
+  );
+}
+
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   return <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.red, false: colors.line }} thumbColor={colors.bg} ios_backgroundColor={colors.line} {...webThumb} />;
 }
@@ -392,6 +402,9 @@ export function Stat({ value, label, icon, onPress }: { value: string; label: st
 
 /* ================= styles ================= */
 const st = StyleSheet.create({
+  check: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minHeight: size.touch, paddingVertical: space.xs },
+  box: { width: size.iconSm + space.md, height: size.iconSm + space.md, borderRadius: radius.sm, borderWidth: border.selected, borderColor: colors.mute, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
+  boxOn: { backgroundColor: colors.red, borderColor: colors.red },
   center: { textAlign: 'center' },
   semibold: { fontFamily: fonts.semibold },
   grow: { flex: 1 },
