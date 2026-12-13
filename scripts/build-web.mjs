@@ -137,6 +137,9 @@ console.log(`\nWeb app built in ${out}`);
 // ---- optional: copy into the website repo -------------------------------------
 const site = process.argv[2];
 if (site) {
+  // The live site must never get a demo build (no codes sent, any code signs in as a sample person).
+  const demo = (process.env.EXPO_PUBLIC_DEMO_MODE ?? (hasSupabase() ? 'false' : 'true')) === 'true';
+  if (demo) throw new Error('Refusing to publish a demo build to the website. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY (in .env) and leave EXPO_PUBLIC_DEMO_MODE unset.');
   const dest = join(resolve(site), 'app');
   if (!existsSync(join(resolve(site), 'index.html'))) throw new Error(`${site} does not look like the website folder`);
   // Keep the previous release's script and style files for one more release. A browser can hold
