@@ -16,6 +16,7 @@
  * Add ?frame=0 to the URL to skip the phone frame on a computer.
  */
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,15 +33,24 @@ const out = join(root, 'dist-web');
 const base = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).expo.experiments?.baseUrl ?? '';
 if (base !== '/app') console.warn(`warning: experiments.baseUrl is "${base}", expected "/app"`);
 
+// The website is the live app, so a demo build may never be copied into it by mistake.
+const site = process.argv[2];
+const DEMO = process.env.EXPO_PUBLIC_DEMO_MODE ? process.env.EXPO_PUBLIC_DEMO_MODE === 'true' : !hasSupabase();
+if (site && DEMO && process.env.PAHUN_ALLOW_DEMO !== '1') {
+  throw new Error('Refusing to publish a demo build to the website: add the Supabase values to .env (or set PAHUN_ALLOW_DEMO=1 on purpose).');
+}
+console.log(DEMO ? 'Building the DEMO app (sample data, any code signs in).' : 'Building the LIVE app (real sign-in and data).');
+
 rmSync(out, { recursive: true, force: true });
 execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', out, '--clear'], {
   cwd: root,
   stdio: 'inherit',
-  // No backend yet: the browser app runs on the built-in demo data.
+  // With Supabase set (.env), the build is the real app: real sign-in, real data. Without it,
+  // the browser app runs on the built-in demo data.
   env: {
     ...process.env,
     NODE_ENV: 'production',
-    EXPO_PUBLIC_DEMO_MODE: process.env.EXPO_PUBLIC_DEMO_MODE ?? 'true',
+    EXPO_PUBLIC_DEMO_MODE: DEMO ? 'true' : 'false',
     // Craft content pack (stories, photos) is served next to the app at /app/content/.
     // An absolute URL, so it also works on deep links such as /app/craft/madhubani.
     // When Supabase is set, the app reads published crafts from Supabase storage instead.
@@ -83,6 +93,11 @@ const scripts = [...html.matchAll(/<script src="([^"]+)" defer><\/script>/g)].ma
 if (!scripts.length) throw new Error('No app scripts found in exported index.html');
 html = html.replace(/<script src="[^"]+" defer><\/script>/g, '');
 
+// Release id: changes whenever the app's code changes. Open and installed copies of the app
+// compare it with version.json and reload themselves when a new release is out.
+const RELEASE = createHash('sha256').update(scripts.join('|')).digest('hex').slice(0, 12);
+writeFileSync(join(out, 'version.json'), JSON.stringify({ release: RELEASE }));
+
 html = html
   .replace('httpEquiv=', 'http-equiv=')
   .replace(
@@ -117,6 +132,7 @@ html = html
     <link rel="manifest" href="${base}/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="${base}/icon-1024.png" />
     <style id="pahun-frame-css">${FRAME_CSS()}</style>
+    <script>${UPDATE_CHECK(RELEASE, base)}</script>
   </head>`,
   )
   .replace('</body>', `  <script>${LOADER(scripts, base)}</script>\n</body>`);
@@ -134,7 +150,6 @@ writeFileSync(
 console.log(`\nWeb app built in ${out}`);
 
 // ---- optional: copy into the website repo -------------------------------------
-const site = process.argv[2];
 if (site) {
   const dest = join(resolve(site), 'app');
   if (!existsSync(join(resolve(site), 'index.html'))) throw new Error(`${site} does not look like the website folder`);
@@ -175,6 +190,31 @@ function listFiles(dir, prefix = '') {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? listFiles(join(dir, e.name), join(prefix, e.name)) : [join(prefix, e.name)],
   );
+}
+
+/**
+ * Keeps open and installed copies (home screen, desktop app) on the latest release: checks
+ * version.json, never from cache, when the app opens and whenever it comes back to the front.
+ * Reloads at most once a minute, so a slow deploy can never cause a reload loop.
+ */
+function UPDATE_CHECK(release, baseUrl) {
+  return `(function(){
+  var R='${release}', K='pahun-reloaded-at';
+  function check(){
+    if (!window.fetch) return;
+    fetch('${baseUrl}/version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(v){
+        if (!v || !v.release || v.release === R) return;
+        var last = 0; try { last = +sessionStorage.getItem(K) || 0; sessionStorage.setItem(K, String(Date.now())); } catch (e) {}
+        if (Date.now() - last > 60000) location.reload();
+      })
+      .catch(function(){});
+  }
+  if (window.top !== window) return; // the desktop phone frame's inner app follows the outer page
+  check();
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') check(); });
+})();`;
 }
 
 function hasSupabase() {
