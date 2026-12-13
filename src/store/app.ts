@@ -48,6 +48,8 @@ type AppState = {
   toggles: Record<ToggleKey, boolean>;
   /** Extra social accounts added from the full list (Profile > Social accounts). */
   moreSocials: string[];
+  /** Patron: the platforms shown as share buttons (Profile > My sharing platforms), in order. */
+  sharePlatforms: string[];
   follows: Record<string, boolean>;
   /** Recorded lessons this person has opened with a contribution. */
   unlocked: Record<string, boolean>;
@@ -119,6 +121,7 @@ export const useApp = create<AppState>()(
       currency: 'USD',
       toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true },
       moreSocials: [],
+      sharePlatforms: ['whatsapp', 'instagram'],
       follows: (demo ? { ananya: true, rameshwar: true } : {}) as Record<string, boolean>,
       unlocked: {},
       cart: [],
