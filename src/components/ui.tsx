@@ -2,8 +2,11 @@
  * Pahun UI kit. Every size, colour and font comes from '@/theme'.
  * Screens compose these components and should not need their own style numbers.
  */
-import { type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  Animated,
+  Easing,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,7 +25,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { border, colors, fonts, grid, imageHeight, maxFontScale, radius, shadow, size, space, type, type TypeName } from '@/theme';
+import { border, colors, fonts, grid, imageHeight, maxFontScale, motion, radius, shadow, size, space, type, type TypeName } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { useGlobalNav } from './TabBar';
 import { openSheet } from './overlay';
@@ -95,11 +98,22 @@ export function Half({ children }: { children: ReactNode }) {
 /** Horizontal scroller that bleeds to the screen edges. Children get the card width. */
 export function HScroll({ children, tight }: { children: ReactNode; tight?: boolean }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={st.bleed} contentContainerStyle={[st.hscroll, tight && st.hscrollTight]}>
-      {children}
-    </ScrollView>
+    <View style={st.bleed}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[st.hscroll, tight && st.hscrollTight]}>
+        {children}
+      </ScrollView>
+      {/* Soft edges show there is more to scroll. */}
+      <LinearGradient pointerEvents="none" colors={[colors.bg, FADE_BG]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.edge, st.edgeL]} />
+      <LinearGradient pointerEvents="none" colors={[FADE_BG, colors.bg]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.edge, st.edgeR]} />
+    </View>
   );
 }
+
+/** Transparent version of the background, so edge fades don't go grey on the way. */
+const FADE_BG = 'rgba(247,245,240,0)';
+/** An eased ramp for text over photos: no hard line where the dark begins. */
+const EASED = ['rgba(35,28,25,0)', 'rgba(35,28,25,0.04)', 'rgba(35,28,25,0.14)', 'rgba(35,28,25,0.3)', 'rgba(35,28,25,0.5)', 'rgba(35,28,25,0.68)', 'rgba(35,28,25,0.78)', colors.overlay] as const;
+const EASED_AT = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 1] as const;
 export function HItem({ children }: { children: ReactNode }) {
   return <View style={st.hitem}>{children}</View>;
 }
@@ -163,10 +177,20 @@ export function Button({ title, onPress, kind = 'primary', icon, small, flex, di
   );
 }
 
-export function IconButton({ name, label, onPress, badge, color = colors.ink }: { name: IconName; label: string; onPress?: () => void; badge?: number; color?: string }) {
+export function IconButton({ name, label, onPress, badge, color = colors.ink, selected }: { name: IconName; label: string; onPress?: () => void; badge?: number; color?: string; selected?: boolean }) {
+  // When the icon changes (say, a heart turning red), it fades and scales into its new state
+  // instead of snapping. On the web it also unblurs.
+  const [swap] = useState(() => new Animated.Value(1));
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    swap.setValue(0);
+    Animated.timing(swap, { toValue: 1, duration: motion.base, easing: Easing.out(Easing.back(1.6)), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [name, color, selected, swap]);
+  const anim = { opacity: swap.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }), transform: [{ scale: swap.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] };
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [st.iconBtn, pressed && st.pressedBg]}>
-      <Icon name={name} color={color} />
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress} style={({ pressed }) => [st.iconBtn, pressed && st.pressedBg]}>
+      <Animated.View style={anim}><Icon name={name} color={color} /></Animated.View>
       {!!badge && (
         <View style={st.badge}>
           <Text maxFontSizeMultiplier={1.2} style={[type.caption, { color: colors.onRed }]}>{badge}</Text>
@@ -240,7 +264,7 @@ export function Segmented({ items, value, onChange }: { items: string[]; value: 
 export function Chip({ text, on, onPress }: { text: string; on?: boolean; onPress?: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[st.chip, on && st.chipOn]}>
-      <T v="subhead" tone={on ? 'onRed' : 'ink'} style={on && st.semibold}>{text}</T>
+      <T v="subhead" tone={on ? 'onRed' : 'ink'} numberOfLines={1} style={on && st.semibold}>{text}</T>
     </Pressable>
   );
 }
@@ -306,12 +330,12 @@ export function Initials({ name, size: s = 'md' }: { name: string; size?: Avatar
 
 /** A photo at one of the theme's standard heights. */
 export function Photo({ src, h = 'hero', w = '100%', rounded = true, label }: { src: ImageSource; h?: keyof typeof imageHeight; w?: DimensionValue; rounded?: boolean; label?: string }) {
-  return <Image source={src} accessibilityLabel={label} style={[{ width: w, height: imageHeight[h] }, rounded && st.rounded, st.panelBg]} contentFit="cover" transition={150} />;
+  return <Image source={src} accessibilityLabel={label} style={[{ width: w, height: imageHeight[h] }, rounded && st.rounded, st.panelBg, rounded && st.imgEdge]} contentFit="cover" transition={150} />;
 }
 
 /** Square list thumbnail. */
 export function Thumb({ src }: { src: ImageSource }) {
-  return <Image source={src} style={st.thumb} contentFit="cover" />;
+  return <Image source={src} style={[st.thumb, st.imgEdge]} contentFit="cover" />;
 }
 
 /** Photo with a title over a dark gradient. */
@@ -321,7 +345,7 @@ export function Hero({ src, h = 'banner', title, sub, tag, play, rounded = true,
     <C onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} style={[{ height: imageHeight[h] }, rounded && st.rounded, st.clip]}>
       <Image source={src} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
       {(title || sub) && (
-        <LinearGradient colors={['transparent', colors.overlay]} style={st.heroOv}>
+        <LinearGradient colors={EASED} locations={EASED_AT} style={st.heroOv}>
           {!!title && <T v="headline" tone="onRed" numberOfLines={2}>{title}</T>}
           {!!sub && <T v="footnote" tone="onRed" numberOfLines={2}>{sub}</T>}
         </LinearGradient>
@@ -377,6 +401,10 @@ const st = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { padding: size.screenPad, paddingBottom: space.xxl, gap: space.lg },
   bleed: { marginHorizontal: -size.screenPad, flexGrow: 0 },
+  edge: { position: 'absolute', top: 0, bottom: 0, width: size.screenPad },
+  edgeL: { left: 0 },
+  edgeR: { right: 0, width: size.screenPad + space.sm },
+  imgEdge: { borderWidth: border.hairline, borderColor: colors.imageEdge },
   hscroll: { paddingHorizontal: size.screenPad, gap: space.md },
   hscrollTight: { gap: space.xs },
   hitem: { width: size.hCard },
@@ -433,7 +461,8 @@ const st = StyleSheet.create({
   rounded: { borderRadius: radius.lg },
   clip: { overflow: 'hidden' },
   clipTop: { overflow: 'hidden', borderTopLeftRadius: radius.lg - 1, borderTopRightRadius: radius.lg - 1 },
-  thumb: { width: size.thumb, height: size.thumb, borderRadius: radius.sm, backgroundColor: colors.panel },
+  // Thumbs sit inside cards: inner radius = card radius − card padding, so the curves run parallel.
+  thumb: { width: size.thumb, height: size.thumb, borderRadius: radius.lg - size.cardPad, backgroundColor: colors.panel },
   heroOv: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: space.xxl, paddingHorizontal: space.md, paddingBottom: space.md, gap: space.xxs },
   heroTag: { position: 'absolute', top: space.md, left: space.md },
   play: { position: 'absolute', alignSelf: 'center', top: '35%', width: size.touch + space.sm, height: size.touch + space.sm, borderRadius: radius.pill, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },

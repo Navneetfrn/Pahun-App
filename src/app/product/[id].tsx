@@ -36,6 +36,7 @@ export default function ProductScreen() {
   const p = PRODUCTS[id];
   const cur = useApp((s) => s.currency);
   const addToCart = useApp((s) => s.addToCart);
+  const [saved, setSaved] = useState(false);
   if (!p) return <Screen><Header title="Not found" /></Screen>;
   const a = ARTISANS[p.by];
   const more = Object.values(PRODUCTS).filter((x) => x.by === p.by && x.id !== p.id);
@@ -52,7 +53,7 @@ export default function ProductScreen() {
 
   return (
     <Screen>
-      <Header right={<><IconButton name="heart" label="Save" onPress={() => toast('Saved')} /><CartButton /></>} />
+      <Header right={<><IconButton name="heart" label="Save" selected={saved} color={saved ? colors.red : colors.ink} onPress={() => { setSaved(!saved); toast(saved ? 'Removed from saved' : 'Saved'); }} /><CartButton /></>} />
       <Body>
         <Photo src={IMG[p.img]} h="hero" label={p.name} />
         <Col gap="xs">

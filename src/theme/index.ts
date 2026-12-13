@@ -13,17 +13,19 @@ import { Platform, type TextStyle } from 'react-native';
  * Decision (Dec 2026): only the main red, the off-white background, the panel beige and a
  * dark neutral for text. Everything else is a tint of these four.
  */
-const base = { red: '#B83A24', bg: '#F7F5F0', panel: '#EFECE4', ink: '#1D222B' } as const;
+// Ink, greys and lines lean warm, toward the brand red's hue, instead of a cool blue-grey.
+const base = { red: '#B83A24', bg: '#F7F5F0', panel: '#EFECE4', ink: '#231C19' } as const;
 
 export const colors = {
   ...base,
   redPressed: '#9F3420', // red mixed with ink
-  mute: '#5E6268', // secondary text; 5.9:1 on bg (WCAG AA)
-  line: '#DCDAD5', // hairlines and borders
+  mute: '#62574F', // secondary text, warm; 6.3:1 on bg (WCAG AA)
+  line: '#DDD5CC', // hairlines and borders, warm
   tint: '#F1E3DC', // red at ~10% on bg: selected states, notes
   onRed: base.bg, // text and icons on red
-  scrim: 'rgba(29,34,43,0.45)', // behind sheets
-  overlay: 'rgba(29,34,43,0.8)', // text over photos
+  scrim: 'rgba(35,28,25,0.45)', // behind sheets
+  overlay: 'rgba(35,28,25,0.82)', // text over photos
+  imageEdge: 'rgba(35,28,25,0.1)', // see-through edge on photos, works on light and dark pictures
 } as const;
 
 /* ---------- craft map ----------
@@ -80,6 +82,8 @@ export const type = {
   stat: t(24, 30, fonts.bold), // numbers in stat boxes
   price: t(20, 25, fonts.bold, { color: colors.red }),
   label: t(13, 18, fonts.label, { letterSpacing: 1 }),
+  // Order numbers, AWB and payout codes: a font with a slashed zero, so 0 and O are not confused.
+  code: t(15, 20, Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, "Roboto Mono", Consolas, monospace' }) as string, { letterSpacing: 0.3 }),
 } as const;
 export type TypeName = keyof typeof type;
 
@@ -135,6 +139,8 @@ export const border = { hairline: 1, strong: 1.5, selected: 2, ring: 3 } as cons
 export const shadow = {
   card: { shadowColor: base.ink, shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
   raised: { shadowColor: base.ink, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  /** On red things the shadow is tinted red, not a dirty grey. */
+  red: { shadowColor: base.red, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
 } as const;
 
 export const motion = { fast: 150, base: 250, slide: 420, toast: 2400 } as const;

@@ -77,6 +77,7 @@ export default function Sales() {
                 <Thumb src={IMG[p.img]} />
                 <Col gap="xxs" style={st.grow}>
                   <T v="headline" numberOfLines={1}>{p.name}</T>
+                  <T v="code" tone="mute">{o.id}</T>
                   <T v="subhead" tone="mute">{o.patron} · {inr(p.inr)}</T>
                   <Pill text={STAGES[o.stage]} kind={o.stage >= 2 ? 'outline' : 'panel'} />
                 </Col>

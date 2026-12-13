@@ -131,7 +131,7 @@ const st = StyleSheet.create({
     backgroundColor: colors.red,
     borderWidth: space.xs,
     borderColor: colors.bg,
-    ...shadow.raised,
+    ...shadow.red,
   },
 });
 
