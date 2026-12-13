@@ -1,16 +1,19 @@
-import { Linking, Share, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import QRCode from 'react-native-qrcode-svg';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { toast } from '@/components/overlay';
 import { Avatar, Body, Card, Col, Grid, Half, Heading, Header, Row, Screen, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { ARTISANS, PRODUCTS, craftById } from '@/data/sample';
-import { WEB_DOMAIN, artisanLink, shareText } from '@/lib/links';
-import { recordShare } from '@/services/titles';
+import { artisanLink, shareText } from '@/lib/links';
+import { platformById } from '@/lib/sharePlatforms';
+import { getShareLink, recordShare } from '@/services/titles';
+import { useApp } from '@/store/app';
 import { border, colors, fonts, imageHeight, radius, size, space } from '@/theme';
 
 /** Patrons share an artisan's story card and their link pahun.in/<slug>. */
@@ -18,26 +21,27 @@ export default function ShareScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const a = ARTISANS[id] ?? ARTISANS.ananya;
   const p = Object.values(PRODUCTS).find((x) => x.by === a.id);
-  const url = artisanLink(a.slug);
-  const txt = shareText(a.name, a.role, a.state, a.slug);
-  const enc = encodeURIComponent(txt);
+  // The patron's own short link when signed in (clicks count toward their title), else the public page.
+  const [url, setUrl] = useState(artisanLink(a.slug));
+  useEffect(() => {
+    let live = true;
+    getShareLink(`artisan:${a.slug}`).then((u) => { if (live && u) setUrl(u); });
+    return () => { live = false; };
+  }, [a.slug]);
+  const txt = shareText(a.name, a.role, a.state, a.slug).replace(artisanLink(a.slug), url);
+  const post = { title: `Support ${a.name} on Pahun`, text: txt, url };
+  const picked = useApp((s) => s.sharePlatforms).map(platformById).filter((pl) => !!pl);
 
-  const open = async (link: string, fallback?: string) => {
+  const go = async (fn: () => Promise<string | void>) => {
+    recordShare(`artisan:${a.slug}`);
     try {
-      await Linking.openURL(link);
+      const note = await fn();
+      if (note) toast(note);
     } catch {
-      if (fallback) await Linking.openURL(fallback);
+      toast('Could not open that app');
     }
   };
-
-  const plats: [IconName, string, () => void][] = [
-    ['wa', 'WhatsApp', () => open(`whatsapp://send?text=${enc}`, `https://wa.me/?text=${enc}`)],
-    ['insta', 'Instagram', () => Share.share({ message: txt, url })],
-    ['fb', 'Facebook', () => open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`)],
-    ['xl', 'X', () => open(`https://twitter.com/intent/tweet?text=${enc}`)],
-    ['pint', 'Pinterest', () => open(`https://pinterest.com/pin/create/button/?url=${encodeURIComponent(url)}`)],
-    ['link', 'Copy link', async () => { await Clipboard.setStringAsync(url); toast('Link copied'); }],
-  ];
+  const copy = async () => { await Clipboard.setStringAsync(url); recordShare(`artisan:${a.slug}`); toast('Link copied'); };
 
   return (
     <Screen bottom>
@@ -55,15 +59,18 @@ export default function ShareScreen() {
               <View style={st.grow} />
               <View style={st.qr}><QRCode value={url} size={size.thumb} color={colors.ink} backgroundColor={colors.bg} /></View>
             </Row>
-            <T v="caption" tone="mute">{WEB_DOMAIN}/{a.slug}</T>
+            <T v="caption" tone="mute">{url.replace(/^https:\/\//, '')}</T>
           </Col>
         </View>
         <Heading text="Share to" />
         <Grid>
-          {plats.map(([i, l, fn]) => (
-            <Half key={l}><Card row onPress={() => { recordShare(`artisan:${a.id}`); fn(); }}><Icon name={i} /><T v="headline">{l}</T></Card></Half>
+          {picked.map((pl) => (
+            <Half key={pl.id}><Card row onPress={() => go(() => pl.open(post))}><Icon name={pl.icon} /><T v="headline">{pl.name}</T></Card></Half>
           ))}
+          <Half><Card row onPress={() => go(async () => { await Share.share({ message: txt, url }); })}><Icon name="share" /><T v="headline">Other</T></Card></Half>
+          <Half><Card row onPress={copy}><Icon name="link" /><T v="headline">Copy link</T></Card></Half>
         </Grid>
+        <T v="footnote" tone="mute" onPress={() => router.push('/me/social')}>Change your share buttons in Profile, Sharing platforms.</T>
       </Body>
     </Screen>
   );

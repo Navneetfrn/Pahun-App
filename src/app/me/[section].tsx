@@ -5,6 +5,7 @@ import {
   AccountSection, AddressesSection, ArtisansSection, FollowersSection, NotificationsSection, PatronAccountSection,
   PatronPrefsSection, PickupSection, PrefsSection, RequestsSection, SocialSection, UpdatesSection,
 } from '@/components/Sections';
+import { SharePlatformsSection } from '@/components/SharePlatforms';
 import { INFO } from '@/data/copy';
 import { useT, type LangKey } from '@/i18n';
 import { useApp } from '@/store/app';
@@ -21,7 +22,7 @@ export default function SectionPage() {
   const role = useApp((s) => s.role);
   const pat = role === 'patron';
   const pages: Record<string, Page> = {
-    social: { title: pat ? 'Social accounts' : t('social'), info: INFO.share, body: <SocialSection /> },
+    social: { title: pat ? 'Sharing platforms' : t('social'), info: INFO.share, body: pat ? <SharePlatformsSection /> : <SocialSection /> },
     prefs: { title: pat ? 'Preferences' : t('prefs'), body: pat ? <PatronPrefsSection /> : <PrefsSection /> },
     account: { title: pat ? 'Help & account' : t('account'), body: pat ? <PatronAccountSection /> : <AccountSection /> },
     addresses: { title: 'Addresses & payments', body: <AddressesSection /> },
