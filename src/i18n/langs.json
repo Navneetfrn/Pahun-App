@@ -33,6 +33,7 @@
    "account": "Help & account",
    "artisans": "Artisans",
    "updates": "Sent updates",
+<<<<<<< HEAD
    "upDone": "{n} of {of} done",
    "draftSaved": "Draft saved",
    "upNextPhotos": "Next: add photos",
@@ -53,6 +54,29 @@
    "pgNextPlace": "Next: add your village or city.",
    "pgNextSocial": "Next: link all your social accounts, so new work reaches more people.",
    "pgNextUpdate": "Next: send your first update to your followers."
+=======
+   "classes": "Classes",
+   "clsOrganize": "Organize a class",
+   "clsMine": "My classes",
+   "clsTeach": "What will you teach?",
+   "clsCity": "City",
+   "clsSeats": "Seats",
+   "clsFree": "Free",
+   "clsPaid": "Paid",
+   "clsPrice": "Price per seat (₹)",
+   "clsWindow": "Booking open for",
+   "clsDays": "days",
+   "clsSend": "Send to Pahun",
+   "clsStep1": "You choose the city",
+   "clsStep2": "Pahun finds a place",
+   "clsStep3": "Pahun spreads the word",
+   "clsStep4": "People book a seat",
+   "clsAsked": "Sent to Pahun",
+   "clsVenue": "Place found",
+   "clsOpen": "Seats open",
+   "clsDone": "Class done",
+   "clsBooked": "booked"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "hi": {
@@ -89,6 +113,7 @@
    "account": "मदद और खाता",
    "artisans": "कारीगर",
    "updates": "भेजे गए अपडेट",
+<<<<<<< HEAD
    "upDone": "{of} में से {n} पूरे",
    "draftSaved": "ड्राफ़्ट सहेजा गया",
    "upNextPhotos": "अगला: फ़ोटो जोड़ें",
@@ -109,6 +134,29 @@
    "pgNextPlace": "अगला: अपना गाँव या शहर जोड़ें।",
    "pgNextSocial": "अगला: अपने सभी सोशल अकाउंट जोड़ें, ताकि नया काम ज़्यादा लोगों तक पहुँचे।",
    "pgNextUpdate": "अगला: फ़ॉलोअर्स को अपना पहला अपडेट भेजें।"
+=======
+   "classes": "कक्षाएँ",
+   "clsOrganize": "कक्षा आयोजित करें",
+   "clsMine": "मेरी कक्षाएँ",
+   "clsTeach": "आप क्या सिखाएँगे?",
+   "clsCity": "शहर",
+   "clsSeats": "सीटें",
+   "clsFree": "मुफ़्त",
+   "clsPaid": "सशुल्क",
+   "clsPrice": "प्रति सीट कीमत (₹)",
+   "clsWindow": "बुकिंग कितने दिन खुली रहे",
+   "clsDays": "दिन",
+   "clsSend": "पहुन को भेजें",
+   "clsStep1": "आप शहर चुनें",
+   "clsStep2": "पहुन जगह ढूँढेगा",
+   "clsStep3": "पहुन प्रचार करेगा",
+   "clsStep4": "लोग सीट बुक करेंगे",
+   "clsAsked": "पहुन को भेजा गया",
+   "clsVenue": "जगह मिल गई",
+   "clsOpen": "सीटें खुली हैं",
+   "clsDone": "कक्षा पूरी हुई",
+   "clsBooked": "बुक"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "bn": {
@@ -145,6 +193,7 @@
    "account": "সাহায্য ও অ্যাকাউন্ট",
    "artisans": "কারিগর",
    "updates": "পাঠানো আপডেট",
+<<<<<<< HEAD
    "upDone": "{of}-এর মধ্যে {n} হয়েছে",
    "draftSaved": "খসড়া রাখা হয়েছে",
    "upNextPhotos": "পরের ধাপ: ছবি যোগ করুন",
@@ -165,6 +214,29 @@
    "pgNextPlace": "পরের ধাপ: আপনার গ্রাম বা শহর যোগ করুন।",
    "pgNextSocial": "পরের ধাপ: সব সোশ্যাল অ্যাকাউন্ট যুক্ত করুন, যাতে নতুন কাজ আরও মানুষের কাছে পৌঁছায়।",
    "pgNextUpdate": "পরের ধাপ: ফলোয়ারদের প্রথম আপডেট পাঠান।"
+=======
+   "classes": "ক্লাস",
+   "clsOrganize": "ক্লাস আয়োজন করুন",
+   "clsMine": "আমার ক্লাস",
+   "clsTeach": "আপনি কী শেখাবেন?",
+   "clsCity": "শহর",
+   "clsSeats": "আসন",
+   "clsFree": "বিনামূল্যে",
+   "clsPaid": "সশুল্ক",
+   "clsPrice": "প্রতি আসনের দাম (₹)",
+   "clsWindow": "বুকিং খোলা থাকবে",
+   "clsDays": "দিন",
+   "clsSend": "পাহুনকে পাঠান",
+   "clsStep1": "আপনি শহর বাছুন",
+   "clsStep2": "পাহুন জায়গা খুঁজবে",
+   "clsStep3": "পাহুন প্রচার করবে",
+   "clsStep4": "মানুষ আসন বুক করবে",
+   "clsAsked": "পাহুনকে পাঠানো হয়েছে",
+   "clsVenue": "জায়গা পাওয়া গেছে",
+   "clsOpen": "আসন খোলা",
+   "clsDone": "ক্লাস শেষ",
+   "clsBooked": "বুক হয়েছে"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "mr": {
@@ -201,6 +273,7 @@
    "account": "मदत आणि खाते",
    "artisans": "कारागीर",
    "updates": "पाठवलेले अपडेट",
+<<<<<<< HEAD
    "upDone": "{of} पैकी {n} पूर्ण",
    "draftSaved": "मसुदा जतन केला",
    "upNextPhotos": "पुढे: फोटो जोडा",
@@ -221,6 +294,29 @@
    "pgNextPlace": "पुढे: तुमचे गाव किंवा शहर जोडा.",
    "pgNextSocial": "पुढे: तुमची सर्व सोशल खाती जोडा, म्हणजे नवे काम जास्त लोकांपर्यंत पोहोचेल.",
    "pgNextUpdate": "पुढे: फॉलोअर्सना पहिले अपडेट पाठवा."
+=======
+   "classes": "वर्ग",
+   "clsOrganize": "वर्ग आयोजित करा",
+   "clsMine": "माझे वर्ग",
+   "clsTeach": "तुम्ही काय शिकवाल?",
+   "clsCity": "शहर",
+   "clsSeats": "जागा",
+   "clsFree": "मोफत",
+   "clsPaid": "सशुल्क",
+   "clsPrice": "प्रति जागा किंमत (₹)",
+   "clsWindow": "बुकिंग किती दिवस खुले",
+   "clsDays": "दिवस",
+   "clsSend": "पाहुनला पाठवा",
+   "clsStep1": "तुम्ही शहर निवडा",
+   "clsStep2": "पाहुन जागा शोधेल",
+   "clsStep3": "पाहुन प्रसिद्धी करेल",
+   "clsStep4": "लोक जागा बुक करतील",
+   "clsAsked": "पाहुनला पाठवले",
+   "clsVenue": "जागा मिळाली",
+   "clsOpen": "जागा खुल्या",
+   "clsDone": "वर्ग पूर्ण",
+   "clsBooked": "बुक"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "te": {
@@ -257,6 +353,7 @@
    "account": "సహాయం & ఖాతా",
    "artisans": "కళాకారులు",
    "updates": "పంపిన అప్‌డేట్‌లు",
+<<<<<<< HEAD
    "upDone": "{of}లో {n} పూర్తయ్యాయి",
    "draftSaved": "డ్రాఫ్ట్ సేవ్ అయింది",
    "upNextPhotos": "తర్వాత: ఫోటోలు జోడించండి",
@@ -277,6 +374,29 @@
    "pgNextPlace": "తర్వాత: మీ గ్రామం లేదా నగరం జోడించండి.",
    "pgNextSocial": "తర్వాత: మీ అన్ని సోషల్ ఖాతాలను లింక్ చేయండి, కొత్త పని ఎక్కువ మందికి చేరుతుంది.",
    "pgNextUpdate": "తర్వాత: ఫాలోయర్లకు మీ మొదటి అప్‌డేట్ పంపండి."
+=======
+   "classes": "తరగతులు",
+   "clsOrganize": "తరగతి నిర్వహించండి",
+   "clsMine": "నా తరగతులు",
+   "clsTeach": "మీరు ఏమి నేర్పిస్తారు?",
+   "clsCity": "నగరం",
+   "clsSeats": "సీట్లు",
+   "clsFree": "ఉచితం",
+   "clsPaid": "చెల్లింపు",
+   "clsPrice": "ఒక్కో సీటు ధర (₹)",
+   "clsWindow": "బుకింగ్ తెరిచి ఉండే రోజులు",
+   "clsDays": "రోజులు",
+   "clsSend": "పాహున్‌కు పంపండి",
+   "clsStep1": "మీరు నగరం ఎంచుకోండి",
+   "clsStep2": "పాహున్ స్థలం వెతుకుతుంది",
+   "clsStep3": "పాహున్ ప్రచారం చేస్తుంది",
+   "clsStep4": "ప్రజలు సీటు బుక్ చేస్తారు",
+   "clsAsked": "పాహున్‌కు పంపబడింది",
+   "clsVenue": "స్థలం దొరికింది",
+   "clsOpen": "సీట్లు తెరిచి ఉన్నాయి",
+   "clsDone": "తరగతి పూర్తైంది",
+   "clsBooked": "బుక్ అయ్యాయి"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "ta": {
@@ -313,6 +433,7 @@
    "account": "உதவி & கணக்கு",
    "artisans": "கைவினைஞர்கள்",
    "updates": "அனுப்பிய புதுப்பிப்புகள்",
+<<<<<<< HEAD
    "upDone": "{of}-இல் {n} முடிந்தது",
    "draftSaved": "வரைவு சேமிக்கப்பட்டது",
    "upNextPhotos": "அடுத்து: படங்களைச் சேர்",
@@ -333,6 +454,29 @@
    "pgNextPlace": "அடுத்து: உங்கள் ஊர் அல்லது நகரைச் சேர்.",
    "pgNextSocial": "அடுத்து: எல்லா சமூகக் கணக்குகளையும் இணை, புதிய படைப்பு அதிகம் பேரைச் சேரும்.",
    "pgNextUpdate": "அடுத்து: பின்தொடர்பவர்களுக்கு முதல் புதுப்பிப்பை அனுப்பு."
+=======
+   "classes": "வகுப்புகள்",
+   "clsOrganize": "வகுப்பு ஏற்பாடு செய்யுங்கள்",
+   "clsMine": "என் வகுப்புகள்",
+   "clsTeach": "நீங்கள் என்ன கற்பிப்பீர்கள்?",
+   "clsCity": "நகரம்",
+   "clsSeats": "இருக்கைகள்",
+   "clsFree": "இலவசம்",
+   "clsPaid": "கட்டணம்",
+   "clsPrice": "ஒரு இருக்கை விலை (₹)",
+   "clsWindow": "முன்பதிவு திறந்திருக்கும் நாட்கள்",
+   "clsDays": "நாட்கள்",
+   "clsSend": "பாஹுனுக்கு அனுப்புங்கள்",
+   "clsStep1": "நீங்கள் நகரத்தைத் தேர்வு செய்யுங்கள்",
+   "clsStep2": "பாஹுன் இடம் தேடும்",
+   "clsStep3": "பாஹுன் விளம்பரம் செய்யும்",
+   "clsStep4": "மக்கள் இருக்கை பதிவு செய்வார்கள்",
+   "clsAsked": "பாஹுனுக்கு அனுப்பப்பட்டது",
+   "clsVenue": "இடம் கிடைத்தது",
+   "clsOpen": "இருக்கைகள் திறந்துள்ளன",
+   "clsDone": "வகுப்பு முடிந்தது",
+   "clsBooked": "பதிவு"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "gu": {
@@ -369,6 +513,7 @@
    "account": "મદદ અને ખાતું",
    "artisans": "કારીગરો",
    "updates": "મોકલેલા અપડેટ",
+<<<<<<< HEAD
    "upDone": "{of} માંથી {n} પૂરા",
    "draftSaved": "ડ્રાફ્ટ સાચવ્યો",
    "upNextPhotos": "આગળ: ફોટા ઉમેરો",
@@ -389,6 +534,29 @@
    "pgNextPlace": "આગળ: તમારું ગામ કે શહેર ઉમેરો.",
    "pgNextSocial": "આગળ: તમારા બધા સોશિયલ એકાઉન્ટ જોડો, જેથી નવું કામ વધુ લોકો સુધી પહોંચે.",
    "pgNextUpdate": "આગળ: ફોલોઅર્સને પહેલું અપડેટ મોકલો."
+=======
+   "classes": "વર્ગો",
+   "clsOrganize": "વર્ગ યોજો",
+   "clsMine": "મારા વર્ગો",
+   "clsTeach": "તમે શું શીખવશો?",
+   "clsCity": "શહેર",
+   "clsSeats": "બેઠકો",
+   "clsFree": "મફત",
+   "clsPaid": "ચૂકવણી",
+   "clsPrice": "બેઠક દીઠ કિંમત (₹)",
+   "clsWindow": "બુકિંગ કેટલા દિવસ ખુલ્લું",
+   "clsDays": "દિવસ",
+   "clsSend": "પાહુનને મોકલો",
+   "clsStep1": "તમે શહેર પસંદ કરો",
+   "clsStep2": "પાહુન જગ્યા શોધશે",
+   "clsStep3": "પાહુન પ્રચાર કરશે",
+   "clsStep4": "લોકો બેઠક બુક કરશે",
+   "clsAsked": "પાહુનને મોકલ્યું",
+   "clsVenue": "જગ્યા મળી",
+   "clsOpen": "બેઠકો ખુલ્લી",
+   "clsDone": "વર્ગ પૂરો",
+   "clsBooked": "બુક"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "ur": {
@@ -425,6 +593,7 @@
    "account": "مدد اور اکاؤنٹ",
    "artisans": "کاریگر",
    "updates": "بھیجی گئی اپڈیٹس",
+<<<<<<< HEAD
    "upDone": "{of} میں سے {n} مکمل",
    "draftSaved": "مسودہ محفوظ ہو گیا",
    "upNextPhotos": "اگلا: تصویریں شامل کریں",
@@ -445,6 +614,29 @@
    "pgNextPlace": "اگلا: اپنا گاؤں یا شہر شامل کریں۔",
    "pgNextSocial": "اگلا: اپنے سب سوشل اکاؤنٹ جوڑیں، تاکہ نیا کام زیادہ لوگوں تک پہنچے۔",
    "pgNextUpdate": "اگلا: فالوورز کو اپنی پہلی خبر بھیجیں۔"
+=======
+   "classes": "کلاسیں",
+   "clsOrganize": "کلاس کا انتظام کریں",
+   "clsMine": "میری کلاسیں",
+   "clsTeach": "آپ کیا سکھائیں گے؟",
+   "clsCity": "شہر",
+   "clsSeats": "نشستیں",
+   "clsFree": "مفت",
+   "clsPaid": "معاوضہ",
+   "clsPrice": "فی نشست قیمت (₹)",
+   "clsWindow": "بکنگ کتنے دن کھلی رہے",
+   "clsDays": "دن",
+   "clsSend": "پاہن کو بھیجیں",
+   "clsStep1": "آپ شہر چنیں",
+   "clsStep2": "پاہن جگہ ڈھونڈے گا",
+   "clsStep3": "پاہن تشہیر کرے گا",
+   "clsStep4": "لوگ نشست بک کریں گے",
+   "clsAsked": "پاہن کو بھیج دیا",
+   "clsVenue": "جگہ مل گئی",
+   "clsOpen": "نشستیں کھلی ہیں",
+   "clsDone": "کلاس مکمل",
+   "clsBooked": "بک"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "kn": {
@@ -481,6 +673,7 @@
    "account": "ಸಹಾಯ ಮತ್ತು ಖಾತೆ",
    "artisans": "ಕುಶಲಕರ್ಮಿಗಳು",
    "updates": "ಕಳುಹಿಸಿದ ಅಪ್‌ಡೇಟ್‌ಗಳು",
+<<<<<<< HEAD
    "upDone": "{of}ರಲ್ಲಿ {n} ಮುಗಿದಿದೆ",
    "draftSaved": "ಡ್ರಾಫ್ಟ್ ಉಳಿಸಲಾಗಿದೆ",
    "upNextPhotos": "ಮುಂದೆ: ಫೋಟೋ ಸೇರಿಸಿ",
@@ -501,6 +694,29 @@
    "pgNextPlace": "ಮುಂದೆ: ನಿಮ್ಮ ಹಳ್ಳಿ ಅಥವಾ ನಗರ ಸೇರಿಸಿ.",
    "pgNextSocial": "ಮುಂದೆ: ಎಲ್ಲಾ ಸೋಶಿಯಲ್ ಖಾತೆಗಳನ್ನು ಜೋಡಿಸಿ, ಹೊಸ ಕೃತಿ ಹೆಚ್ಚು ಜನರನ್ನು ತಲುಪುತ್ತದೆ.",
    "pgNextUpdate": "ಮುಂದೆ: ಫಾಲೋವರ್‌ಗಳಿಗೆ ಮೊದಲ ಅಪ್‌ಡೇಟ್ ಕಳುಹಿಸಿ."
+=======
+   "classes": "ತರಗತಿಗಳು",
+   "clsOrganize": "ತರಗತಿ ಆಯೋಜಿಸಿ",
+   "clsMine": "ನನ್ನ ತರಗತಿಗಳು",
+   "clsTeach": "ನೀವು ಏನು ಕಲಿಸುತ್ತೀರಿ?",
+   "clsCity": "ನಗರ",
+   "clsSeats": "ಆಸನಗಳು",
+   "clsFree": "ಉಚಿತ",
+   "clsPaid": "ಶುಲ್ಕ",
+   "clsPrice": "ಪ್ರತಿ ಆಸನದ ಬೆಲೆ (₹)",
+   "clsWindow": "ಬುಕಿಂಗ್ ತೆರೆದಿರುವ ದಿನಗಳು",
+   "clsDays": "ದಿನಗಳು",
+   "clsSend": "ಪಾಹುನ್‌ಗೆ ಕಳುಹಿಸಿ",
+   "clsStep1": "ನೀವು ನಗರ ಆರಿಸಿ",
+   "clsStep2": "ಪಾಹುನ್ ಸ್ಥಳ ಹುಡುಕುತ್ತದೆ",
+   "clsStep3": "ಪಾಹುನ್ ಪ್ರಚಾರ ಮಾಡುತ್ತದೆ",
+   "clsStep4": "ಜನರು ಆಸನ ಬುಕ್ ಮಾಡುತ್ತಾರೆ",
+   "clsAsked": "ಪಾಹುನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ",
+   "clsVenue": "ಸ್ಥಳ ಸಿಕ್ಕಿದೆ",
+   "clsOpen": "ಆಸನಗಳು ತೆರೆದಿವೆ",
+   "clsDone": "ತರಗತಿ ಮುಗಿದಿದೆ",
+   "clsBooked": "ಬುಕ್ ಆಗಿದೆ"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "or": {
@@ -537,6 +753,7 @@
    "account": "ସାହାଯ୍ୟ ଓ ଆକାଉଣ୍ଟ",
    "artisans": "କାରିଗର",
    "updates": "ପଠାଯାଇଥିବା ଅପଡେଟ୍",
+<<<<<<< HEAD
    "upDone": "{of}ରୁ {n} ସରିଛି",
    "draftSaved": "ଡ୍ରାଫ୍ଟ ସେଭ୍ ହେଲା",
    "upNextPhotos": "ପରେ: ଫଟୋ ଯୋଡନ୍ତୁ",
@@ -557,6 +774,29 @@
    "pgNextPlace": "ପରେ: ଆପଣଙ୍କ ଗାଁ ବା ସହର ଯୋଡନ୍ତୁ।",
    "pgNextSocial": "ପରେ: ସବୁ ସୋସିଆଲ୍ ଆକାଉଣ୍ଟ ଯୋଡନ୍ତୁ, ଯେପରି ନୂଆ କାମ ଅଧିକ ଲୋକଙ୍କ ପାଖରେ ପହଞ୍ଚେ।",
    "pgNextUpdate": "ପରେ: ଫଲୋଅର୍‌ଙ୍କୁ ପ୍ରଥମ ଅପଡେଟ୍ ପଠାନ୍ତୁ।"
+=======
+   "classes": "କ୍ଲାସ",
+   "clsOrganize": "କ୍ଲାସ ଆୟୋଜନ କରନ୍ତୁ",
+   "clsMine": "ମୋ କ୍ଲାସ",
+   "clsTeach": "ଆପଣ କ’ଣ ଶିଖାଇବେ?",
+   "clsCity": "ସହର",
+   "clsSeats": "ସିଟ୍",
+   "clsFree": "ମାଗଣା",
+   "clsPaid": "ଦେୟ",
+   "clsPrice": "ପ୍ରତି ସିଟ୍ ଦାମ (₹)",
+   "clsWindow": "ବୁକିଂ କେତେ ଦିନ ଖୋଲା",
+   "clsDays": "ଦିନ",
+   "clsSend": "ପାହୁନକୁ ପଠାନ୍ତୁ",
+   "clsStep1": "ଆପଣ ସହର ବାଛନ୍ତୁ",
+   "clsStep2": "ପାହୁନ ସ୍ଥାନ ଖୋଜିବ",
+   "clsStep3": "ପାହୁନ ପ୍ରଚାର କରିବ",
+   "clsStep4": "ଲୋକେ ସିଟ୍ ବୁକ୍ କରିବେ",
+   "clsAsked": "ପାହୁନକୁ ପଠାଗଲା",
+   "clsVenue": "ସ୍ଥାନ ମିଳିଲା",
+   "clsOpen": "ସିଟ୍ ଖୋଲା",
+   "clsDone": "କ୍ଲାସ ଶେଷ",
+   "clsBooked": "ବୁକ୍"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "ml": {
@@ -593,6 +833,7 @@
    "account": "സഹായം & അക്കൗണ്ട്",
    "artisans": "കരകൗശല വിദഗ്ധർ",
    "updates": "അയച്ച അപ്ഡേറ്റുകൾ",
+<<<<<<< HEAD
    "upDone": "{of}-ൽ {n} പൂർത്തിയായി",
    "draftSaved": "ഡ്രാഫ്റ്റ് സേവ് ചെയ്തു",
    "upNextPhotos": "അടുത്തത്: ഫോട്ടോകൾ ചേർക്കുക",
@@ -613,6 +854,29 @@
    "pgNextPlace": "അടുത്തത്: നിങ്ങളുടെ ഗ്രാമമോ നഗരമോ ചേർക്കുക.",
    "pgNextSocial": "അടുത്തത്: എല്ലാ സോഷ്യൽ അക്കൗണ്ടുകളും ബന്ധിപ്പിക്കുക, പുതിയ സൃഷ്ടി കൂടുതൽ പേരിലെത്തും.",
    "pgNextUpdate": "അടുത്തത്: ഫോളോവേഴ്സിന് ആദ്യ അപ്‌ഡേറ്റ് അയയ്ക്കുക."
+=======
+   "classes": "ക്ലാസുകൾ",
+   "clsOrganize": "ക്ലാസ് സംഘടിപ്പിക്കുക",
+   "clsMine": "എന്റെ ക്ലാസുകൾ",
+   "clsTeach": "നിങ്ങൾ എന്ത് പഠിപ്പിക്കും?",
+   "clsCity": "നഗരം",
+   "clsSeats": "സീറ്റുകൾ",
+   "clsFree": "സൗജന്യം",
+   "clsPaid": "പണമടച്ച്",
+   "clsPrice": "ഒരു സീറ്റിന്റെ വില (₹)",
+   "clsWindow": "ബുക്കിംഗ് തുറന്നിരിക്കുന്ന ദിവസങ്ങൾ",
+   "clsDays": "ദിവസം",
+   "clsSend": "പാഹുന് അയയ്ക്കുക",
+   "clsStep1": "നിങ്ങൾ നഗരം തിരഞ്ഞെടുക്കുക",
+   "clsStep2": "പാഹുൻ സ്ഥലം കണ്ടെത്തും",
+   "clsStep3": "പാഹുൻ പ്രചാരണം നടത്തും",
+   "clsStep4": "ആളുകൾ സീറ്റ് ബുക്ക് ചെയ്യും",
+   "clsAsked": "പാഹുന് അയച്ചു",
+   "clsVenue": "സ്ഥലം കിട്ടി",
+   "clsOpen": "സീറ്റുകൾ തുറന്നു",
+   "clsDone": "ക്ലാസ് കഴിഞ്ഞു",
+   "clsBooked": "ബുക്ക് ചെയ്തു"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "pa": {
@@ -649,6 +913,7 @@
    "account": "ਮਦਦ ਅਤੇ ਖਾਤਾ",
    "artisans": "ਕਾਰੀਗਰ",
    "updates": "ਭੇਜੇ ਅੱਪਡੇਟ",
+<<<<<<< HEAD
    "upDone": "{of} ਵਿੱਚੋਂ {n} ਪੂਰੇ",
    "draftSaved": "ਡਰਾਫ਼ਟ ਸੰਭਾਲਿਆ ਗਿਆ",
    "upNextPhotos": "ਅੱਗੇ: ਫ਼ੋਟੋਆਂ ਜੋੜੋ",
@@ -669,6 +934,29 @@
    "pgNextPlace": "ਅੱਗੇ: ਆਪਣਾ ਪਿੰਡ ਜਾਂ ਸ਼ਹਿਰ ਜੋੜੋ।",
    "pgNextSocial": "ਅੱਗੇ: ਆਪਣੇ ਸਾਰੇ ਸੋਸ਼ਲ ਖਾਤੇ ਜੋੜੋ, ਤਾਂ ਜੋ ਨਵਾਂ ਕੰਮ ਵੱਧ ਲੋਕਾਂ ਤੱਕ ਪਹੁੰਚੇ।",
    "pgNextUpdate": "ਅੱਗੇ: ਫ਼ਾਲੋਅਰਾਂ ਨੂੰ ਪਹਿਲਾ ਅੱਪਡੇਟ ਭੇਜੋ।"
+=======
+   "classes": "ਕਲਾਸਾਂ",
+   "clsOrganize": "ਕਲਾਸ ਆਯੋਜਿਤ ਕਰੋ",
+   "clsMine": "ਮੇਰੀਆਂ ਕਲਾਸਾਂ",
+   "clsTeach": "ਤੁਸੀਂ ਕੀ ਸਿਖਾਓਗੇ?",
+   "clsCity": "ਸ਼ਹਿਰ",
+   "clsSeats": "ਸੀਟਾਂ",
+   "clsFree": "ਮੁਫ਼ਤ",
+   "clsPaid": "ਭੁਗਤਾਨ ਵਾਲੀ",
+   "clsPrice": "ਪ੍ਰਤੀ ਸੀਟ ਕੀਮਤ (₹)",
+   "clsWindow": "ਬੁਕਿੰਗ ਕਿੰਨੇ ਦਿਨ ਖੁੱਲ੍ਹੀ",
+   "clsDays": "ਦਿਨ",
+   "clsSend": "ਪਾਹੁਨ ਨੂੰ ਭੇਜੋ",
+   "clsStep1": "ਤੁਸੀਂ ਸ਼ਹਿਰ ਚੁਣੋ",
+   "clsStep2": "ਪਾਹੁਨ ਥਾਂ ਲੱਭੇਗਾ",
+   "clsStep3": "ਪਾਹੁਨ ਪ੍ਰਚਾਰ ਕਰੇਗਾ",
+   "clsStep4": "ਲੋਕ ਸੀਟ ਬੁੱਕ ਕਰਨਗੇ",
+   "clsAsked": "ਪਾਹੁਨ ਨੂੰ ਭੇਜਿਆ",
+   "clsVenue": "ਥਾਂ ਮਿਲ ਗਈ",
+   "clsOpen": "ਸੀਟਾਂ ਖੁੱਲ੍ਹੀਆਂ",
+   "clsDone": "ਕਲਾਸ ਪੂਰੀ",
+   "clsBooked": "ਬੁੱਕ"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "as": {
@@ -705,6 +993,7 @@
    "account": "সহায় আৰু একাউণ্ট",
    "artisans": "শিল্পী",
    "updates": "পঠোৱা আপডেট",
+<<<<<<< HEAD
    "upDone": "{of}ৰ ভিতৰত {n} সম্পূৰ্ণ",
    "draftSaved": "খচৰা ছেভ হ'ল",
    "upNextPhotos": "পিছত: ফটো যোগ কৰক",
@@ -725,6 +1014,29 @@
    "pgNextPlace": "পিছত: আপোনাৰ গাঁও বা চহৰ যোগ কৰক।",
    "pgNextSocial": "পিছত: সকলো ছ'চিয়েল একাউণ্ট সংযোগ কৰক, যাতে নতুন কাম অধিক মানুহৰ ওচৰ পায়।",
    "pgNextUpdate": "পিছত: ফল'ৱাৰসকললৈ প্ৰথম আপডেট পঠিয়াওক।"
+=======
+   "classes": "শ্ৰেণী",
+   "clsOrganize": "শ্ৰেণী আয়োজন কৰক",
+   "clsMine": "মোৰ শ্ৰেণী",
+   "clsTeach": "আপুনি কি শিকাব?",
+   "clsCity": "চহৰ",
+   "clsSeats": "আসন",
+   "clsFree": "বিনামূলীয়া",
+   "clsPaid": "মাচুলযুক্ত",
+   "clsPrice": "প্ৰতি আসনৰ দাম (₹)",
+   "clsWindow": "বুকিং কিমান দিন খোলা",
+   "clsDays": "দিন",
+   "clsSend": "পাহুনলৈ পঠিয়াওক",
+   "clsStep1": "আপুনি চহৰ বাছক",
+   "clsStep2": "পাহুনে ঠাই বিচাৰিব",
+   "clsStep3": "পাহুনে প্ৰচাৰ কৰিব",
+   "clsStep4": "মানুহে আসন বুক কৰিব",
+   "clsAsked": "পাহুনলৈ পঠোৱা হ’ল",
+   "clsVenue": "ঠাই পোৱা গ’ল",
+   "clsOpen": "আসন খোলা",
+   "clsDone": "শ্ৰেণী শেষ",
+   "clsBooked": "বুক হৈছে"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "mai": {
@@ -761,6 +1073,7 @@
    "account": "मदति आ खाता",
    "artisans": "कारीगर",
    "updates": "पठाओल अपडेट",
+<<<<<<< HEAD
    "upDone": "{of} मे सँ {n} पूरा",
    "draftSaved": "ड्राफ्ट सहेजल गेल",
    "upNextPhotos": "आगू: फोटो जोड़ू",
@@ -781,6 +1094,29 @@
    "pgNextPlace": "आगू: अपन गाम वा शहर जोड़ू।",
    "pgNextSocial": "आगू: अपन सभ सोशल अकाउंट जोड़ू, जाहि सँ नव काज बेसी लोक धरि पहुँचय।",
    "pgNextUpdate": "आगू: फॉलोअर्स केँ पहिल अपडेट पठाउ।"
+=======
+   "classes": "कक्षा",
+   "clsOrganize": "कक्षा आयोजित करू",
+   "clsMine": "हमर कक्षा",
+   "clsTeach": "अहाँ की सिखाएब?",
+   "clsCity": "शहर",
+   "clsSeats": "सीट",
+   "clsFree": "मुफ्त",
+   "clsPaid": "सशुल्क",
+   "clsPrice": "प्रति सीट दाम (₹)",
+   "clsWindow": "बुकिंग कतेक दिन खुजल रहए",
+   "clsDays": "दिन",
+   "clsSend": "पहुन केँ पठाउ",
+   "clsStep1": "अहाँ शहर चुनू",
+   "clsStep2": "पहुन जगह ताकत",
+   "clsStep3": "पहुन प्रचार करत",
+   "clsStep4": "लोक सीट बुक करत",
+   "clsAsked": "पहुन केँ पठाओल गेल",
+   "clsVenue": "जगह भेटि गेल",
+   "clsOpen": "सीट खुजल अछि",
+   "clsDone": "कक्षा पूरा भेल",
+   "clsBooked": "बुक"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "kok": {
@@ -817,6 +1153,7 @@
    "account": "आदार आनी खातें",
    "artisans": "कारागीर",
    "updates": "धाडिल्ले अपडेट",
+<<<<<<< HEAD
    "upDone": "{of} पयकी {n} पुराय",
    "draftSaved": "मसुदो सांबाळ्ळो",
    "upNextPhotos": "फुडें: फोटो जोडात",
@@ -837,6 +1174,29 @@
    "pgNextPlace": "फुडें: तुमचें गांव वा शार जोडात.",
    "pgNextSocial": "फुडें: तुमचीं सगळीं सोशल खातीं जोडात, जाका लागून नवें काम चड लोकां मेरेन पावता.",
    "pgNextUpdate": "फुडें: फॉलोअर्सांक पयलें अपडेट धाडात."
+=======
+   "classes": "वर्ग",
+   "clsOrganize": "वर्ग आयोजीत करात",
+   "clsMine": "म्हजे वर्ग",
+   "clsTeach": "तुमी कितें शिकयतले?",
+   "clsCity": "शार",
+   "clsSeats": "सुवाती",
+   "clsFree": "फुकट",
+   "clsPaid": "पयशांनी",
+   "clsPrice": "दर सुवातेचें मोल (₹)",
+   "clsWindow": "बुकिंग कितले दीस उक्ते",
+   "clsDays": "दीस",
+   "clsSend": "पाहुनाक धाडात",
+   "clsStep1": "तुमी शार वेंचात",
+   "clsStep2": "पाहुन सुवात सोदतलो",
+   "clsStep3": "पाहुन प्रचार करतलो",
+   "clsStep4": "लोक सुवात बुक करतले",
+   "clsAsked": "पाहुनाक धाडलां",
+   "clsVenue": "सुवात मेळ्ळी",
+   "clsOpen": "सुवाती उक्त्यो",
+   "clsDone": "वर्ग पुराय",
+   "clsBooked": "बुक"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  },
  "ks": {
@@ -873,6 +1233,7 @@
    "account": "مدد تہٕ اکاؤنٹ",
    "artisans": "کاریگر",
    "updates": "سوزمٕتی اپڈیٹ",
+<<<<<<< HEAD
    "upDone": "{of} منٛز {n} مکمل",
    "draftSaved": "مسودہ محفوظ گوو",
    "upNextPhotos": "پَتہٕ: تصویرٕ ژارِو",
@@ -893,6 +1254,29 @@
    "pgNextPlace": "پَتہٕ: پنُن گام یا شہر ژارِو۔",
    "pgNextSocial": "پَتہٕ: پنٕنۍ سٲرۍ سوشل اکاؤنٹ جوڑِو، یِتھ نوو کام زیادٕ لُکن تام واتہِ۔",
    "pgNextUpdate": "پَتہٕ: فالوورن سوزِو گۄڈنیُک اپڈیٹ۔"
+=======
+   "classes": "کلاسہٕ",
+   "clsOrganize": "کلاس کرُن انتظام",
+   "clsMine": "میٲنۍ کلاسہٕ",
+   "clsTeach": "توٚہۍ کیاہ ہیچھنٲوِو؟",
+   "clsCity": "شہر",
+   "clsSeats": "سیٹہٕ",
+   "clsFree": "مُفت",
+   "clsPaid": "پیسن سٟتۍ",
+   "clsPrice": "فی سیٹ قیمت (₹)",
+   "clsWindow": "بُکنگ کٲژاہ دۅہ کھۅلہٕ",
+   "clsDays": "دۅہ",
+   "clsSend": "پاہُن سوزِو",
+   "clsStep1": "توٚہۍ ژارِو شہر",
+   "clsStep2": "پاہُن ژھانڈِ جاے",
+   "clsStep3": "پاہُن کٔرِ تشہیر",
+   "clsStep4": "لُکھ کرن سیٹ بُک",
+   "clsAsked": "پاہُن سوزنہٕ آمُت",
+   "clsVenue": "جاے لٔب",
+   "clsOpen": "سیٹہٕ کھۅلہٕ",
+   "clsDone": "کلاس مُکمل",
+   "clsBooked": "بُک"
+>>>>>>> 391520e (Offline classes: artisans organize, patrons book a seat)
   }
  }
 }

@@ -5,6 +5,7 @@ import type { Cause } from '@/data/crafts';
 import type { LangCode } from '@/i18n';
 import type { Currency } from '@/lib/money';
 import { SAMPLE_ARTISAN_ORDERS, type ArtisanOrder } from '@/data/sample';
+import { CLASSES, type OfflineClass } from '@/data/classes';
 import { config } from '@/services/config';
 
 export type Role = 'patron' | 'artisan';
@@ -53,6 +54,14 @@ type AppState = {
   patronOrders: PatronOrder[];
   artisanOrders: ArtisanOrder[];
   reserved: Record<string, boolean>;
+  /** Patron: seats booked per offline class. */
+  seats: Record<string, number>;
+  /** Patron: classes they attended and then chose to support the artisan after. */
+  becamePatron: Record<string, boolean>;
+  /** Artisan: offline classes they asked Pahun to organise, newest first. */
+  myClasses: OfflineClass[];
+  bookSeats: (classId: string, n: number) => void;
+  addMyClass: (c: OfflineClass) => void;
   reminders: Record<string, boolean>;
   subscribed: boolean;
   thanksSent: number;
@@ -88,7 +97,7 @@ type AppState = {
   addPatronOrder: (o: PatronOrder) => void;
   setPatronOrderStage: (id: string, stage: number, awb?: string) => void;
   setArtisanOrderStage: (id: string, stage: 0 | 1 | 2) => void;
-  flip: (k: 'reserved' | 'reminders', key: string) => boolean;
+  flip: (k: 'reserved' | 'reminders' | 'becamePatron', key: string) => boolean;
   set: (p: Partial<AppState>) => void;
 };
 
@@ -114,6 +123,14 @@ export const useApp = create<AppState>()(
       patronOrders: demo ? [{ id: 'PH-2041', items: ['tree'], gift: false, stage: 2, awb: 'IN829104', createdAt: Date.parse('2026-12-01') }] : [],
       artisanOrders: demo ? SAMPLE_ARTISAN_ORDERS : [],
       reserved: {},
+      seats: (demo ? { 'rameshwar-pune': 1 } : {}) as Record<string, number>,
+      becamePatron: {},
+      myClasses: demo ? CLASSES.filter((c) => c.by === 'ananya') : [],
+      bookSeats: (classId, n) => set((s) => {
+        const { [classId]: _old, ...rest } = s.seats;
+        return { seats: n > 0 ? { ...rest, [classId]: n } : rest };
+      }),
+      addMyClass: (c) => set((s) => ({ myClasses: [c, ...s.myClasses] })),
       reminders: {},
       subscribed: false,
       thanksSent: 0,

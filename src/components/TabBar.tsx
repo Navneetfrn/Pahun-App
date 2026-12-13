@@ -171,8 +171,8 @@ export function useGlobalNav() {
 
 /** Which tab an inner page belongs to, so it stays highlighted there. */
 function parentTab(path: string, role: string) {
-  const artisan: [RegExp, string][] = [[/^\/me\/(followers|requests|artisans|updates|notifications)/, 'followers'], [/^\/(me|sales|payouts)/, 'account'], [/^\/thanks/, 'followers']];
-  const patron: [RegExp, string][] = [[/^\/me\/notifications/, 'following'], [/^\/me/, 'settings'], [/^\/(craft|map|discover|product|artisan|cart)/, 'explore'], [/^\/network/, 'following']];
+  const artisan: [RegExp, string][] = [[/^\/me\/(followers|requests|artisans|updates|notifications)/, 'followers'], [/^\/(me|sales|payouts)/, 'account'], [/^\/thanks/, 'followers'], [/^\/class\//, 'fairs']];
+  const patron: [RegExp, string][] = [[/^\/me\/notifications/, 'following'], [/^\/me/, 'settings'], [/^\/(craft|map|discover|product|artisan|cart)/, 'explore'], [/^\/network/, 'following'], [/^\/class\//, 'melas']];
   return (role === 'patron' ? patron : artisan).find(([r]) => r.test(path))?.[1];
 }
 
