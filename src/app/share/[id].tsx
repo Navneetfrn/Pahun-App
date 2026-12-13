@@ -10,6 +10,7 @@ import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { ARTISANS, PRODUCTS, craftById } from '@/data/sample';
 import { WEB_DOMAIN, artisanLink, shareText } from '@/lib/links';
+import { recordShare } from '@/services/titles';
 import { border, colors, fonts, imageHeight, radius, size, space } from '@/theme';
 
 /** Patrons share an artisan's story card and their link pahun.in/<slug>. */
@@ -24,7 +25,6 @@ export default function ShareScreen() {
   const open = async (link: string, fallback?: string) => {
     try {
       await Linking.openURL(link);
-      toast('+150 reach points');
     } catch {
       if (fallback) await Linking.openURL(fallback);
     }
@@ -61,7 +61,7 @@ export default function ShareScreen() {
         <Heading text="Share to" />
         <Grid>
           {plats.map(([i, l, fn]) => (
-            <Half key={l}><Card row onPress={fn}><Icon name={i} /><T v="headline">{l}</T></Card></Half>
+            <Half key={l}><Card row onPress={() => { recordShare(`artisan:${a.id}`); fn(); }}><Icon name={i} /><T v="headline">{l}</T></Card></Half>
           ))}
         </Grid>
       </Body>

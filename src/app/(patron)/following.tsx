@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { NotifButton } from '@/components/common';
 import { MyAvatar } from '@/components/MyAvatar';
+import { TitleNudge, useMyTitle } from '@/components/TitleNudge';
 import { ASK_KINDS, openAsk } from '@/components/AskSheet';
 import { ImpactChart } from '@/components/ImpactChart';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
@@ -49,6 +50,7 @@ export default function MyNetwork() {
   const toggleConnection = useApp((s) => s.toggleConnection);
   const asks = useApp((s) => s.asks);
   const [tab, setTab] = useState(0);
+  const title = useMyTitle();
   const demo = config.demoMode;
   // Sample patrons and reach numbers belong to the demo; a real account sees only its own.
   const others = demo ? PATRONS.filter((p) => p.name !== name) : [];
@@ -70,9 +72,10 @@ export default function MyNetwork() {
           <MyAvatar size="xl" />
           <Col gap="xxs" style={st.grow}>
             <T v="title1">{name}</T>
-            <Pill text={demo ? 'Heritage guardian' : 'Patron'} icon="award" />
+            <Pill text={title.title} icon="award" />
           </Col>
         </Row>
+        <TitleNudge title={title} shareId={followed[0]?.id} />
         <Card tone="tint">
           <Heading text="Today, we are the patrons" v="headline" info={INFO.patronage} />
           <T v="subhead" tone="mute">Keep crafts alive, together</T>
