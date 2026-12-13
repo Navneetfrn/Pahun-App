@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 import { Alert, Linking, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
@@ -29,7 +29,7 @@ function LanguageSheet() {
   );
 }
 /** Credits the open licences ask for (map boundaries, craft photos), kept here so screens stay clean. */
-function openCredits() {
+export function openCredits() {
   openSheet(
     <>
       <T v="title3">Credits</T>
@@ -65,8 +65,31 @@ function CurrencySheet() {
   );
 }
 
-/** Settings for both sides. The artisan Profile passes `intro` (their artisan profile) to show above the settings. */
-export function SettingsScreen({ intro }: { intro?: ReactNode } = {}) {
+export async function signOutAndLeave() {
+  await signOutRemote();
+  useApp.getState().signOut();
+  router.replace('/welcome');
+}
+/** Both stores require that users can delete their account from inside the app. */
+export function confirmDeleteAccount() {
+  Alert.alert('Delete your account?', 'Your profile and saved details are removed. Open orders finish first.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: async () => {
+      try { await deleteAccount(); useApp.getState().signOut(); router.replace('/welcome'); toast('Your account is deleted'); }
+      catch (e) { toast((e as Error).message); }
+    } },
+  ]);
+}
+/** Demo only: flip between the patron and artisan apps. */
+export function switchDemoView() {
+  useApp.getState().switchRole();
+  const role = useApp.getState().role;
+  router.replace(role === 'patron' ? '/explore' : '/followers');
+  toast(`Now viewing as ${role}`);
+}
+
+/** Patron Profile (settings). The artisan Profile is ArtisanProfile. */
+export function SettingsScreen() {
   const st0 = useApp();
   const t = useT();
   const pat = st0.role === 'patron';
@@ -80,42 +103,23 @@ export function SettingsScreen({ intro }: { intro?: ReactNode } = {}) {
   const tg = (k: ToggleKey, l: string, last?: boolean) => <ListRow title={l} last={last} right={<Toggle label={l} value={st0.toggles[k]} onChange={() => st0.toggle(k)} />} />;
   const soc = (k: ToggleKey, i: IconName, l: string, last?: boolean) => <ListRow icon={i} title={l} last={last} right={<Toggle label={l} value={st0.toggles[k]} onChange={() => st0.toggle(k)} />} />;
 
-  const logout = async () => {
-    await signOutRemote();
-    st0.signOut();
-    router.replace('/welcome');
-  };
-  // Both stores require that users can delete their account from inside the app.
-  const confirmDelete = () =>
-    Alert.alert('Delete your account?', 'Your profile and saved details are removed. Open orders finish first.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: async () => {
-        try { await deleteAccount(); st0.signOut(); router.replace('/welcome'); toast('Your account is deleted'); }
-        catch (e) { toast((e as Error).message); }
-      } },
-    ]);
-  const switchView = () => {
-    st0.switchRole();
-    const role = useApp.getState().role;
-    router.replace(role === 'patron' ? '/explore' : '/followers');
-    toast(`Now viewing as ${role}`);
-  };
+  const logout = signOutAndLeave;
+  const confirmDelete = confirmDeleteAccount;
+  const switchView = switchDemoView;
 
   return (
     <Screen>
       <Header back={false} title={pat ? 'Profile' : t('profile')} right={pat ? undefined : <LangChip />} />
       <Body>
-        {intro ?? (
-          <Card row onPress={config.demoMode ? soon('Edit profile') : () => openSheet(<ProfileSheet />)}>
-            {/* Sample photos belong to the demo; real people get their initials until photo upload arrives. */}
-            <MyAvatar size="lg" camera={!config.demoMode} />
-            <Col gap="xxs" style={st.grow}>
-              <T v="headline">{st0.displayName || 'Add your name'}</T>
-              <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}{config.demoMode ? '' : ' · Edit profile'}</T>
-            </Col>
-            <Icon name="right" size={size.iconSm} color={colors.mute} />
-          </Card>
-        )}
+        <Card row onPress={config.demoMode ? soon('Edit profile') : () => openSheet(<ProfileSheet />)}>
+          {/* Sample photos belong to the demo; real people get their initials until photo upload arrives. */}
+          <MyAvatar size="lg" camera={!config.demoMode} />
+          <Col gap="xxs" style={st.grow}>
+            <T v="headline">{st0.displayName || 'Add your name'}</T>
+            <T v="subhead" tone="mute">{pat ? 'Patron' : 'Artisan'}{config.demoMode ? '' : ' · Edit profile'}</T>
+          </Col>
+          <Icon name="right" size={size.iconSm} color={colors.mute} />
+        </Card>
 
         <Heading text="Social accounts" info={INFO.share} />
         <List>
