@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Image as SvgImage, Path, Pattern, Rect, Text as SvgText } from 'react-native-svg';
 import { router } from 'expo-router';
@@ -213,11 +213,18 @@ function Popped({ s, k, info, count, onPress }: { s: MapState; k: number; info?:
 
 const STEP = size.hCard + space.md;
 
+/** Copies of the state list laid end to end, so the carousel never runs out on either side. */
+const LAPS = 3;
+/** Idle carousel moves on by one state this often (ms) until someone picks a state. */
+const DRIFT_MS = 3500;
+
 /**
- * The state carousel. Cards sit on a gentle curve: the one in the middle is full size and faces you;
- * the rest turn away in 3D, shrink, fade and dip as they move off, like the rim of a wheel. When a state is chosen (on the
- * map or here) the strip travels to it, passing every state on the way, like a train pulling in,
- * rather than jumping. Longer trips take a little longer.
+ * The state carousel, a closed circle. Cards sit on a gentle curve: the one in the middle is full
+ * size and faces you; the rest turn away in 3D, shrink, fade and dip as they move off, like the rim
+ * of a wheel. The list repeats on both sides and quietly re-centres when it stops, so swiping either
+ * way always comes back round (past Bihar and on) with no empty space at the ends. Until a state is
+ * picked it drifts on by itself, one state at a time. When a state is chosen (on the map or here) the
+ * strip travels the shorter way round to it, like a train pulling in, rather than jumping.
  */
 function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Record<string, StateInfo>; sel: string | null; onPick: (n: string) => void }) {
   const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -225,28 +232,69 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
   const [ride] = useState(() => new Animated.Value(0));
   const [viewW, setViewW] = useState(0);
   const at = useRef(0);
+  const busy = useRef(false); // a finger is on it, or it is travelling
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const n = names.length;
+  const lap = n * STEP;
+  const ring = useMemo(() => Array.from({ length: LAPS }, (_, k) => names.map((name, i) => ({ name, i: k * n + i }))).flat(), [names, n]);
+
+  // Back into the middle copy, without any visible movement (the copies look the same).
+  const recentre = useCallback(() => {
+    if (!lap) return;
+    const v = at.current;
+    const to = v < lap * 0.5 ? v + lap : v >= lap * 1.5 ? v - lap : v;
+    if (to !== v) { at.current = to; ref.current?.scrollTo({ x: to, animated: false }); }
+  }, [lap]);
+
+  const travel = useCallback((target: number, ms?: number) => {
+    busy.current = true;
+    ride.stopAnimation();
+    ride.setValue(at.current);
+    const dist = Math.abs(target - at.current);
+    Animated.timing(ride, {
+      toValue: target,
+      duration: ms ?? Math.min(1800, Math.max(500, 350 + dist * 0.45)),
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: false,
+    }).start(() => { busy.current = false; recentre(); });
+  }, [ride, recentre]);
 
   useEffect(() => {
     const id = ride.addListener(({ value }) => ref.current?.scrollTo({ x: value, animated: false }));
-    const id2 = x.addListener(({ value }) => { at.current = value; });
-    return () => { ride.removeListener(id); x.removeListener(id2); };
-  }, [ride, x]);
+    const id2 = x.addListener(({ value }) => {
+      at.current = value;
+      // Once it comes to rest, slip back to the middle copy.
+      if (settle.current) clearTimeout(settle.current);
+      settle.current = setTimeout(() => { if (!busy.current) recentre(); }, 180);
+    });
+    return () => { ride.removeListener(id); x.removeListener(id2); if (settle.current) clearTimeout(settle.current); };
+  }, [ride, x, recentre]);
 
+  // Start in the middle copy.
+  useEffect(() => {
+    if (!viewW || !lap) return;
+    at.current = lap;
+    ref.current?.scrollTo({ x: lap, animated: false });
+  }, [viewW, lap]);
+
+  // Travel the shorter way round to the chosen state.
   useEffect(() => {
     if (!sel || !viewW) return;
     const i = names.indexOf(sel);
     if (i < 0) return;
-    const target = i * STEP;
-    const dist = Math.abs(target - at.current);
-    ride.stopAnimation();
-    ride.setValue(at.current);
-    Animated.timing(ride, {
-      toValue: target,
-      duration: Math.min(1800, Math.max(500, 350 + dist * 0.45)),
-      easing: Easing.inOut(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
-  }, [sel, viewW, names, ride]);
+    const spots = Array.from({ length: LAPS }, (_, k) => (k * n + i) * STEP);
+    travel(spots.reduce((best, p) => (Math.abs(p - at.current) < Math.abs(best - at.current) ? p : best)));
+  }, [sel, viewW, names, n, travel]);
+
+  // Keep the circle turning while nothing is picked.
+  useEffect(() => {
+    if (sel || !viewW || !lap) return;
+    const t = setInterval(() => {
+      if (busy.current) return;
+      travel((Math.round(at.current / STEP) + 1) * STEP, 700);
+    }, DRIFT_MS);
+    return () => clearInterval(t);
+  }, [sel, viewW, lap, travel]);
 
   return (
     <Animated.ScrollView
@@ -256,11 +304,14 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
       style={st.wheel}
       contentContainerStyle={[st.wheelInner, { paddingHorizontal: Math.max(size.screenPad, (viewW - size.hCard) / 2) }]}
       onLayout={(e) => setViewW(e.nativeEvent.layout.width)}
-      onScrollBeginDrag={() => ride.stopAnimation()}
+      onScrollBeginDrag={() => { ride.stopAnimation(); busy.current = true; }}
+      onScrollEndDrag={() => { busy.current = false; }}
+      snapToInterval={STEP}
+      decelerationRate="fast"
       scrollEventThrottle={16}
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { x } } }], { useNativeDriver: false })}
     >
-      {names.map((n, i) => {
+      {ring.map(({ name, i }) => {
         // Scroll position at which this card sits in the middle (the strip is padded so every card can).
         const mid = i * STEP;
         const range = [mid - 2 * STEP, mid - STEP, mid, mid + STEP, mid + 2 * STEP];
@@ -270,8 +321,8 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
         // Side cards turn their face toward the middle, like pages of a book being flipped.
         const turn = x.interpolate({ inputRange: range, outputRange: ['30deg', '20deg', '0deg', '-20deg', '-30deg'], extrapolate: 'clamp' });
         return (
-          <Animated.View key={n} style={[st.wheelItem, { opacity: fade, transform: [{ perspective: 700 }, { translateY: dip }, { rotateY: turn }, { scale }] }]}>
-            <StateCard name={n} info={info[n]} on={sel === n} onPress={() => onPick(n)} />
+          <Animated.View key={i} style={[st.wheelItem, { opacity: fade, transform: [{ perspective: 700 }, { translateY: dip }, { rotateY: turn }, { scale }] }]}>
+            <StateCard name={name} info={info[name]} on={sel === name} onPress={() => onPick(name)} />
           </Animated.View>
         );
       })}
