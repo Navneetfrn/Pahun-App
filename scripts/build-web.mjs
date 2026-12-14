@@ -63,6 +63,8 @@ cpSync(join(root, 'content'), join(out, 'content'), { recursive: true });
 
 // ---- icons + manifest -------------------------------------------------------
 cpSync(join(root, 'assets/icon.png'), join(out, 'icon-1024.png'));
+// Favicons, home-screen icons and the link-preview picture from the Pahun logo kit.
+cpSync(join(root, 'assets/web'), out, { recursive: true });
 cpSync(join(root, 'assets/brand/logo.png'), join(out, 'logo.png'));
 writeFileSync(
   join(out, 'manifest.webmanifest'),
@@ -77,7 +79,12 @@ writeFileSync(
       orientation: 'portrait',
       background_color: '#EFECE4',
       theme_color: '#F7F5F0',
-      icons: [{ src: `${base}/icon-1024.png`, sizes: '1024x1024', type: 'image/png', purpose: 'any' }],
+      icons: [
+        { src: `${base}/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: `${base}/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: `${base}/icon-maskable-192.png`, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+        { src: `${base}/icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
     },
     null,
     2,
@@ -117,10 +124,10 @@ html = html
     <meta property="og:title" content="Pahun · Indian crafts, straight from the artisan" />
     <meta property="og:description" content="Discover crafts, follow makers and buy straight from the artisan." />
     <meta property="og:url" content="https://pahun.in${base}/" />
-    <meta property="og:image" content="https://pahun.in${base}/icon-1024.png" />
-    <meta property="og:image:width" content="1024" />
-    <meta property="og:image:height" content="1024" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://pahun.in${base}/og-image-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <style id="pahun-polish-css">
       /* Nothing scrolls sideways; the app fills the visible screen as phone toolbars show and hide. */
       html, body { overflow-x: hidden; }
@@ -130,7 +137,9 @@ html = html
         outline: 3px solid #B83A24 !important; outline-offset: 2px; }
     </style>
     <link rel="manifest" href="${base}/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="${base}/icon-1024.png" />
+    <link rel="apple-touch-icon" href="${base}/apple-touch-icon.png" />
+    <link rel="icon" href="${base}/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="${base}/favicon.ico" sizes="any" />
     <style id="pahun-frame-css">${FRAME_CSS()}</style>
     <script>${UPDATE_CHECK(RELEASE, base)}</script>
   </head>`,
