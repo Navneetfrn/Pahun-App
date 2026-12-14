@@ -12,8 +12,9 @@ import { ARTISANS } from '@/data/sample';
 import { useT } from '@/i18n';
 import { setFollow } from '@/services/notifications';
 import { useApp } from '@/store/app';
+import { fmtInr } from '@/lib/format';
 
-const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+const rupees = fmtInr;
 
 /** Choose how many seats, then confirm. Payment for paid seats is created on the server. */
 function BookSheet({ c, first }: { c: OfflineClass; first: string }) {

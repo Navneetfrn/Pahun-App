@@ -126,7 +126,7 @@ html = html
       html, body { overflow-x: hidden; }
       @supports (height: 100dvh) { html:not(.pahun-desktop) body, html:not(.pahun-desktop) #root { height: 100dvh; } }
       /* Keep a visible focus ring for keyboard and switch users. */
-      [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="link"]:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="link"]:focus-visible, [role="checkbox"]:focus-visible, [role="switch"]:focus-visible, [tabindex]:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
         outline: 3px solid #B83A24 !important; outline-offset: 2px; }
     </style>
     <link rel="manifest" href="${base}/manifest.webmanifest" />
@@ -237,10 +237,16 @@ if (!/^${baseUrl.replace(/\//g, '\\/')}(\\/|$)/.test(location.pathname)) {
   if (short) location.replace('${baseUrl}/s/' + short[1]);
   else if (slug) location.replace('${baseUrl}/' + slug[1] + location.search);
   else document.addEventListener('DOMContentLoaded', function () {
-    document.title = 'Page not found \u00b7 Pahun';
-    document.body.innerHTML = '<div style="font:16px/1.5 system-ui,sans-serif;text-align:center;padding:80px 24px;color:#26221E;background:#F7F5F0;height:100%;box-sizing:border-box">' +
-      '<h1 style="font-weight:600;margin:0 0 8px">Page not found</h1><p style="margin:0 0 20px">This page isn\u2019t on pahun.in.</p>' +
-      '<a href="/" style="color:#B83A24;font-weight:600;text-decoration:none">Go to the home page</a></div>';
+    document.title = 'Page not found | Pahun';
+    document.body.style.overflow = 'auto';
+    var a = 'display:inline-block;margin:6px;padding:12px 20px;border-radius:999px;font-weight:600;text-decoration:none;';
+    document.body.innerHTML = '<main style="font:17px/1.55 Inter,system-ui,sans-serif;text-align:center;padding:64px 24px;color:#26221E;background:#F7F5F0;min-height:100%;box-sizing:border-box">' +
+      '<img src="/img/logo.png" alt="Pahun" width="101" height="54" style="margin:0 auto 28px;display:block">' +
+      '<h1 style="font:600 30px/1.2 Fraunces,Georgia,serif;margin:0 0 10px">We couldn&rsquo;t find that page</h1>' +
+      '<p style="margin:0 auto 24px;max-width:440px">The link may be old or mistyped. If someone sent you a link to an artisan, check the spelling, or find them in the app.</p>' +
+      '<p style="margin:0 0 28px"><a href="/" style="' + a + 'background:#B83A24;color:#F7F5F0">Go to the home page</a>' +
+      '<a href="/app/" style="' + a + 'border:1.5px solid #B83A24;color:#B83A24">Open the app</a></p>' +
+      '<p style="margin:0;font-size:15px"><a href="/crafts.html" style="color:#B83A24">Explore crafts</a> &middot; <a href="/safety.html" style="color:#B83A24">Stay safe from scams</a> &middot; <a href="mailto:support@pahun.in" style="color:#B83A24">support@pahun.in</a></p></main>';
   });
 }`;
 }

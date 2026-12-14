@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { openAddArtisan } from '@/components/AddArtisan';
 import { ArtisanRow, CartButton, craftImage, statusKind } from '@/components/common';
@@ -10,6 +10,8 @@ import { craftById, useCatalogue } from '@/data/crafts';
 import { findArtisans } from '@/data/tags';
 import { contentUri, loadCraft, type CraftDetail } from '@/services/content';
 import { colors, imageHeight, radius } from '@/theme';
+import { LoadError, Loading } from '@/components/LoadState';
+import { NetworkError } from '@/services/api';
 
 /**
  * One craft. The index line (name, state, status) is bundled; the story, steps, sources and
@@ -20,11 +22,13 @@ export default function CraftScreen() {
   useCatalogue((s) => s.version); // a craft published after launch appears once the list loads
   const c = craftById(id);
   const [d, setD] = useState<CraftDetail | null | undefined>(undefined);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     let live = true;
-    if (c) loadCraft(c.id).then((x) => live && setD(x));
+    if (c) loadCraft(c.id).then((x) => live && setD(x)).catch(() => live && setD(null));
     return () => { live = false; };
-  }, [c]);
+  }, [c, tries]);
+  const retry = () => { setD(undefined); setTries((n) => n + 1); };
   if (!c) return <Screen><Header title="Not found" /></Screen>;
 
   const arts = findArtisans({ craft: c.id });
@@ -49,7 +53,7 @@ export default function CraftScreen() {
 
         <Heading text="About the craft" info={INFO.craftContent} />
         {d === undefined ? (
-          <Card center><ActivityIndicator color={colors.red} /></Card>
+          <Loading />
         ) : d ? (
           <List>
             <Fold title="The story" icon="book" open><T v="body">{d.story}</T></Fold>
@@ -70,7 +74,7 @@ export default function CraftScreen() {
             </Fold>
           </List>
         ) : (
-          <Card tone="panel"><T v="subhead" tone="mute">Story not available offline</T></Card>
+          <LoadError error={new NetworkError()} onRetry={retry} />
         )}
 
         <Heading text="Artisans to support" info={INFO.tags} />

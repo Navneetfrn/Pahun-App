@@ -19,6 +19,8 @@ import { Icon } from './Icon';
 import { openStallMap } from './MelaParts';
 import { closeSheet, openSheet, toast } from './overlay';
 import { Button, Card, Chip, Col, Field, Heading, IconButton, ListRow, Pill, Row, Segmented, T, Thumb, Toggle } from './ui';
+import { LoadError } from './LoadState';
+import { fmtDateTime, fmtWeekday } from '@/lib/format';
 
 export const melaImg = (m: Mela) => (m.image.startsWith('https://') ? { uri: m.image } : IMG[(m.image in IMG ? m.image : 'm1') as ImgKey]);
 
@@ -45,8 +47,7 @@ export function MelaCard({ m }: { m: Mela }) {
 }
 
 /* ---------- city meets ---------- */
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const when = (iso: string) => fmtDateTime(iso);
 
 export function MeetCard({ m, onChange }: { m: CityMeet; onChange: (m: CityMeet) => void }) {
   const [busy, setBusy] = useState(false);
@@ -112,9 +113,11 @@ const sampleArtisans = (): ArtisanPick[] => Object.values(ARTISANS).map((a) => (
 function ArtisanPicker({ value, onPick }: { value?: ArtisanPick; onPick: (a?: ArtisanPick) => void }) {
   const [all, setAll] = useState<ArtisanPick[] | null>(config.demoMode ? sampleArtisans() : null);
   const [q, setQ] = useState('');
+  const [failed, setFailed] = useState<unknown>(null);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
-    if (!config.demoMode) listArtisans().then(setAll).catch(() => setAll([]));
-  }, []);
+    if (!config.demoMode) listArtisans().then(setAll).catch((e) => setFailed(e ?? 'error'));
+  }, [tries]);
   const hits = useMemo(() => {
     const n = q.trim().toLowerCase();
     return (all ?? []).filter((a) => !n || `${a.name} ${a.craft} ${a.state}`.toLowerCase().includes(n)).slice(0, 5);
@@ -125,7 +128,7 @@ function ArtisanPicker({ value, onPick }: { value?: ArtisanPick; onPick: (a?: Ar
   return (
     <Col gap="xs">
       <Field label="Artisan" value={q} onChangeText={setQ} placeholder="Name or craft, like Madhubani" />
-      {all === null ? <ActivityIndicator color={colors.red} /> : hits.map((a, i) => (
+      {failed ? <LoadError error={failed} onRetry={() => { setFailed(null); setTries((n) => n + 1); }} /> : all === null ? <ActivityIndicator color={colors.red} /> : hits.map((a, i) => (
         <ListRow key={a.id} icon="user" title={a.name} sub={[a.craft, a.state].filter(Boolean).join(' · ')} last={i === hits.length - 1} onPress={() => onPick(a)} chevron />
       ))}
     </Col>
@@ -188,7 +191,7 @@ function OrganiseMeet({ city, onDone }: { city: string; onDone: (m: CityMeet) =>
       <Field label="Name of the meet" value={title} onChangeText={setTitle} placeholder="Madhubani evening" maxLength={60} />
       <Heading text="Day" v="headline" />
       <Row wrap gap="sm">
-        {days.map((d, i) => <Chip key={d.toISOString()} text={d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} on={i === day} onPress={() => setDay(i)} />)}
+        {days.map((d, i) => <Chip key={d.toISOString()} text={fmtWeekday(d)} on={i === day} onPress={() => setDay(i)} />)}
       </Row>
       <Row wrap gap="sm">{TIMES.map(([l], i) => <Chip key={l} text={l} on={i === time} onPress={() => setTime(i)} />)}</Row>
       <Field label="Place" value={venue} onChangeText={setVenue} placeholder="A café, park or someone’s home" maxLength={120} />

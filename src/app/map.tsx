@@ -10,6 +10,7 @@ import { INDIA_MAP, MAP_STATES, type MapState } from '@/data/indiaMap';
 import { ARTISANS, PRODUCTS, type Artisan } from '@/data/sample';
 import { IMG } from '@/data/images';
 import { colors, fonts, imageHeight, mapColors, radius, size, space } from '@/theme';
+import { dur, useReduceMotion } from '@/lib/motion';
 
 const followers = (a: Artisan) => {
   const m = /([\d.]+)\s*([km]?)/i.exec(a.followers);
@@ -146,7 +147,7 @@ export default function CraftMap() {
     setCraft(null);
     pop.setValue(0);
     if (name !== sel) {
-      Animated.timing(pop, { toValue: 1, duration: 320, easing: Easing.out(Easing.back(2)), useNativeDriver: false }).start();
+      Animated.timing(pop, { toValue: 1, duration: dur(320), easing: Easing.out(Easing.back(2)), useNativeDriver: false }).start();
       setTimeout(() => scroll.current?.scrollTo({ y: mapH * 0.55, animated: true }), 350);
     }
   };
@@ -234,6 +235,7 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
   const at = useRef(0);
   const busy = useRef(false); // a finger is on it, or it is travelling
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const still = useReduceMotion();
   const n = names.length;
   const lap = n * STEP;
   const ring = useMemo(() => Array.from({ length: LAPS }, (_, k) => names.map((name, i) => ({ name, i: k * n + i }))).flat(), [names, n]);
@@ -253,7 +255,7 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
     const dist = Math.abs(target - at.current);
     Animated.timing(ride, {
       toValue: target,
-      duration: ms ?? Math.min(1800, Math.max(500, 350 + dist * 0.45)),
+      duration: dur(ms ?? Math.min(1800, Math.max(500, 350 + dist * 0.45))),
       easing: Easing.inOut(Easing.cubic),
       useNativeDriver: false,
     }).start(() => { busy.current = false; recentre(); });
@@ -286,15 +288,15 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
     travel(spots.reduce((best, p) => (Math.abs(p - at.current) < Math.abs(best - at.current) ? p : best)));
   }, [sel, viewW, names, n, travel]);
 
-  // Keep the circle turning while nothing is picked.
+  // Keep the circle turning while nothing is picked (not when motion is reduced).
   useEffect(() => {
-    if (sel || !viewW || !lap) return;
+    if (still || sel || !viewW || !lap) return;
     const t = setInterval(() => {
       if (busy.current) return;
       travel((Math.round(at.current / STEP) + 1) * STEP, 700);
     }, DRIFT_MS);
     return () => clearInterval(t);
-  }, [sel, viewW, lap, travel]);
+  }, [still, sel, viewW, lap, travel]);
 
   return (
     <Animated.ScrollView

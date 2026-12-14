@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Alert, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { INFO } from '@/data/copy';
@@ -8,6 +8,7 @@ import { IMG } from '@/data/images';
 import { LANGS } from '@/i18n';
 import { deleteAccount, loadMyProfile, signOutRemote } from '@/services/auth';
 import { config } from '@/services/config';
+import { confirmAction } from '@/lib/confirm';
 import { useApp } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
@@ -54,20 +55,22 @@ export function LangChip() {
 }
 
 
-export async function signOutAndLeave() {
+async function signOutNow() {
   await signOutRemote();
   useApp.getState().signOut();
   router.replace('/welcome');
 }
+
+/** Asks first: signing out by mistake means waiting for a new code to get back in. */
+export function signOutAndLeave() {
+  confirmAction('Log out?', 'You will need a new code to sign in again.', 'Log out', () => { signOutNow().catch(() => null); });
+}
 /** Both stores require that users can delete their account from inside the app. */
 export function confirmDeleteAccount() {
-  Alert.alert('Delete your account?', 'Your profile and saved details are removed. Open orders finish first.', [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Delete', style: 'destructive', onPress: async () => {
-      try { await deleteAccount(); useApp.getState().signOut(); router.replace('/welcome'); toast('Your account is deleted'); }
-      catch (e) { toast((e as Error).message); }
-    } },
-  ]);
+  confirmAction('Delete your account?', 'Your profile and saved details are removed. Open orders finish first.', 'Delete', async () => {
+    try { await deleteAccount(); useApp.getState().signOut(); router.replace('/welcome'); toast('Your account is deleted'); }
+    catch (e) { toast((e as Error).message); }
+  });
 }
 
 

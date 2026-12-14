@@ -10,6 +10,7 @@ import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { useT } from '@/i18n';
 import { dualPrice } from '@/lib/money';
+import { cleanPhotoDataUrl } from '@/lib/photos';
 import { config } from '@/services/config';
 import { slugify, submitForReview } from '@/services/submissions';
 import { useApp } from '@/store/app';
@@ -43,8 +44,8 @@ export default function Upload() {
   const pick = async (camera: boolean) => {
     const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return toast('Allow access in Settings');
-    // Photos come as base64 so they can be sent to the review queue in one request.
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7, base64: true, allowsMultipleSelection: !camera, selectionLimit: 10 };
+    // No EXIF from the picker; before sending, each photo is saved afresh without its location (lib/photos).
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8, exif: false, allowsMultipleSelection: !camera, selectionLimit: 10 };
     const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     if (!r.canceled) setMedia((m) => [...m, ...r.assets].slice(0, 10));
   };
@@ -55,7 +56,8 @@ export default function Upload() {
     setSending(true);
     try {
       if (config.supabaseUrl) {
-        const photos = media.filter((a) => a.base64).map((a) => `data:${a.mimeType === 'image/png' ? 'image/png' : 'image/jpeg'};base64,${a.base64}`);
+        // Sent as clean JPEGs: no GPS location or other hidden photo details.
+        const photos = await Promise.all(media.map((a) => cleanPhotoDataUrl(a.uri, a)));
         await submitForReview({ artisanId: slugify(name), artisanName: name, lang, title: title.trim(), story: story.trim(), price: pr, mode: mode ? 'Made to order' : 'Ready to ship', tell, photos });
       }
       toast(tell ? 'Sent for review · followers are told when it’s live' : 'Sent for review');

@@ -7,6 +7,7 @@ import { useApp } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
 import { Card, Col, Pill, Row, T, Thumb } from './ui';
+import { fmtInr } from '@/lib/format';
 
 /** A thin bar that fills as seats are booked. Red only once few seats remain. */
 export function SeatMeter({ c, mine = 0 }: { c: Pick<OfflineClass, 'seats' | 'booked'>; mine?: number }) {
@@ -34,7 +35,7 @@ export function ClassCard({ c }: { c: OfflineClass }) {
       <Col gap="xxs" style={st.grow}>
         <T v="headline" numberOfLines={2}>{c.title}</T>
         <T v="subhead" tone="mute" numberOfLines={1}>{a?.name} · {c.city}</T>
-        <T v="subhead" tone="mute" numberOfLines={1}>{c.when} · {c.inr ? `₹${c.inr.toLocaleString('en-IN')}` : 'Free'}</T>
+        <T v="subhead" tone="mute" numberOfLines={1}>{c.when} · {c.inr ? fmtInr(c.inr) : 'Free'}</T>
         <Row gap="xs" wrap>
           {mine > 0 ? <Pill text={over ? 'You attended' : 'Seat booked'} icon="check" kind="solid" /> : !over && <Pill text={seatsLine(c)} kind={c.seats - c.booked <= c.seats / 3 ? 'tint' : 'panel'} />}
         </Row>

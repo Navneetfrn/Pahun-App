@@ -29,6 +29,7 @@ import { border, colors, fonts, grid, imageHeight, maxFontScale, motion, radius,
 import { Icon, type IconName } from './Icon';
 import { useGlobalNav } from './TabBar';
 import { openSheet } from './overlay';
+import { dur } from '@/lib/motion';
 
 /* ================= text ================= */
 type Tone = 'ink' | 'mute' | 'red' | 'onRed';
@@ -185,7 +186,7 @@ export function IconButton({ name, label, onPress, badge, color = colors.ink, se
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     swap.setValue(0);
-    Animated.timing(swap, { toValue: 1, duration: motion.base, easing: Easing.out(Easing.back(1.6)), useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(swap, { toValue: 1, duration: dur(motion.base), easing: Easing.out(Easing.back(1.6)), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [name, color, selected, swap]);
   const anim = { opacity: swap.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }), transform: [{ scale: swap.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] };
   return (
@@ -293,6 +294,16 @@ export function ListRow({ icon, img, title, sub, right, onPress, chevron, last, 
   );
 }
 
+/** A tick box with its label. Starts unticked; the whole row is the touch target. */
+export function CheckBox({ value, onChange, children, label }: { value: boolean; onChange: (v: boolean) => void; children: ReactNode; label: string }) {
+  return (
+    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={st.check}>
+      <View style={[st.box, value && st.boxOn]}>{value && <Icon name="check" size={size.iconSm} color={colors.onRed} />}</View>
+      <View style={st.grow}>{children}</View>
+    </Pressable>
+  );
+}
+
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   return <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.red, false: colors.line }} thumbColor={colors.bg} ios_backgroundColor={colors.line} {...webThumb} />;
 }
@@ -391,6 +402,9 @@ export function Stat({ value, label, icon, onPress }: { value: string; label: st
 
 /* ================= styles ================= */
 const st = StyleSheet.create({
+  check: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minHeight: size.touch, paddingVertical: space.xs },
+  box: { width: size.iconSm + space.md, height: size.iconSm + space.md, borderRadius: radius.sm, borderWidth: border.selected, borderColor: colors.mute, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
+  boxOn: { backgroundColor: colors.red, borderColor: colors.red },
   center: { textAlign: 'center' },
   semibold: { fontFamily: fonts.semibold },
   grow: { flex: 1 },

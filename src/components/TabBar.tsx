@@ -7,6 +7,7 @@ import { useApp } from '@/store/app';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { border, colors, fonts, motion, radius, shadow, size, space, type } from '@/theme';
 import { Icon, type IconName } from './Icon';
+import { dur } from '@/lib/motion';
 
 export type TabDef = { name: string; title: string; icon: IconName; centre?: boolean };
 
@@ -40,10 +41,10 @@ function SlidingTabBar({ state, emitter, navigateToTab, insets, tabs }: BottomTa
   useEffect(() => {
     // Glide across, with a small dip and rise so the move reads as one continuous motion.
     Animated.parallel([
-      Animated.timing(x, { toValue: state.index, duration: motion.slide, easing: Easing.inOut(Easing.cubic), useNativeDriver: native }),
+      Animated.timing(x, { toValue: state.index, duration: dur(motion.slide), easing: Easing.inOut(Easing.cubic), useNativeDriver: native }),
       Animated.sequence([
-        Animated.timing(lift, { toValue: 0.88, duration: motion.slide / 2, easing: Easing.out(Easing.quad), useNativeDriver: native }),
-        Animated.timing(lift, { toValue: 1, duration: motion.slide / 2, easing: Easing.out(Easing.back(2)), useNativeDriver: native }),
+        Animated.timing(lift, { toValue: 0.88, duration: dur(motion.slide / 2), easing: Easing.out(Easing.quad), useNativeDriver: native }),
+        Animated.timing(lift, { toValue: 1, duration: dur(motion.slide / 2), easing: Easing.out(Easing.back(2)), useNativeDriver: native }),
       ]),
     ]).start();
   }, [state.index, x, lift]);
@@ -95,7 +96,7 @@ function SlidingTabBar({ state, emitter, navigateToTab, insets, tabs }: BottomTa
 function TabIcon({ name, focused, layer }: { name: IconName; focused: boolean; layer: 'rest' | 'raised' }) {
   const [v] = useState(() => new Animated.Value(focused ? 1 : 0));
   useEffect(() => {
-    Animated.timing(v, { toValue: focused ? 1 : 0, duration: motion.slide, easing: Easing.inOut(Easing.cubic), useNativeDriver: native }).start();
+    Animated.timing(v, { toValue: focused ? 1 : 0, duration: dur(motion.slide), easing: Easing.inOut(Easing.cubic), useNativeDriver: native }).start();
   }, [focused, v]);
   const rise = v.interpolate({ inputRange: [0, 1], outputRange: [0, -raise] });
   const opacity = layer === 'raised' ? v : v.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
