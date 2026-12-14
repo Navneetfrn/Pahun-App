@@ -7,6 +7,7 @@ import { Avatar, Body, Button, Field, Header, Row, Screen, T } from '@/component
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { PATRONS } from '@/data/sample';
+import { sendThanks } from '@/services/community';
 import { useT } from '@/i18n';
 import { useApp } from '@/store/app';
 import { border, colors, fonts, radius, size, space } from '@/theme';
@@ -14,25 +15,30 @@ import { border, colors, fonts, radius, size, space } from '@/theme';
 /** Personal thank-you card from an artisan to a patron who shared their work. */
 export default function Thanks() {
   const t = useT();
-  const { patron } = useLocalSearchParams<{ patron?: string }>();
-  const p = PATRONS.find((x) => x.name === patron) ?? PATRONS[4];
+  const { patron, patronId, name: realName } = useLocalSearchParams<{ patron?: string; patronId?: string; name?: string }>();
+  const sample = PATRONS.find((x) => x.name === patron) ?? PATRONS[4];
+  const p = patronId ? { ...sample, name: realName || 'A patron' } : sample;
+  const [busy, setBusy] = useState(false);
   const name = useApp((s) => s.displayName) || 'Ananya Devi';
   const sent = useApp((s) => s.thanksSent);
   const set = useApp((s) => s.set);
   const [note, setNote] = useState('');
   const first = p.name.replace('Dr. ', '').split(' ')[0];
 
-  const send = () => {
-    // TODO(api): POST /artisan/thanks { patronId, note } -> push + card in the patron's feed.
-    set({ thanksSent: sent + 1 });
-    toast('Thank-you sent');
+  const send = async () => {
+    setBusy(true);
+    try {
+      if (patronId) await sendThanks(patronId, note.trim());
+      set({ thanksSent: sent + 1 });
+      toast('Thank-you sent');
+    } catch (e) { toast((e as Error).message); } finally { setBusy(false); }
   };
 
   return (
     <Screen bottom>
       <Header title={t('thanksT')} info={INFO.thanks} />
       <Body>
-        <Row><Avatar src={IMG[p.av]} /><T v="headline">{p.name}</T></Row>
+        <Row>{!patronId && <Avatar src={IMG[p.av]} />}<T v="headline">{p.name}</T></Row>
         <View style={st.card}>
           <Image source={IMG.logo} style={st.logo} contentFit="contain" />
           <T v="body" style={st.serif}>Dear {first},</T>
@@ -42,7 +48,7 @@ export default function Thanks() {
         </View>
         <Field label="Personal note" value={note} onChangeText={setNote} maxLength={120} placeholder="Add a few words" />
         <Button icon="wa" title="Send on WhatsApp" onPress={() => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(`Dear ${first}, thank you for sharing my craft! — ${name}, on Pahun`)}`)} />
-        <Button kind="outline" title={t('sendT')} onPress={send} />
+        <Button kind="outline" title={t('sendT')} onPress={send} disabled={busy} />
         {sent > 0 && <T v="footnote" tone="mute" center>{t('sentSoFar').replace('{n}', String(sent))}</T>}
       </Body>
     </Screen>

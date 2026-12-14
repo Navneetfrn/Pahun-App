@@ -72,6 +72,7 @@ export default function ArtisanNetwork() {
           <Half><MenuTile icon="users" value={String(peers.length)} title={t('artisans')} onPress={() => router.push('/me/artisans')} /></Half>
           <Half><MenuTile icon="bell" value={String(sent.length)} title={t('updates')} onPress={() => router.push('/me/updates')} /></Half>
         </Grid>
+        <Button kind="outline" icon="msg" title={t('supportT')} onPress={() => router.push('/me/support')} />
 
         <Heading text={t('myWork')} />
         {work.length ? (

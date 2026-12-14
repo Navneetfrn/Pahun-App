@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ClassCard } from '@/components/ClassParts';
+import { SupportSection } from '@/components/Community';
 import { Icon } from '@/components/Icon';
 import { openVideo } from '@/components/media';
 import { openAsk } from '@/components/AskSheet';
@@ -164,6 +165,8 @@ export default function ArtisanProfile() {
             </List>
           </>
         )}
+
+        <SupportSection artisan={a.slug} first={first(a)} />
 
         <List>
           <ListRow icon="palette" title={`The craft: ${c.name}`} sub={c.gi === 'yes' ? 'GI-tagged' : c.status} chevron last onPress={() => router.push(`/craft/${c.id}`)} />
