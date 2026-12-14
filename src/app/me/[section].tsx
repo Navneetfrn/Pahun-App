@@ -6,6 +6,7 @@ import {
   PatronPrefsSection, PickupSection, PrefsSection, RequestsSection, SocialSection, UpdatesSection,
 } from '@/components/Sections';
 import { SharePlatformsSection } from '@/components/SharePlatforms';
+import { SupportApprovalsSection } from '@/components/Community';
 import { INFO } from '@/data/copy';
 import { useT, type LangKey } from '@/i18n';
 import { useApp } from '@/store/app';
@@ -31,6 +32,7 @@ export default function SectionPage() {
     requests: { title: t('requests'), info: INFO.requests, body: <RequestsSection /> },
     artisans: { title: t('artisans'), info: INFO.peers, body: <ArtisansSection /> },
     updates: { title: t('updates'), info: INFO.notify, body: <UpdatesSection /> },
+    support: { title: t('supportT'), body: <SupportApprovalsSection /> },
     notifications: { title: 'Notifications', body: <NotificationsSection /> },
   };
   const page = pages[section ?? ''];

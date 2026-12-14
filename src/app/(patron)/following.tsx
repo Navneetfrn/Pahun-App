@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { NotifButton } from '@/components/common';
 import { MyAvatar } from '@/components/MyAvatar';
+import { ThanksCard } from '@/components/Community';
 import { TitleNudge, useMyTitle } from '@/components/TitleNudge';
 import { ASK_KINDS, openAsk } from '@/components/AskSheet';
 import { ImpactChart } from '@/components/ImpactChart';
@@ -76,6 +77,7 @@ export default function MyNetwork() {
           </Col>
         </Row>
         <TitleNudge title={title} shareId={followed[0]?.id} />
+        <ThanksCard />
         <Card tone="tint">
           <Heading text="Today, we are the patrons" v="headline" info={INFO.patronage} />
           <T v="subhead" tone="mute">Keep crafts alive, together</T>

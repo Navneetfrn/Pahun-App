@@ -2,6 +2,7 @@
  * Full-page sections opened from the Profile and My Network tiles (route /me/[section]).
  * Each renders its body only; the page header carries the title.
  */
+import { useEffect, useState } from 'react';
 import { Linking, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { INFO } from '@/data/copy';
@@ -12,6 +13,7 @@ import { LANGS, useT } from '@/i18n';
 import { RATES, type Currency } from '@/lib/money';
 import { config } from '@/services/config';
 import { answerAsk, setConnection } from '@/services/network';
+import { myFollowers, type Follower } from '@/services/community';
 import { useApp, type ToggleKey } from '@/store/app';
 import { colors } from '@/theme';
 import { ASK_KINDS } from './AskSheet';
@@ -184,16 +186,25 @@ export function PatronAccountSection() {
 }
 
 export function FollowersSection() {
-  const followers = followersList();
-  const go = (patron: string) => { router.push({ pathname: '/thanks', params: { patron } }); };
+  const demo = config.demoMode;
+  const [real, setReal] = useState<Follower[]>([]);
+  useEffect(() => {
+    if (demo) return;
+    let live = true;
+    myFollowers().then((x) => { if (live) setReal(x); }).catch(() => null);
+    return () => { live = false; };
+  }, [demo]);
+  const rows = demo
+    ? followersList().map((f) => ({ key: f.patron.name, img: IMG[f.patron.av], name: f.patron.name, sub: `${f.shares} shares · since ${f.since}`, params: { patron: f.patron.name } }))
+    : real.map((f) => ({ key: f.id, img: undefined, name: f.name, sub: `since ${fmt(f.since)}`, params: { patronId: f.id, name: f.name } }));
   return (
     <>
-      {!followers.length && <Card tone="panel"><T v="footnote" tone="mute">No followers yet. Share your page so patrons can follow you.</T></Card>}
-      {followers.length > 0 && (
+      {!rows.length && <Card tone="panel"><T v="footnote" tone="mute">No followers yet. Share your page so patrons can follow you.</T></Card>}
+      {rows.length > 0 && (
         <List>
-          {followers.map((f, i) => (
-            <ListRow key={f.patron.name} img={IMG[f.patron.av]} title={f.patron.name} sub={`${f.shares} shares · since ${f.since}`} last={i === followers.length - 1}
-              right={<Button small kind="soft" icon="heart" title="Thank" onPress={() => go(f.patron.name)} />} />
+          {rows.map((f, i) => (
+            <ListRow key={f.key} img={f.img} icon={f.img ? undefined : 'user'} title={f.name} sub={f.sub} last={i === rows.length - 1}
+              right={<Button small kind="soft" icon="heart" title="Thank" onPress={() => router.push({ pathname: '/thanks', params: f.params })} />} />
           ))}
         </List>
       )}
