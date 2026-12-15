@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ClassCard } from '@/components/ClassParts';
 import { SupportSection } from '@/components/Community';
+import { LiveArtisanPage } from '@/components/LiveArtisan';
 import { Icon } from '@/components/Icon';
 import { openVideo } from '@/components/media';
 import { openAsk } from '@/components/AskSheet';
@@ -50,8 +51,14 @@ function ContributeSheet({ a, l }: { a: Artisan; l: Lesson }) {
   );
 }
 
+/** Sample artisans have the full page below; everyone else (artisans who joined for real, e.g. at a mela stall) comes from the database. */
+export default function ArtisanRoute() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return ARTISANS[id] ? <ArtisanProfile /> : <LiveArtisanPage idOrSlug={String(id ?? '')} />;
+}
+
 /** Artisan page, laid out like a social profile: cover, avatar, counts, follow, then their story in video, awards and classes. */
-export default function ArtisanProfile() {
+function ArtisanProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const a = ARTISANS[id];
   const followed = useApp((s) => !!s.follows[id]);

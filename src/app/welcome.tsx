@@ -24,6 +24,13 @@ const ROLES: [Role, keyof typeof IMG, string, string][] = [
 function enter(role: Role) {
   closeSheet();
   registerForPush().catch(() => null);
+  // Came from a stall sticker (or another link) before signing in: go there now.
+  const next = useApp.getState().afterSignIn;
+  if (next) {
+    useApp.getState().setAfterSignIn(null);
+    router.replace(next.href as never);
+    return;
+  }
   router.replace(role === 'patron' ? '/explore' : '/followers');
 }
 
@@ -139,6 +146,7 @@ export default function Welcome() {
   const [busy, setBusy] = useState<Provider | null>(null);
   const [agreed, setAgreed] = useState(false);
   const signIn = useApp((s) => s.signIn);
+  const next = useApp((s) => s.afterSignIn);
   const ref = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   // Web: coming back from Google or Apple lands here; finish signing in and move on.
@@ -208,6 +216,12 @@ export default function Welcome() {
           <T v="largeTitle" center>Welcome</T>
           <T v="callout" tone="mute" center>Connecting artisans & patrons</T>
         </View>
+        {next && (
+          <Card tone="tint">
+            <T v="headline">Sign in to {next.label}</T>
+            <T v="subhead" tone="mute">It takes a minute. You will go straight there after the code.</T>
+          </Card>
+        )}
         <Heading text="I am a…" />
         <Row align="stretch">
           {ROLES.map(([k, img, title, desc]) => (

@@ -51,6 +51,8 @@ type AppState = {
   /** Patron: the platforms shown as share buttons (Profile > My sharing platforms), in order. */
   sharePlatforms: string[];
   follows: Record<string, boolean>;
+  /** Where to go once signed in, e.g. the artisan page of a stall sticker scanned before sign-in. */
+  afterSignIn: { href: string; label: string } | null;
   /** Recorded lessons this person has opened with a contribution. */
   unlocked: Record<string, boolean>;
   cart: string[];
@@ -93,6 +95,7 @@ type AppState = {
   setCurrency: (c: Currency) => void;
   toggle: (k: ToggleKey) => void;
   toggleFollow: (id: string) => void;
+  setAfterSignIn: (next: { href: string; label: string } | null) => void;
   unlock: (lessonId: string) => void;
   addToCart: (id: string) => void;
   removeFromCart: (i: number) => void;
@@ -123,6 +126,7 @@ export const useApp = create<AppState>()(
       moreSocials: [],
       sharePlatforms: ['whatsapp', 'instagram'],
       follows: (demo ? { ananya: true, rameshwar: true } : {}) as Record<string, boolean>,
+      afterSignIn: null,
       unlocked: {},
       cart: [],
       gift: null,
@@ -167,6 +171,7 @@ export const useApp = create<AppState>()(
       setCurrency: (currency) => set({ currency }),
       toggle: (k) => set((s) => ({ toggles: { ...s.toggles, [k]: !s.toggles[k] } })),
       toggleFollow: (id) => set((s) => ({ follows: { ...s.follows, [id]: !s.follows[id] } })),
+      setAfterSignIn: (afterSignIn) => set({ afterSignIn }),
       unlock: (lessonId) => set((s) => ({ unlocked: { ...s.unlocked, [lessonId]: true } })),
       addToCart: (id) => set((s) => ({ cart: [...s.cart, id] })),
       removeFromCart: (i) => set((s) => ({ cart: s.cart.filter((_, j) => j !== i) })),

@@ -243,7 +243,10 @@ if (!/^${baseUrl.replace(/\//g, '\\/')}(\\/|$)/.test(location.pathname)) {
   var slug = location.pathname.match(/^\\/([a-z0-9-]{2,60})\\/?$/);
   // Personal share links: pahun.in/s/<code> are counted for the sharer, then open the artisan.
   var short = location.pathname.match(/^\\/s\\/([A-Za-z0-9]{8})\\/?$/);
-  if (short) location.replace('${baseUrl}/s/' + short[1]);
+  // QR stickers on artisans' stalls: pahun.in/q/<code> (for phones without the app).
+  var stall = location.pathname.match(/^\\/q\\/([A-Za-z0-9]{6})\\/?$/);
+  if (stall) location.replace('${baseUrl}/q/' + stall[1].toUpperCase());
+  else if (short) location.replace('${baseUrl}/s/' + short[1]);
   else if (slug) location.replace('${baseUrl}/' + slug[1] + location.search);
   else document.addEventListener('DOMContentLoaded', function () {
     document.title = 'Page not found | Pahun';
