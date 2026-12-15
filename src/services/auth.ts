@@ -6,6 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { api, ApiError, isNetworkError, OFFLINE_MSG } from './api';
 import { config } from './config';
 import { supabase } from './supabase';
+import { unregisterPush } from './notifications';
 import type { Role } from '@/store/app';
 
 /** Saved with a new account (Supabase user metadata) as the record of the sign-up privacy consent. */
@@ -204,7 +205,10 @@ export const signingOutOnPurpose = () => leaving;
 export async function signOutRemote() {
   leaving = true;
   try {
-    if (!config.demoMode) await supabase.auth.signOut({ scope: 'local' });
+    if (!config.demoMode) {
+      await unregisterPush().catch(() => null);
+      await supabase.auth.signOut({ scope: 'local' });
+    }
   } finally {
     setTimeout(() => { leaving = false; }, 2000);
   }
