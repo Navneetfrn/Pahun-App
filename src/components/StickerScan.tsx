@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { closeSheet, toast } from '@/components/overlay';
@@ -29,9 +29,14 @@ export function StickerScan({ onDone, craft, village }: { onDone?: () => void; c
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState<number | null>(null);
+  // The camera reports the same QR many times a second. Send each code once: a sticker that was
+  // refused is not sent again until the artisan taps the button (each try uses a daily slot).
+  const sending = useRef(false);
+  const scanned = useRef('');
 
   const claim = async (code: string) => {
-    if (busy || done) return;
+    if (sending.current || done) return;
+    sending.current = true;
     setBusy(true);
     setError('');
     try {
@@ -40,6 +45,7 @@ export function StickerScan({ onDone, craft, village }: { onDone?: () => void; c
     } catch (e) {
       setError((e as Error).message);
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   };
@@ -78,7 +84,10 @@ export function StickerScan({ onDone, craft, village }: { onDone?: () => void; c
                 ? undefined
                 : (r) => {
                     const c = stickerCode(r.data);
-                    if (c) claim(c);
+                    if (!c || c === scanned.current) return;
+                    scanned.current = c;
+                    setTyped(c);
+                    claim(c);
                   }
             }
           />

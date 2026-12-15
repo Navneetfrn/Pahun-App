@@ -7,19 +7,27 @@ import { config } from './config';
 import { supabase } from './supabase';
 
 export type LiveArtisan = {
-  id: string; slug: string; name: string; craft: string | null; village: string | null; state: string | null;
-  bio: string | null; avatar: string | null; verified: boolean; followers: number;
+  id: string;
+  slug: string;
+  name: string;
+  craft: string | null;
+  village: string | null;
+  state: string | null;
+  bio: string | null;
+  avatar: string | null;
+  verified: boolean;
+  followers: number;
 };
-export type StallScan =
-  | { status: 'linked'; number: number; artisan: LiveArtisan }
-  | { status: 'unused'; number: number }
-  | { status: 'unknown' };
+export type StallScan = { status: 'linked'; number: number; artisan: LiveArtisan } | { status: 'unused'; number: number } | { status: 'unknown' };
 
 export const STALL_CODE = /^[A-HJ-KM-NP-Z2-9]{6}$/;
 
 /** Artisans already fetched (by id and slug), so the page opens at once after a scan. */
 const seen = new Map<string, LiveArtisan>();
-export const remember = (a: LiveArtisan) => { seen.set(a.id, a); seen.set(a.slug, a); };
+export const remember = (a: LiveArtisan) => {
+  seen.set(a.id, a);
+  seen.set(a.slug, a);
+};
 
 export async function openStallCode(raw: string): Promise<StallScan> {
   const code = raw.toUpperCase();
@@ -27,7 +35,22 @@ export async function openStallCode(raw: string): Promise<StallScan> {
   if (config.demoMode) {
     // Demo: codes starting with Z are stickers not linked yet; any other opens a sample artisan.
     if (code.startsWith('Z')) return { status: 'unused', number: 12 };
-    return { status: 'linked', number: 1, artisan: { id: 'ananya', slug: 'ananya', name: 'Ananya Devi', craft: 'Madhubani painting', village: 'Ranti', state: 'Bihar', bio: null, avatar: null, verified: true, followers: 1840 } };
+    return {
+      status: 'linked',
+      number: 1,
+      artisan: {
+        id: 'ananya',
+        slug: 'ananya',
+        name: 'Ananya Devi',
+        craft: 'Madhubani painting',
+        village: 'Ranti',
+        state: 'Bihar',
+        bio: null,
+        avatar: null,
+        verified: true,
+        followers: 1840,
+      },
+    };
   }
   const { data, error } = await supabase.rpc('stall_code_open', { p_code: code });
   if (error) throw new Error('Could not open this sticker. Check your internet and try again.');
@@ -43,16 +66,21 @@ export async function loadArtisan(idOrSlug: string): Promise<LiveArtisan | null>
   const hit = seen.get(idOrSlug);
   if (hit) return hit;
   if (config.demoMode) return null;
-  const { data, error } = await supabase.from('artisans')
+  const { data, error } = await supabase
+    .from('artisans')
     .select('id, slug, name, craft, village, state, bio, avatar, verified, followers')
-    .eq(UUID.test(idOrSlug) ? 'id' : 'slug', idOrSlug).maybeSingle();
+    .eq(UUID.test(idOrSlug) ? 'id' : 'slug', idOrSlug)
+    .maybeSingle();
   if (error) throw new Error('Could not load this page. Check your internet and try again.');
   if (data) remember(data as LiveArtisan);
   return (data as LiveArtisan) ?? null;
 }
 
-/** App store links for people who scan a sticker in the browser. Empty = not in that store yet. */
+/**
+ * App store links for people who scan a sticker in the browser. Empty = not in that store yet, and
+ * the button is hidden (Pahun is not on Google Play yet; set the variable once it is live there).
+ */
 export const storeLinks = {
-  android: process.env.EXPO_PUBLIC_PLAY_STORE_URL || 'https://play.google.com/store/apps/details?id=in.pahun.app',
+  android: process.env.EXPO_PUBLIC_PLAY_STORE_URL || '',
   ios: process.env.EXPO_PUBLIC_APP_STORE_URL || '',
 };
