@@ -34,7 +34,9 @@ export default function StallSticker() {
         else setScan(r);
       })
       .catch((e) => live && setFailed((e as Error).message));
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [code, signedIn, tries]);
 
   if (failed) {
@@ -42,14 +44,34 @@ export default function StallSticker() {
       <Screen>
         <Body>
           <Logo />
-          <T v="title2" center>No connection</T>
-          <T v="callout" tone="mute" center>{failed}</T>
-          <Button title="Try again" onPress={() => { setFailed(''); setTries((n) => n + 1); }} />
+          <T v="title2" center>
+            No connection
+          </T>
+          <T v="callout" tone="mute" center>
+            {failed}
+          </T>
+          <Button
+            title="Try again"
+            onPress={() => {
+              setFailed('');
+              setTries((n) => n + 1);
+            }}
+          />
         </Body>
       </Screen>
     );
   }
-  if (!scan) return <Screen><View style={st.wait}><Logo /><T v="callout" tone="mute">Opening…</T></View></Screen>;
+  if (!scan)
+    return (
+      <Screen>
+        <View style={st.wait}>
+          <Logo />
+          <T v="callout" tone="mute">
+            Opening…
+          </T>
+        </View>
+      </Screen>
+    );
 
   if (scan.status !== 'linked') {
     const soon = scan.status === 'unused';
@@ -57,9 +79,13 @@ export default function StallSticker() {
       <Screen>
         <Body>
           <Logo />
-          <T v="title1" center>{soon ? 'This stall is joining Pahun soon' : 'This isn’t a Pahun code'}</T>
+          <T v="title1" center>
+            {soon ? 'This stall is joining Pahun soon' : 'This isn’t a Pahun code'}
+          </T>
           <T v="callout" tone="mute" center>
-            {soon ? 'The artisan here is setting up their page. Meanwhile, meet other makers from across India.' : 'Check the sticker, or explore Indian crafts and the people who make them.'}
+            {soon
+              ? 'The artisan here is setting up their page. Meanwhile, meet other makers from across India.'
+              : 'Check the sticker, or explore Indian crafts and the people who make them.'}
           </T>
           <Button title="Explore crafts" icon="compass" onPress={() => router.replace(signedIn ? '/explore' : '/welcome')} />
         </Body>
@@ -87,25 +113,41 @@ export default function StallSticker() {
         <Logo />
         <Card center>
           {a.avatar ? <Avatar src={{ uri: a.avatar }} size="xl" ring /> : <Initials name={a.name} size="xl" />}
-          <T v="title1" center>{a.name}</T>
-          {!!where && <T v="callout" tone="mute" center>{where}</T>}
+          <T v="title1" center>
+            {a.name}
+          </T>
+          {!!where && (
+            <T v="callout" tone="mute" center>
+              {where}
+            </T>
+          )}
           <Row gap="xs" wrap style={st.center}>
             {a.verified && <Pill text="Verified by Pahun" icon="badge" kind="solid" />}
             <Pill text={`Stall sticker #${String(scan.number).padStart(3, '0')}`} kind="outline" />
           </Row>
         </Card>
-        <T v="title3" center>Follow {first(a.name)} on Pahun</T>
-        <T v="callout" tone="mute" center>See new work as it is made, message {first(a.name)} and buy straight from them, long after the mela.</T>
+        <T v="title3" center>
+          Follow {first(a.name)} on Pahun
+        </T>
+        <T v="callout" tone="mute" center>
+          See new work as it is made, message {first(a.name)} and buy straight from them, long after the mela.
+        </T>
         {web && stores.length > 0 ? (
           <>
-            {stores.map((s) => <Button key={s.url} title={s.title} icon="store" onPress={() => Linking.openURL(s.url)} />)}
-            <T v="footnote" tone="mute" center>After installing, scan this sticker again to open {first(a.name)}’s page in the app.</T>
+            {stores.map((s) => (
+              <Button key={s.url} title={s.title} icon="store" onPress={() => Linking.openURL(s.url)} />
+            ))}
+            <T v="footnote" tone="mute" center>
+              After installing, scan this sticker again to open {first(a.name)}’s page in the app.
+            </T>
             <Button kind="outline" title="Continue in the browser" onPress={signInThenFollow} />
           </>
         ) : (
           <Button icon="plus" title={`Sign in to follow ${first(a.name)}`} onPress={signInThenFollow} />
         )}
-        <View style={st.center}><LinkText onPress={() => router.replace('/welcome')}>What is Pahun?</LinkText></View>
+        <View style={st.center}>
+          <LinkText onPress={() => router.replace('/welcome')}>What is Pahun?</LinkText>
+        </View>
       </Body>
     </Screen>
   );

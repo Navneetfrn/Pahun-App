@@ -40,14 +40,18 @@ function ArtisanOnboarding() {
   const lang = useApp((s) => s.artisanLang);
   const setLang = useApp((s) => s.setLang);
   const t = useT();
+  // Sent with the stall sticker, which makes the artisan's page. (Without a sticker there is no
+  // place to save them yet: the partner checks collect them.)
+  const [craft, setCraft] = useState('');
+  const [village, setVillage] = useState('');
   return (
     <>
       <Heading text="About your craft" info={INFO.verifyVisit} />
-      <Field label="Craft" placeholder="Madhubani painting" />
-      <Field label="Village" placeholder="Ranti, Madhubani" />
+      <Field label="Craft" placeholder="Madhubani painting" value={craft} onChangeText={setCraft} maxLength={60} />
+      <Field label="Village" placeholder="Ranti, Madhubani" value={village} onChangeText={setVillage} maxLength={80} />
       <Heading text="Your language · आपकी भाषा" v="headline" info={INFO.languages} />
       <LangGrid value={lang} onPick={setLang} />
-      <Button kind="outline" icon="link" title={t('stkTitle')} onPress={() => openSheet(<StickerScan onDone={() => enter('artisan')} />)} />
+      <Button kind="outline" icon="link" title={t('stkTitle')} onPress={() => openSheet(<StickerScan craft={craft.trim()} village={village.trim()} onDone={() => enter('artisan')} />)} />
       <Button title="Continue" onPress={() => enter('artisan')} />
     </>
   );
