@@ -18,7 +18,9 @@ export type LiveArtisan = {
   verified: boolean;
   followers: number;
 };
-export type StallScan = { status: 'linked'; number: number; artisan: LiveArtisan } | { status: 'unused'; number: number } | { status: 'unknown' };
+// 'unused' also covers a well-formed code that was never printed (no number then), so nobody can
+// find the free stickers by guessing codes.
+export type StallScan = { status: 'linked'; number: number; artisan: LiveArtisan } | { status: 'unused'; number?: number } | { status: 'unknown' };
 
 export const STALL_CODE = /^[A-HJ-KM-NP-Z2-9]{6}$/;
 
