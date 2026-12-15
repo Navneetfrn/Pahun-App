@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { closeSheet, toast } from '@/components/overlay';
-import { Button, Heading, Row, T } from '@/components/ui';
+import { Button, Heading, T } from '@/components/ui';
 import { useT } from '@/i18n';
 import { api } from '@/services/api';
 import { config } from '@/services/config';
@@ -53,7 +53,9 @@ export function StickerScan({ onDone, craft, village }: { onDone?: () => void; c
     return (
       <>
         <Heading text={t('stkDone').replace('{n}', String(done).padStart(3, '0'))} />
-        <T v="callout" tone="mute">{t('stkDoneBody')}</T>
+        <T v="callout" tone="mute">
+          {t('stkDoneBody')}
+        </T>
         <Button title={t('finish')} onPress={finish} />
       </>
     );
@@ -62,38 +64,75 @@ export function StickerScan({ onDone, craft, village }: { onDone?: () => void; c
   return (
     <>
       <Heading text={t('stkTitle')} />
-      <T v="callout" tone="mute">{t('stkBody')}</T>
+      <T v="callout" tone="mute">
+        {t('stkBody')}
+      </T>
       {perm?.granted ? (
         <View style={st.cam}>
           <CameraView
             style={StyleSheet.absoluteFill}
             facing="back"
             barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-            onBarcodeScanned={busy ? undefined : (r) => { const c = stickerCode(r.data); if (c) claim(c); }}
+            onBarcodeScanned={
+              busy
+                ? undefined
+                : (r) => {
+                    const c = stickerCode(r.data);
+                    if (c) claim(c);
+                  }
+            }
           />
           <View style={st.frame} pointerEvents="none" />
         </View>
       ) : (
-        <Button icon="cam" title={t('stkScan')} onPress={() => ask().then((p) => { if (!p.granted) setError(t('stkCamera')); })} />
+        <Button
+          icon="cam"
+          title={t('stkScan')}
+          onPress={() =>
+            ask().then((p) => {
+              if (!p.granted) setError(t('stkCamera'));
+            })
+          }
+        />
       )}
       <T v="subhead">{t('stkType')}</T>
-      <Row gap="xs">
-        <TextInput
-          value={typed}
-          onChangeText={(v) => setTyped(v.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6))}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          maxFontSizeMultiplier={maxFontScale}
-          placeholder="7KQ2X9"
-          placeholderTextColor={colors.mute}
-          accessibilityLabel={t('stkType')}
-          style={st.input}
-        />
-        <Button small kind="outline" title={t('stkUse')} disabled={!code || busy} onPress={() => code && claim(code)} />
-      </Row>
-      {busy && <T v="subhead" tone="mute">{t('stkLinking')}</T>}
-      {!!error && <T v="subhead" tone="red" accessibilityLiveRegion="polite">{error}</T>}
-      <Button kind="soft" title={t('stkSkip')} onPress={() => { closeSheet(); onDone?.(); }} />
+      <TextInput
+        value={typed}
+        onChangeText={(v) =>
+          setTyped(
+            v
+              .replace(/[^A-Za-z0-9]/g, '')
+              .toUpperCase()
+              .slice(0, 6),
+          )
+        }
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxFontSizeMultiplier={maxFontScale}
+        placeholder="7KQ2X9"
+        placeholderTextColor={colors.mute}
+        accessibilityLabel={t('stkType')}
+        style={st.input}
+      />
+      <Button kind="outline" title={t('stkUse')} disabled={!code || busy} onPress={() => code && claim(code)} />
+      {busy && (
+        <T v="subhead" tone="mute">
+          {t('stkLinking')}
+        </T>
+      )}
+      {!!error && (
+        <T v="subhead" tone="red" accessibilityLiveRegion="polite">
+          {error}
+        </T>
+      )}
+      <Button
+        kind="soft"
+        title={t('stkSkip')}
+        onPress={() => {
+          closeSheet();
+          onDone?.();
+        }}
+      />
     </>
   );
 }
@@ -101,5 +140,14 @@ export function StickerScan({ onDone, craft, village }: { onDone?: () => void; c
 const st = StyleSheet.create({
   cam: { height: 280, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.ink },
   frame: { position: 'absolute', top: '18%', bottom: '18%', left: '22%', right: '22%', borderWidth: 3, borderColor: colors.bg, borderRadius: radius.md },
-  input: { ...type.body, flex: 1, minHeight: size.touch, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: space.md, color: colors.ink, letterSpacing: 3 },
+  input: {
+    ...type.body,
+    minHeight: size.touch,
+    borderWidth: border.hairline,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    paddingHorizontal: space.md,
+    color: colors.ink,
+    letterSpacing: 3,
+  },
 });
