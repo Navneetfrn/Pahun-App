@@ -30,7 +30,7 @@
           "whatsapp",
           "instagram"
         ],
-        "NSCameraUsageDescription": "Pahun uses the camera for your profile photo and so artisans can photograph their work.",
+        "NSCameraUsageDescription": "Pahun uses the camera for your profile photo, so artisans can photograph their work, and to scan the Pahun sticker on an artisan's stall.",
         "NSPhotoLibraryUsageDescription": "Pahun uses your photos for your profile picture and so artisans can add pictures and videos of their work.",
         "NSMicrophoneUsageDescription": "Pahun uses the microphone when artisans record a video of their craft."
       },
@@ -106,6 +106,12 @@
         }
       ],
       "expo-image",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Pahun uses the camera for your profile photo, so artisans can photograph their work, and to scan the Pahun sticker on an artisan's stall."
+        }
+      ],
       "expo-font",
       "expo-secure-store",
       "expo-localization",

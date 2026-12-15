@@ -15,6 +15,7 @@ import { useApp } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
 import { MenuTile } from './MenuTile';
+import { StickerScan } from './StickerScan';
 import { MyAvatar } from './MyAvatar';
 import { openSheet, toast } from './overlay';
 import { ProfileSheet } from './ProfileSheet';
@@ -93,6 +94,7 @@ export function ArtisanProfile() {
           <Half><MenuTile icon="sliders" title={t('prefs')} sub={LANGS[lang].n} onPress={() => router.push('/me/prefs')} /></Half>
           <Half><MenuTile icon="truck" title={t('pickup')} sub="Address, checks" onPress={() => router.push('/me/pickup')} /></Half>
           <Half><MenuTile icon="help" title={t('account')} sub="Privacy, log out" onPress={() => router.push('/me/account')} /></Half>
+          <Half><MenuTile icon="link" title={t('stkMine')} sub={t('stkSub')} onPress={() => openSheet(<StickerScan />)} /></Half>
         </Grid>
       </Body>
     </Screen>

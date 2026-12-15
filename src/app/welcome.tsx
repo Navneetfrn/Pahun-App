@@ -6,6 +6,8 @@ import { LangGrid } from '@/components/LangGrid';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
 import { ProfileSheet } from '@/components/ProfileSheet';
+import { StickerScan } from '@/components/StickerScan';
+import { useT } from '@/i18n';
 import * as WebBrowser from 'expo-web-browser';
 import { Body, Button, Card, CheckBox, Field, Heading, InfoButton, Row, Screen, Segmented, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
@@ -37,6 +39,7 @@ function enter(role: Role) {
 function ArtisanOnboarding() {
   const lang = useApp((s) => s.artisanLang);
   const setLang = useApp((s) => s.setLang);
+  const t = useT();
   return (
     <>
       <Heading text="About your craft" info={INFO.verifyVisit} />
@@ -44,6 +47,7 @@ function ArtisanOnboarding() {
       <Field label="Village" placeholder="Ranti, Madhubani" />
       <Heading text="Your language · आपकी भाषा" v="headline" info={INFO.languages} />
       <LangGrid value={lang} onPick={setLang} />
+      <Button kind="outline" icon="link" title={t('stkTitle')} onPress={() => openSheet(<StickerScan onDone={() => enter('artisan')} />)} />
       <Button title="Continue" onPress={() => enter('artisan')} />
     </>
   );
