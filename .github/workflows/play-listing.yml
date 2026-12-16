@@ -1,0 +1,39 @@
+# Sends the Google Play store listing from the repo to Play Console: app name, short and full
+# description (English and Hindi), icon, feature graphic and phone screenshots, all from
+# fastlane/metadata/android/. Actions tab: "Play listing" > Run workflow (branch main).
+#
+# Signs in to Google without any key file, the same way as play-upload.yml (repository variables
+# PLAY_WIF_PROVIDER and PLAY_UPLOAD_ACCOUNT; see scripts/play/auth.mjs). Google only lets the API
+# change a new app after its first .aab was uploaded by hand.
+#
+# Not covered (Play Console only): content rating, target audience, ads, app access, Data
+# safety and the other App content declarations.
+name: Play listing
+
+on:
+  workflow_dispatch:
+    inputs:
+      images:
+        description: Also replace the icon, feature graphic and screenshots
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  listing:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Send the listing to Google Play
+        env:
+          PLAY_WIF_PROVIDER: ${{ vars.PLAY_WIF_PROVIDER }}
+          PLAY_UPLOAD_ACCOUNT: ${{ vars.PLAY_UPLOAD_ACCOUNT }}
+        run: node scripts/play/listing.mjs ${{ inputs.images && ' ' || '--text-only' }}
