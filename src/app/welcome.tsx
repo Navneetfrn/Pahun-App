@@ -139,8 +139,10 @@ function PrivacyNotice({ agreed, onChange }: { agreed: boolean; onChange: (v: bo
       ))}
       <T v="subhead" tone="mute">Kept on servers in India. Never sold. Delete your account any time from Settings.</T>
       <T v="subhead" tone="red" accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(config.privacyUrl)}>Read the full privacy notice</T>
-      <CheckBox value={agreed} onChange={onChange} label="I agree to Pahun using my details as described in the privacy notice">
-        <T v="subhead">I agree to Pahun using my details as described above.</T>
+      <T v="subhead" tone="red" accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(config.termsUrl)}>Read the Terms of use</T>
+      <T v="subhead" tone="mute">No abuse, harassment, nudity, fake pages or selling outside Pahun. You can report or block anyone, and we act on reports within a day.</T>
+      <CheckBox value={agreed} onChange={onChange} label="I agree to the Terms of use and to Pahun using my details as described in the privacy notice">
+        <T v="subhead">I agree to the Terms of use, and to Pahun using my details as described above.</T>
       </CheckBox>
     </Card>
   );
@@ -170,7 +172,7 @@ export default function Welcome() {
 
   const sendCode = async () => {
     if (!agreed) {
-      toast('Tick the box to agree to the privacy notice first');
+      toast('Tick the box to agree to the Terms of use and the privacy notice first');
       return;
     }
     try {
@@ -200,7 +202,7 @@ export default function Welcome() {
 
   const social = async (p: Provider) => {
     if (!agreed) {
-      toast('Tick the box to agree to the privacy notice first');
+      toast('Tick the box to agree to the Terms of use and the privacy notice first');
       return;
     }
     setBusy(p);

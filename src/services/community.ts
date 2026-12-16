@@ -14,7 +14,7 @@ export async function inviteArtisan(a: { name: string; craft: string; village: s
 }
 
 /* ---------- thank-you notes ---------- */
-export type ThanksNote = { id: string; artisan: string; slug: string; note: string; at: string };
+export type ThanksNote = { id: string; artisan: string; artisanId?: string; slug: string; note: string; at: string };
 export type MyThanks = { notes: number; artisans: number; latest: ThanksNote[] };
 
 const DEMO_THANKS: MyThanks = {

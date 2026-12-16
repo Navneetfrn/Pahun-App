@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Linking, StyleSheet } from 'react-native';
 import { LangChip } from '@/components/SettingsScreen';
 import { openSheet, toast } from '@/components/overlay';
-import { Body, Button, Card, Col, Heading, Header, HItem, HScroll, List, ListRow, Note, Pill, Row, Screen, T } from '@/components/ui';
+import { Body, Button, Card, Col, Heading, Header, HItem, HScroll, List, ListRow, Pill, Row, Screen, T } from '@/components/ui';
 import type { IconName } from '@/components/Icon';
 import { Icon } from '@/components/Icon';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { craftById } from '@/data/crafts';
 import { ARTISANS } from '@/data/sample';
-import { LANGS, useT } from '@/i18n';
+import { useT } from '@/i18n';
 import { config } from '@/services/config';
 import { setConnection } from '@/services/network';
 import { useApp } from '@/store/app';
@@ -79,11 +79,9 @@ const CIRCLES = [
 ];
 
 function GuideSheet({ g }: { g: Guide }) {
-  const lang = useApp((s) => s.artisanLang);
   return (
     <>
       <Row><Icon name={g.icon} color={colors.red} /><T v="title3" style={st.grow}>{g.title}</T></Row>
-      <Note tone="panel"><T v="footnote">Short video in {LANGS[lang].n}: coming soon</T></Note>
       <Col gap="sm">
         {g.steps.map((s, i) => (
           <Row key={s} align="flex-start" gap="sm"><Pill text={String(i + 1)} /><T v="callout" style={st.grow}>{s}</T></Row>

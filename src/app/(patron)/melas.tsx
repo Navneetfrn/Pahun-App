@@ -56,10 +56,12 @@ export default function Melas() {
                 ))}
               </List>
             )}
-            <Card row tone="tint" onPress={openLive}>
-              <Avatar src={IMG.ananya_live} size="sm" />
-              <T v="headline" style={st.grow}>Ananya is live at stall 24</T>
-            </Card>
+            {config.demoMode && (
+              <Card row tone="tint" onPress={openLive}>
+                <Avatar src={IMG.ananya_live} size="sm" />
+                <T v="headline" style={st.grow}>Ananya is live at stall 24</T>
+              </Card>
+            )}
           </>
         )}
       </Body>
@@ -96,10 +98,14 @@ function CityMeets() {
         <Card tone="panel"><T v="callout" tone="mute">No meets in {city} yet. Be the first to organize one.</T></Card>
       )}
       <Heading text="Artisans travelling" />
-      <List>
-        <ListRow img={IMG.rameshwar_av} title="Rameshwar Lal → Mumbai" sub="18–20 Dec" />
-        <ListRow img={IMG.sita_av} title="Sita Bai → Pune" sub="22–24 Dec" last />
-      </List>
+      {config.demoMode ? (
+        <List>
+          <ListRow img={IMG.rameshwar_av} title="Rameshwar Lal → Mumbai" sub="18–20 Dec" />
+          <ListRow img={IMG.sita_av} title="Sita Bai → Pune" sub="22–24 Dec" last />
+        </List>
+      ) : (
+        <Card tone="panel"><T v="callout" tone="mute">No artisans are travelling right now. Invite one to your city below.</T></Card>
+      )}
       <Button kind="outline" icon="user" title="Invite an artisan" onPress={() => openInviteArtisan(city)} />
     </>
   );

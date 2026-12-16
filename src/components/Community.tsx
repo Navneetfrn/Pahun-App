@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Icon } from './Icon';
 import { closeSheet, openSheet, toast } from './overlay';
+import { openSafety } from './SafetySheet';
 import { Button, Card, Col, Field, Heading, List, ListRow, Row, T } from './ui';
 import { decideSupport, getMyThanks, supportAboutMe, supportFor, wordCount, writeSupport, type MyThanks, type MyWords, type SupportWords } from '@/services/community';
 import { useT } from '@/i18n';
@@ -18,7 +19,8 @@ function ThanksList({ t }: { t: MyThanks }) {
       <List>
         {t.latest.map((n, i) => (
           <ListRow key={n.id} icon="heart" iconColor={colors.red} title={n.artisan} sub={`${n.note || 'Thank you for supporting my craft!'} · ${when(n.at)}`} last={i === t.latest.length - 1}
-            onPress={() => { closeSheet(); router.push(`/${n.slug}`); }} />
+            onPress={() => { closeSheet(); router.push(`/${n.slug}`); }}
+            right={<T v="footnote" tone="red" onPress={() => { closeSheet(); setTimeout(() => openSafety({ kind: 'thanks', id: n.id, userId: n.artisanId, name: n.artisan }), 300); }}>Report</T>} />
         ))}
       </List>
     </>
@@ -87,7 +89,8 @@ export function SupportSection({ artisan, first }: { artisan: string; first: str
           <T v="body" style={st.serif}>“{w.body}”</T>
           <Row gap="xs">
             <T v="footnote">{w.name}{w.city ? `, ${w.city}` : ''}</T>
-            <T v="footnote" tone="mute">· {w.title}</T>
+            <T v="footnote" tone="mute" style={st.grow}>· {w.title}</T>
+            <T v="footnote" tone="red" onPress={() => openSafety({ kind: 'support', id: w.id, name: `Words from ${w.name}` })}>Report</T>
           </Row>
         </Card>
       ))}

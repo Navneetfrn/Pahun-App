@@ -1,0 +1,70 @@
+# Sends a live update to phones: new JavaScript, text and pictures, no store review. Phones take
+# it the next time they open Pahun. Actions tab: "Phone live update" > Run workflow (branch main).
+#
+#   update    sends the app as it is on main
+#   rollback  sends phones back to the code inside their store build (if an update went wrong)
+#
+# Only for changes to screens, text and pictures. A new native package, plugin or permission
+# needs a store build (store-builds.yml) with a higher "version" in app.json; phones only take
+# updates made for their own version, so an update can never reach a build it doesn't fit.
+#
+# Signing: secret UPDATES_SIGNING_KEY (private key). The app carries certs/certificate.pem and
+# refuses anything not signed with that key. Storing: the `updates` Edge Function (Pahun-Admin)
+# lets in only this workflow on main, using GitHub's own sign-in token; no password or Supabase key.
+name: Phone live update
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to send
+        type: choice
+        options: [update, rollback]
+        default: update
+      platform:
+        description: Which phones
+        type: choice
+        options: [both, android, ios]
+        default: both
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: live-update
+  cancel-in-progress: false
+
+env:
+  EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL || 'https://ygpybqitwvmnfvnztccu.supabase.co' }}
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+  EXPO_PUBLIC_PLAY_STORE_URL: ${{ vars.EXPO_PUBLIC_PLAY_STORE_URL }}
+  EXPO_PUBLIC_APP_STORE_URL: ${{ vars.EXPO_PUBLIC_APP_STORE_URL }}
+
+jobs:
+  send:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22, cache: npm }
+      - name: Check the settings are there
+        env:
+          KEY: ${{ secrets.UPDATES_SIGNING_KEY }}
+          ANON: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::Add the UPDATES_SIGNING_KEY secret (see the top of this file)."; exit 1; }
+          [ -n "$ANON" ] || { echo "::error::Add the EXPO_PUBLIC_SUPABASE_ANON_KEY repository variable."; exit 1; }
+      - run: npm ci
+      - name: Make the update (the same JavaScript a store build carries)
+        if: inputs.action == 'update'
+        run: |
+          P="${{ inputs.platform }}"
+          if [ "$P" = both ]; then ARGS="--platform android --platform ios"; else ARGS="--platform $P"; fi
+          npx expo export $ARGS --output-dir dist-update
+      - name: Sign and send it
+        env:
+          UPDATES_SIGNING_KEY: ${{ secrets.UPDATES_SIGNING_KEY }}
+        run: node scripts/updates/publish.mjs "${{ inputs.action }}" "${{ inputs.platform }}"
