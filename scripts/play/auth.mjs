@@ -35,17 +35,25 @@ export async function playToken() {
 
   // 1. GitHub's signed statement of which repository and branch this run is.
   const audience = `//iam.googleapis.com/${provider}`;
-  const { value: githubJwt } = await call(`${idUrl}&audience=${encodeURIComponent(audience)}`, { headers: { Authorization: `Bearer ${idToken}` } }, 'GitHub identity');
+  const { value: githubJwt } = await call(
+    `${idUrl}&audience=${encodeURIComponent(audience)}`,
+    { headers: { Authorization: `Bearer ${idToken}` } },
+    'GitHub identity',
+  );
 
   // 2. Google swaps it for a short-lived pass, then 3. a pass for the play-upload account.
-  const sts = await call('https://sts.googleapis.com/v1/token', post({
-    grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
-    audience,
-    scope: 'https://www.googleapis.com/auth/cloud-platform',
-    requested_token_type: 'urn:ietf:params:oauth:token-type:access_token',
-    subject_token: githubJwt,
-    subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
-  }), 'Google token exchange');
+  const sts = await call(
+    'https://sts.googleapis.com/v1/token',
+    post({
+      grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+      audience,
+      scope: 'https://www.googleapis.com/auth/cloud-platform',
+      requested_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+      subject_token: githubJwt,
+      subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+    }),
+    'Google token exchange',
+  );
   const { accessToken } = await call(
     `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${account}:generateAccessToken`,
     post({ scope: ['https://www.googleapis.com/auth/androidpublisher'], lifetime: '3600s' }, sts.access_token),

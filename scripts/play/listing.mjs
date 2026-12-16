@@ -13,7 +13,12 @@ const read = (lang, f) => readFileSync(join(ROOT, lang, f), 'utf8').trim();
 
 const langs = readdirSync(ROOT).filter((l) => existsSync(join(ROOT, l, 'title.txt')));
 const listings = langs.map((language) => {
-  const l = { language, title: read(language, 'title.txt'), shortDescription: read(language, 'short_description.txt'), fullDescription: read(language, 'full_description.txt') };
+  const l = {
+    language,
+    title: read(language, 'title.txt'),
+    shortDescription: read(language, 'short_description.txt'),
+    fullDescription: read(language, 'full_description.txt'),
+  };
   for (const [k, max] of Object.entries(LIMITS)) {
     const n = [...l[k]].length;
     if (n > max) throw new Error(`${language} ${k} is ${n} characters; Play allows ${max}.`);
@@ -24,26 +29,40 @@ const listings = langs.map((language) => {
 const token = await playToken();
 await withEdit(token, async (edit, auth) => {
   for (const l of listings) {
-    await call(`${API}/edits/${edit}/listings/${l.language}`, {
-      method: 'PUT',
-      headers: { ...auth, 'Content-Type': 'application/json' },
-      body: JSON.stringify(l),
-    }, `Listing ${l.language}`);
+    await call(
+      `${API}/edits/${edit}/listings/${l.language}`,
+      {
+        method: 'PUT',
+        headers: { ...auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify(l),
+      },
+      `Listing ${l.language}`,
+    );
     console.log(`Listing text sent: ${l.language}`);
     if (textOnly) continue;
     const dir = join(ROOT, l.language, 'images');
     const sets = [
       ['icon', existsSync(join(dir, 'icon.png')) ? [join(dir, 'icon.png')] : []],
       ['featureGraphic', existsSync(join(dir, 'featureGraphic.png')) ? [join(dir, 'featureGraphic.png')] : []],
-      ['phoneScreenshots', existsSync(join(dir, 'phoneScreenshots'))
-        ? readdirSync(join(dir, 'phoneScreenshots')).filter((f) => f.endsWith('.png')).sort().map((f) => join(dir, 'phoneScreenshots', f)) : []],
+      [
+        'phoneScreenshots',
+        existsSync(join(dir, 'phoneScreenshots'))
+          ? readdirSync(join(dir, 'phoneScreenshots'))
+              .filter((f) => f.endsWith('.png'))
+              .sort()
+              .map((f) => join(dir, 'phoneScreenshots', f))
+          : [],
+      ],
     ];
     for (const [type, files] of sets) {
       if (!files.length) continue;
       await call(`${API}/edits/${edit}/listings/${l.language}/${type}`, { method: 'DELETE', headers: auth }, `Clear ${type} (${l.language})`);
       for (const f of files) {
-        await call(`${UPLOAD_API}/edits/${edit}/listings/${l.language}/${type}?uploadType=media`,
-          { method: 'POST', headers: { ...auth, 'Content-Type': 'image/png' }, body: readFileSync(f) }, `Upload ${f}`);
+        await call(
+          `${UPLOAD_API}/edits/${edit}/listings/${l.language}/${type}?uploadType=media`,
+          { method: 'POST', headers: { ...auth, 'Content-Type': 'image/png' }, body: readFileSync(f) },
+          `Upload ${f}`,
+        );
       }
       console.log(`${type} sent: ${l.language} (${files.length})`);
     }

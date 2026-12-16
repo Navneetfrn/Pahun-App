@@ -27,20 +27,29 @@ const name = `${version} (${versionCode})`;
 const token = await playToken();
 await withEdit(token, async (edit, auth) => {
   try {
-    const b = await call(`${UPLOAD_API}/edits/${edit}/bundles?uploadType=media`,
-      { method: 'POST', headers: { ...auth, 'Content-Type': 'application/octet-stream' }, body: readFileSync(file) }, 'Upload app bundle');
+    const b = await call(
+      `${UPLOAD_API}/edits/${edit}/bundles?uploadType=media`,
+      { method: 'POST', headers: { ...auth, 'Content-Type': 'application/octet-stream' }, body: readFileSync(file) },
+      'Upload app bundle',
+    );
     console.log(`Uploaded ${basename(file)}: versionCode ${b.versionCode}`);
   } catch (e) {
     // Already uploaded earlier (for example as a draft): put the same bundle on the track.
     if (!/already been used|already exists|apkUpgradeVersionConflict|versionCode/i.test(e.message)) throw e;
     console.log(`This bundle (versionCode ${versionCode}) is already on Google Play; using it.`);
   }
-  await call(`${API}/edits/${edit}/tracks/${track}`, {
-    method: 'PUT',
-    headers: { ...auth, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ track, releases: [{ name, versionCodes: [versionCode], status, releaseNotes }] }),
-  }, 'Set release');
+  await call(
+    `${API}/edits/${edit}/tracks/${track}`,
+    {
+      method: 'PUT',
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ track, releases: [{ name, versionCodes: [versionCode], status, releaseNotes }] }),
+    },
+    'Set release',
+  );
 });
-console.log(status === 'draft'
-  ? `Saved as a DRAFT ${track} release. In Play Console: Test and release > ${track === 'production' ? 'Production' : 'Testing > Internal testing'} > Edit release, then roll it out.`
-  : `Sent the ${track} release${track === 'production' ? " for Google's review" : ' to your testers'}.`);
+console.log(
+  status === 'draft'
+    ? `Saved as a DRAFT ${track} release. In Play Console: Test and release > ${track === 'production' ? 'Production' : 'Testing > Internal testing'} > Edit release, then roll it out.`
+    : `Sent the ${track} release${track === 'production' ? " for Google's review" : ' to your testers'}.`,
+);

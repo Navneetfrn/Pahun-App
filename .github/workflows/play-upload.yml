@@ -11,19 +11,19 @@ on:
   workflow_dispatch:
     inputs:
       status:
-        description: "draft = you roll it out in Play Console; completed = send now (Google takes only draft until the first production release is approved)"
+        description: 'draft = you roll it out in Play Console; completed = send now (Google takes only draft until the first production release is approved)'
         type: choice
         options: [draft, completed]
         default: draft
       track:
-        description: "internal = only your testers; production = everyone (after review)"
+        description: 'internal = only your testers; production = everyone (after review)'
         type: choice
         options: [internal, production]
         default: internal
       build_run:
-        description: "Run ID of the Store builds run to send (empty = newest successful)"
+        description: 'Run ID of the Store builds run to send (empty = newest successful)'
         required: false
-        default: ""
+        default: ''
 
 permissions:
   contents: read
