@@ -12,7 +12,10 @@ import { OverlayHost, toast } from '@/components/overlay';
 import { refreshCatalogue } from '@/services/content';
 import { listenForNotificationTaps } from '@/services/notifications';
 import { AppState } from 'react-native';
-import { flushOutbox } from '@/services/api';
+import { checkAppConfig, onUpdateNeeded, openStore } from '@/services/api';
+import { flushOutbox } from '@/services/offline';
+import { confirmAction } from '@/lib/confirm';
+import { translate } from '@/i18n';
 import { loadMyProfile, markActive, signingOutOnPurpose } from '@/services/auth';
 import { config } from '@/services/config';
 import { supabase } from '@/services/supabase';
@@ -70,6 +73,16 @@ export default function RootLayout() {
       toast('You were signed out. Please sign in again.');
     });
     return () => data.subscription.unsubscribe();
+  }, []);
+
+  // An app older than the server still supports asks once for an update (artisans in their language).
+  useEffect(() => {
+    onUpdateNeeded(() => {
+      const st = useApp.getState();
+      const lang = st.role === 'artisan' ? st.artisanLang : 'en';
+      confirmAction(translate(lang, 'upd_title'), translate(lang, 'upd_body'), translate(lang, 'upd_ok'), openStore, false);
+    });
+    checkAppConfig();
   }, []);
 
   // Back on screen: send changes made offline, and count today's visit once.

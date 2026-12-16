@@ -10,7 +10,8 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { api, apiOrQueue } from './api';
+import { api } from './api';
+import { sendOrQueue } from './offline';
 import { config } from './config';
 import { colors } from '@/theme';
 
@@ -87,5 +88,5 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Follow or unfollow. Works offline: the change waits and is sent when the server is back. */
 export async function setFollow(artisanId: string, follow: boolean) {
   if (config.demoMode || !UUID.test(artisanId)) return; // sample artisans live only on the phone
-  await apiOrQueue(`/artisans/${artisanId}/follow`, { method: follow ? 'POST' : 'DELETE' });
+  await sendOrQueue(`/artisans/${artisanId}/follow`, { method: follow ? 'POST' : 'DELETE' });
 }

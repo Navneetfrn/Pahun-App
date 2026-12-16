@@ -5,6 +5,7 @@
  */
 import type { Ask, AskKind } from '@/store/app';
 import { api } from './api';
+import { sendOrQueue } from './offline';
 import { config } from './config';
 
 export async function sendAsk(artisanId: string, a: { kind: AskKind; text: string; when?: string; stay?: boolean }) {
@@ -19,5 +20,6 @@ export async function answerAsk(id: string, status: Ask['status'], note?: string
 
 export async function setConnection(userKey: string, on: boolean) {
   if (config.demoMode) return;
-  await api(`/connections/${encodeURIComponent(userKey)}`, { method: on ? 'POST' : 'DELETE' });
+  // Works offline: the change waits and is sent when the server is back.
+  await sendOrQueue(`/connections/${encodeURIComponent(userKey)}`, { method: on ? 'POST' : 'DELETE' });
 }
