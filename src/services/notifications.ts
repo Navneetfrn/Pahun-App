@@ -5,6 +5,7 @@
  * Tapping a notification opens data.url inside the app (e.g. /artisan/ananya or /share/ananya).
  */
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
@@ -35,8 +36,28 @@ export async function registerForPush(): Promise<string | null> {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId;
   if (!projectId || String(projectId).startsWith('REPLACE')) return null; // set by `eas init`
   const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
-  if (!config.demoMode) await api('/me/push-token', { body: { token, platform: Platform.OS } });
+  if (!config.demoMode) {
+    await api('/me/push-token', { body: { token, platform: Platform.OS } });
+    await AsyncStorage.setItem(PUSH_TOKEN, token);
+  }
   return token;
+}
+
+const PUSH_TOKEN = 'pahun.pushToken';
+
+/**
+ * Before signing out: this phone stops getting the person's pushes (orders, requests, follows).
+ * Without it, a shared or handed-on phone kept receiving the last person's notifications.
+ * Best effort and quick: signing out never waits on a slow network.
+ */
+export async function unregisterPush() {
+  const token = await AsyncStorage.getItem(PUSH_TOKEN);
+  if (!token || config.demoMode) return;
+  await Promise.race([
+    api('/me/push-token', { method: 'DELETE', body: { token } }).catch(() => null),
+    new Promise((r) => setTimeout(r, 3000)),
+  ]);
+  await AsyncStorage.removeItem(PUSH_TOKEN);
 }
 
 /** Route taps on notifications into the app. Call once from the root layout. */

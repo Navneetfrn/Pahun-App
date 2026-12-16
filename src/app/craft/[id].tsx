@@ -12,6 +12,10 @@ import { contentUri, loadCraft, type CraftDetail } from '@/services/content';
 import { colors, imageHeight, radius } from '@/theme';
 import { LoadError, Loading } from '@/components/LoadState';
 import { NetworkError } from '@/services/api';
+import { isWebLink } from '@/lib/links';
+
+/** Content-pack links open only if they are plain web addresses. */
+const openSource = (url: string) => { if (isWebLink(url)) Linking.openURL(url).catch(() => null); };
 
 /**
  * One craft. The index line (name, state, status) is bundled; the story, steps, sources and
@@ -41,7 +45,7 @@ export default function CraftScreen() {
       <Body>
         {src ? <Photo src={src} h="hero" label={c.name} /> : <View style={st.ph}><T v="title1" tone="mute" center>{c.name}</T></View>}
         {photo && !c.img && (
-          <T v="caption" tone="mute" onPress={() => Linking.openURL(photo.source)}>Photo: {photo.credit} · {photo.licence}</T>
+          <T v="caption" tone="mute" onPress={() => openSource(photo.source)}>Photo: {photo.credit} · {photo.licence}</T>
         )}
         <T v="callout">{c.summary}</T>
         <Row wrap gap="xs">
@@ -69,7 +73,7 @@ export default function CraftScreen() {
               </Fold>
             )}
             <Fold title="Sources" icon="link" last>
-              {d.sources.map(([label, url]) => <T key={url} v="subhead" tone="red" onPress={() => Linking.openURL(url)}>{label}</T>)}
+              {d.sources.filter(([, url]) => isWebLink(url)).map(([label, url]) => <T key={url} v="subhead" tone="red" onPress={() => openSource(url)}>{label}</T>)}
               {c.gi === 'check' && <T v="footnote" tone="mute">GI status to be confirmed</T>}
             </Fold>
           </List>
