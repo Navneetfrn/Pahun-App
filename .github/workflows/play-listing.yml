@@ -36,4 +36,5 @@ jobs:
         env:
           PLAY_WIF_PROVIDER: ${{ vars.PLAY_WIF_PROVIDER }}
           PLAY_UPLOAD_ACCOUNT: ${{ vars.PLAY_UPLOAD_ACCOUNT }}
-        run: node scripts/play/listing.mjs ${{ inputs.images && ' ' || '--text-only' }}
+          IMAGES: ${{ inputs.images }}
+        run: if [ "$IMAGES" = true ]; then node scripts/play/listing.mjs; else node scripts/play/listing.mjs --text-only; fi

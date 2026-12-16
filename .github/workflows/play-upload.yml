@@ -63,4 +63,7 @@ jobs:
         env:
           PLAY_WIF_PROVIDER: ${{ vars.PLAY_WIF_PROVIDER }}
           PLAY_UPLOAD_ACCOUNT: ${{ vars.PLAY_UPLOAD_ACCOUNT }}
-        run: node scripts/play/upload.mjs out/app-release.aab "${{ steps.app.outputs.version_code }}" "${{ inputs.track }}" "${{ inputs.status }}"
+          VERSION_CODE: ${{ steps.app.outputs.version_code }}
+          TRACK: ${{ inputs.track }}
+          STATUS: ${{ inputs.status }}
+        run: node scripts/play/upload.mjs out/app-release.aab "$VERSION_CODE" "$TRACK" "$STATUS"

@@ -60,11 +60,14 @@ jobs:
       - run: npm ci
       - name: Make the update (the same JavaScript a store build carries)
         if: inputs.action == 'update'
+        env:
+          P: ${{ inputs.platform }}
         run: |
-          P="${{ inputs.platform }}"
           if [ "$P" = both ]; then ARGS="--platform android --platform ios"; else ARGS="--platform $P"; fi
           npx expo export $ARGS --output-dir dist-update
       - name: Sign and send it
         env:
           UPDATES_SIGNING_KEY: ${{ secrets.UPDATES_SIGNING_KEY }}
-        run: node scripts/updates/publish.mjs "${{ inputs.action }}" "${{ inputs.platform }}"
+          ACTION: ${{ inputs.action }}
+          PLATFORM: ${{ inputs.platform }}
+        run: node scripts/updates/publish.mjs "$ACTION" "$PLATFORM"
