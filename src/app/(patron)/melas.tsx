@@ -117,7 +117,7 @@ function ClassesList() {
   const shown = config.demoMode ? CLASSES : [];
   const upcoming = shown.filter((c) => c.daysLeft > 0);
   const attended = shown.filter((c) => c.daysLeft === 0 && seats[c.id]);
-  if (!shown.length) return <Card tone="panel"><T v="callout" tone="mute">Classes in your city start soon.</T></Card>;
+  if (!shown.length) return <Hero src={IMG.mela_madhubani} h="banner" title="Learn from the maker" sub="Classes in your city start soon" />;
   return (
     <>
       <Hero src={IMG.meet_hero} h="banner" title="Learn from the maker" sub="In person · seats are limited" />

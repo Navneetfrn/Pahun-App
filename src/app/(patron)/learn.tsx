@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { Body, Button, Chip, Col, Heading, Header, HScroll, LinkText, Row, Screen, T, UnderlineTabs } from '@/components/ui';
 import { CLASSES } from '@/data/classes';
+import { config } from '@/services/config';
 import { CRAFTS } from '@/data/crafts';
 import { INFO } from '@/data/copy';
 import { recordWatch } from '@/services/titles';
@@ -41,6 +42,7 @@ function craftOf(v: LearnVideo) {
 /** A class for this video's craft, if an artisan teaches one. */
 const classFor = (v: LearnVideo) => {
   const words = keyWords(v.craft);
+  if (!config.demoMode) return undefined; // real classes come from artisans; none yet
   return CLASSES.find((c) => c.daysLeft > 0 && words.some((w) => c.title.toLowerCase().includes(w)));
 };
 
@@ -166,7 +168,7 @@ export default function Learn() {
         <Heading text="Artisan teachers" info={INFO.learnTeachers} />
         <Button kind={following ? 'soft' : 'outline'} icon={following ? 'check' : 'plus'} title={following ? 'Following artisan teachers' : 'Follow artisan teachers'}
           onPress={() => { set({ subscribed: !following }); toast(following ? 'Unfollowed' : 'We’ll tell you about new classes'); }} />
-        <Button kind="soft" icon="share" title="Share a class" onPress={() => router.push('/share/ananya')} />
+        {config.demoMode && <Button kind="soft" icon="share" title="Share a class" onPress={() => router.push('/share/ananya')} />}
       </Body>
     </Screen>
   );

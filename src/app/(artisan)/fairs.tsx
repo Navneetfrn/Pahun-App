@@ -9,6 +9,7 @@ import { IMG } from '@/data/images';
 import { melaImg } from '@/components/MeetParts';
 import { isUpcoming, melaDates, MELAS_BUNDLED } from '@/data/melas';
 import { useT } from '@/i18n';
+import { config } from '@/services/config';
 import { useApp } from '@/store/app';
 
 /** Artisan's fairs and classes: announce a stall, see upcoming melas, run classes. */
@@ -16,12 +17,18 @@ export default function Fairs() {
   const t = useT();
   const myClasses = useApp((s) => s.myClasses);
   const stage = { asked: t('clsAsked'), venue: t('clsVenue'), open: t('clsOpen'), done: t('clsDone') };
+  // The demo shows a sample stall; a real artisan sees the next mela, with no stall until they announce one.
+  const next = MELAS_BUNDLED.filter(isUpcoming)[0];
   return (
     <Screen>
       <Header back={false} title={t('melas')} info={INFO.melas} right={<LangChip />} />
       <Body>
-        <Hero src={IMG.mela_hero} h="hero" title="Surajkund Crafts Mela" sub="1–15 Feb · your stall 24" onPress={() => openStallMap('Surajkund Crafts Mela')} />
-        <Button icon="mega" title="Announce my stall" onPress={() => openNotifyFollowers('Visit me at Surajkund, stall 24')} />
+        {config.demoMode ? (
+          <Hero src={IMG.mela_hero} h="hero" title="Surajkund Crafts Mela" sub="1–15 Feb · your stall 24" onPress={() => openStallMap('Surajkund Crafts Mela')} />
+        ) : next ? (
+          <Hero src={melaImg(next)} h="hero" title={next.name} sub={`${next.place} · ${melaDates(next)}`} onPress={() => openStallMap(next.name)} />
+        ) : null}
+        <Button icon="mega" title="Announce my stall" onPress={() => openNotifyFollowers(config.demoMode ? 'Visit me at Surajkund, stall 24' : next ? `Visit my stall at ${next.name}` : 'Visit my stall')} />
         <Heading text={t('classes')} info={INFO.organizeClass} />
         <Card tone="tint" row onPress={() => router.push('/class/new')}>
           <Thumb src={IMG.meet_hero} />

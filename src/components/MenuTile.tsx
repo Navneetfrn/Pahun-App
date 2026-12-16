@@ -7,7 +7,22 @@ import { Card, Pill, T } from './ui';
  * A square-ish tile that opens a section (a list, a page or a sheet). Used on the artisan Profile
  * and My Network so sections sit as a neat grid of tiles instead of one long list.
  */
-export function MenuTile({ icon, title, sub, value, badge, onPress }: { icon: IconName; title: string; sub?: string; value?: string; badge?: string; onPress: () => void }) {
+export function MenuTile({ icon, title, sub, value, badge, onPress, compact }: { icon: IconName; title: string; sub?: string; value?: string; badge?: string; onPress: () => void; compact?: boolean }) {
+  // Compact: icon beside the text, so a Profile's tiles fit on one screen without scrolling.
+  if (compact) {
+    return (
+      <Card onPress={onPress}>
+        <View style={st.row}>
+          <Icon name={icon} color={colors.red} />
+          <View style={[st.text, st.grow]}>
+            <T v="headline" numberOfLines={2}>{title}</T>
+            {!!sub && <T v="footnote" tone="mute" numberOfLines={1}>{sub}</T>}
+            {!!badge && <Pill text={badge} kind="solid" />}
+          </View>
+        </View>
+      </Card>
+    );
+  }
   return (
     <Card onPress={onPress}>
       <View style={st.top}>
@@ -26,6 +41,8 @@ export function MenuTile({ icon, title, sub, value, badge, onPress }: { icon: Ic
 }
 
 const st = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  grow: { flex: 1 },
   text: { gap: space.xxs, minHeight: (type.headline.lineHeight ?? 22) * 2 + (type.footnote.lineHeight ?? 18) + space.xxs },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.icon, gap: space.xs },
 });

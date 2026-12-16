@@ -349,7 +349,7 @@ function StateCard({ name, info, on, onPress }: { name: string; info?: StateInfo
       </View>
       <View style={st.cardText}>
         <T v="headline" numberOfLines={1}>{name}</T>
-        <T v="footnote" tone="mute" numberOfLines={1}>{crafts ? `${crafts} art form${crafts === 1 ? '' : 's'} · ${arts} artisan${arts === 1 ? '' : 's'}` : 'Crafts coming soon'}</T>
+        <T v="footnote" tone="mute" numberOfLines={1}>{crafts ? `${crafts} art form${crafts === 1 ? '' : 's'}${arts ? ` · ${arts} artisan${arts === 1 ? '' : 's'}` : ''}` : 'Crafts coming soon'}</T>
       </View>
     </Card>
   );
@@ -381,7 +381,7 @@ function StatePanel({ name, info, craft, setCraft }: { name: string; info?: Stat
     <>
       <View>
         <T v="title2">{name}</T>
-        <T v="subhead" tone="mute">{crafts.length} art form{crafts.length === 1 ? '' : 's'} · {arts.length} artisan{arts.length === 1 ? '' : 's'} on Pahun</T>
+        <T v="subhead" tone="mute">{crafts.length} art form{crafts.length === 1 ? '' : 's'}{arts.length ? ` · ${arts.length} artisan${arts.length === 1 ? '' : 's'} on Pahun` : ''}</T>
       </View>
 
       <T v="title3">Art forms</T>
