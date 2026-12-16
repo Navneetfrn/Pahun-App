@@ -34,9 +34,21 @@ const KEY = process.env.UPDATES_SIGNING_KEY;
 if (!KEY?.includes('PRIVATE KEY')) throw new Error('The UPDATES_SIGNING_KEY secret is missing.');
 
 const TYPES = {
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
-  ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2', json: 'application/json',
-  mp4: 'video/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  ttf: 'font/ttf',
+  otf: 'font/otf',
+  woff: 'font/woff',
+  woff2: 'font/woff2',
+  json: 'application/json',
+  mp4: 'video/mp4',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  m4a: 'audio/mp4',
 };
 const b64url = (b) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -67,7 +79,9 @@ async function put(path, body, contentType) {
   token ??= await githubToken();
   for (let attempt = 1; ; attempt++) {
     const r = await fetch(`${FUNCTION}?path=${encodeURIComponent(path)}`, {
-      method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': contentType }, body,
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': contentType },
+      body,
     });
     if (r.ok) return;
     const text = await r.text();
@@ -106,7 +120,7 @@ if (action === 'rollback') {
     const describe = async (file, ext, launch) => {
       const body = readFileSync(join(DIST, file));
       const hash = b64url(createHash('sha256').update(body).digest());
-      const contentType = launch ? 'application/javascript' : TYPES[ext] ?? 'application/octet-stream';
+      const contentType = launch ? 'application/javascript' : (TYPES[ext] ?? 'application/octet-stream');
       // Named by hash: a file that is already there is the same file, so it is skipped.
       const head = DRY ? { ok: false } : await fetch(`${PUBLIC}/assets/${hash}`, { method: 'HEAD' });
       if (!head.ok) await put(`assets/${hash}`, body, contentType);

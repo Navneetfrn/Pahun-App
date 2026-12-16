@@ -27,8 +27,16 @@ function Safety({ kind, id, userId, name, artisanSide }: Target) {
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    myBlocks().then((l) => { if (live) setBlockedState(l.some((b) => b.id === userId)); }).catch(() => { if (live) setBlockedState(false); });
-    return () => { live = false; };
+    myBlocks()
+      .then((l) => {
+        if (live) setBlockedState(l.some((b) => b.id === userId));
+      })
+      .catch(() => {
+        if (live) setBlockedState(false);
+      });
+    return () => {
+      live = false;
+    };
   }, [userId]);
 
   const report = async () => {
@@ -63,13 +71,19 @@ function Safety({ kind, id, userId, name, artisanSide }: Target) {
       <T v="title3">{name}</T>
       <T v="headline">{t('report_why')}</T>
       <Row wrap gap="xs">
-        {REPORT_REASONS.map((r) => <Chip key={r} text={t(REASON_KEY[r])} on={reason === r} onPress={() => setReason(r)} />)}
+        {REPORT_REASONS.map((r) => (
+          <Chip key={r} text={t(REASON_KEY[r])} on={reason === r} onPress={() => setReason(r)} />
+        ))}
       </Row>
       <Field label={t('report_note')} value={note} onChangeText={setNote} multiline maxLength={500} />
       <Button icon="shield" title={t('report_send')} onPress={report} disabled={!reason || busy} />
       {userId && (
         <>
-          {artisanSide && !blocked && <T v="footnote" tone="mute">{t('block_patron_note')}</T>}
+          {artisanSide && !blocked && (
+            <T v="footnote" tone="mute">
+              {t('block_patron_note')}
+            </T>
+          )}
           <Button kind="outline" icon="x" title={t(blocked ? 'unblock' : 'block')} onPress={block} disabled={blocked === null || busy} />
         </>
       )}
