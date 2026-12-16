@@ -20,6 +20,15 @@ updates:
       - dependency-name: 'react-dom'
       - dependency-name: 'react-native'
       - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native*/*'
+      # Held back until Expo's lint setup supports them (checked Dec 2026, Expo SDK 58):
+      # eslint 10 breaks eslint-plugin-react and eslint-plugin-import inside eslint-config-expo,
+      # and typescript 7.0 breaks typescript-eslint (it supports up to 6.0). Try again with the
+      # next Expo SDK upgrade.
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
