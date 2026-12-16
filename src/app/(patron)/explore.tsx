@@ -1,10 +1,10 @@
 import { ScamNote } from '@/components/ScamNote';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { openAddArtisan } from '@/components/AddArtisan';
-import { ArtisanCard, ArtisanRow, CartButton, CraftTile, NotifButton, craftImage } from '@/components/common';
+import { ArtisanCard, ArtisanRow, CartButton, CraftTile, LiveArtisanCard, LiveArtisanRow, NotifButton, craftImage } from '@/components/common';
 import { Icon } from '@/components/Icon';
 import { MasterCard, openAllMasters } from '@/components/Masters';
 import { closeSheet, openSheet } from '@/components/overlay';
@@ -14,6 +14,8 @@ import { IMG } from '@/data/images';
 import { CATEGORIES, CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
 import { MASTERS, MASTERS_NOTE } from '@/data/masters';
 import { ARTISANS } from '@/data/sample';
+import { listLiveArtisans } from '@/services/artisans';
+import type { LiveArtisan } from '@/services/stalls';
 import { border, colors, imageHeight, maxFontScale, radius, size, space, type } from '@/theme';
 
 const TABS = ['Art forms', 'States', 'GI tagged', 'Masters'];
@@ -80,6 +82,9 @@ export default function Explore() {
   // "Meet the artisans": Pahun artisans, or famous masters (public information, not members).
   const [who, setWho] = useState(0);
   const arts = Object.values(ARTISANS);
+  // Artisans who joined for real and were approved (none in the demo build).
+  const [live, setLive] = useState<LiveArtisan[]>([]);
+  useEffect(() => { listLiveArtisans().then((r) => setLive(r.artisans)).catch(() => null); }, []);
   const version = useCatalogue((s) => s.version); // re-render when new crafts are published
 
   const hits = useMemo(() => {
@@ -88,9 +93,10 @@ export default function Explore() {
     return {
       crafts: CRAFTS.filter((c) => [c.name, c.state, c.region, c.category, c.summary].join(' ').toLowerCase().includes(s)),
       arts: arts.filter((a) => [a.name, a.role, a.loc, a.state].join(' ').toLowerCase().includes(s)),
+      live: live.filter((a) => [a.name, a.craft, a.village, a.state].join(' ').toLowerCase().includes(s)),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, arts, version]);
+  }, [q, arts, live, version]);
 
   const byState = useMemo(() => {
     const g: Record<string, Craft[]> = {};
@@ -149,7 +155,8 @@ export default function Explore() {
           <List>
             {hits.crafts.map((c) => <ListRow key={c.id} img={craftImage(c)} icon={craftImage(c) ? undefined : 'palette'} title={c.name} sub={c.state} onPress={() => router.push(`/craft/${c.id}`)} />)}
             {hits.arts.map((a) => <ArtisanRow key={a.id} a={a} />)}
-            {!hits.crafts.length && !hits.arts.length && <ListRow title="No match" sub='Try "chikankari" or "Odisha"' last />}
+            {hits.live.map((a) => <LiveArtisanRow key={a.id} a={a} />)}
+            {!hits.crafts.length && !hits.arts.length && !hits.live.length && <ListRow title="No match" sub='Try "chikankari" or "Odisha"' last />}
           </List>
         )}
 
@@ -169,6 +176,7 @@ export default function Explore() {
         {who === 0 ? (
           <HScroll>
             {arts.map((a) => <HItem key={a.id}><ArtisanCard a={a} /></HItem>)}
+            {live.map((a) => <HItem key={a.id}><LiveArtisanCard a={a} /></HItem>)}
             <HItem>
               <Card center onPress={openAddArtisan}>
                 <View style={st.add}><Icon name="plus" size={size.iconLg} color={colors.red} /></View>
@@ -213,8 +221,9 @@ export default function Explore() {
         {tab === 2 && more}
         {tab === 3 && (
           <List>
-            {arts.map((a, i) => <ArtisanRow key={a.id} a={a} last={i === arts.length - 1} />)}
-            {!arts.length && <ListRow icon="users" title="Artisans are joining" sub="Their pages show here once they are on Pahun" last onPress={openAddArtisan} />}
+            {arts.map((a, i) => <ArtisanRow key={a.id} a={a} last={!live.length && i === arts.length - 1} />)}
+            {live.map((a, i) => <LiveArtisanRow key={a.id} a={a} last={i === live.length - 1} />)}
+            {!arts.length && !live.length && <ListRow icon="users" title="Artisans are joining" sub="Their pages show here once they are on Pahun" last onPress={openAddArtisan} />}
           </List>
         )}
 

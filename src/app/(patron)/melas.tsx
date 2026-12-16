@@ -83,12 +83,21 @@ function CityMeets() {
     return () => { live = false; };
   }, [city]);
   const put = (m: CityMeet) => setMeets((l) => (l ?? []).map((x) => (x.id === m.id ? m : x)));
+  // Organising and inviting need an account: sign in first, then come back here.
+  const signedIn = useApp((s) => s.signedIn);
+  const setAfterSignIn = useApp((s) => s.setAfterSignIn);
+  const signInFirst = (label: string) => {
+    if (signedIn || config.demoMode) return false;
+    setAfterSignIn({ href: '/melas?meet=1', label });
+    router.push('/welcome');
+    return true;
+  };
   const added = (m: CityMeet) => setMeets((l) => [m, ...(l ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
 
   return (
     <>
       <CitySearch city={city} onCity={setCity} />
-      <Button icon="plus" title={`Organize a meet in ${city}`} onPress={() => openOrganiseMeet(city, added)} />
+      <Button icon="plus" title={`Organize a meet in ${city}`} onPress={() => !signInFirst('organise a city meet') && openOrganiseMeet(city, added)} />
       {/* Owner's call (17 Dec): the meets list only appears once a meet exists. Until then, and if
           the list can't load, there is just the button above: never an empty box or an error. */}
       {!!meets?.length && (
@@ -106,7 +115,7 @@ function CityMeets() {
           </List>
         </>
       )}
-      <Button kind="outline" icon="user" title="Invite an artisan" onPress={() => openInviteArtisan(city)} />
+      <Button kind="outline" icon="user" title="Invite an artisan" onPress={() => !signInFirst('invite an artisan') && openInviteArtisan(city)} />
     </>
   );
 }

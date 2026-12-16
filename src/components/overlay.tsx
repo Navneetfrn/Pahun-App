@@ -94,7 +94,8 @@ export function OverlayHost() {
 }
 
 const st = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim, zIndex: layer.sheet },
+  // No zIndex here: the scrim comes first in the tree, so the sheet panel sits on top of it and gets the taps.
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
   pan: { marginTop: 'auto', backgroundColor: colors.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: size.sheetMax, paddingHorizontal: size.screenPad, paddingTop: space.sm },
   grab: { width: space.xxl + space.sm, height: space.xs, borderRadius: radius.pill, backgroundColor: colors.fill, alignSelf: 'center', marginTop: space.xs, marginBottom: space.md },
   content: { gap: space.lg, paddingBottom: space.xs },

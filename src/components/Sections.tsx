@@ -16,6 +16,7 @@ import { openSafety } from './SafetySheet';
 import { RATES, type Currency } from '@/lib/money';
 import { config } from '@/services/config';
 import { answerAsk, setConnection } from '@/services/network';
+import { loadMySocials, saveMySocials } from '@/services/artisans';
 import { myFollowers, type Follower } from '@/services/community';
 import { useApp, type ToggleKey } from '@/store/app';
 import { colors } from '@/theme';
@@ -109,6 +110,8 @@ function SocialLinkSheet({ name }: { name: string }) {
     const links = { ...useApp.getState().socialLinks };
     if (v.trim()) links[name] = v.trim(); else delete links[name];
     setApp({ socialLinks: links });
+    // Also online, so the links follow the person to a new phone and show on an artisan's page.
+    saveMySocials(links, useApp.getState().role).catch((e) => toast((e as Error).message));
     flash(closeSheet);
   };
   return (
@@ -137,6 +140,19 @@ export function SocialSection() {
   const setMore = (m: string[]) => setApp({ moreSocials: m });
   const added = MORE.filter(([, n]) => more.includes(n));
   const rest = MORE.filter(([, n]) => !more.includes(n));
+  // A new phone: bring back the links saved online.
+  useEffect(() => {
+    if (demo || Object.keys(useApp.getState().socialLinks).length) return;
+    loadMySocials()
+      .then((l) => {
+        if (!Object.keys(l).length) return;
+        setApp({ socialLinks: l });
+        const extra = Object.keys(l).filter((n) => MORE.some(([, m]) => m === n));
+        if (extra.length) setMore([...new Set([...useApp.getState().moreSocials, ...extra])]);
+      })
+      .catch(() => null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const posts = demo ? on.reduce((n, s) => n + s.posts, 0) : 0;
   const reach = demo ? on.reduce((n, s) => n + s.reach, 0) : 0;
   return (

@@ -17,6 +17,8 @@ export type LiveArtisan = {
   avatar: string | null;
   verified: boolean;
   followers: number;
+  /** Hosts village stays. */
+  hosts?: boolean;
 };
 // 'unused' also covers a well-formed code that was never printed (no number then), so nobody can
 // find the free stickers by guessing codes.
@@ -70,7 +72,7 @@ export async function loadArtisan(idOrSlug: string): Promise<LiveArtisan | null>
   if (config.demoMode) return null;
   const { data, error } = await supabase
     .from('artisans')
-    .select('id, slug, name, craft, village, state, bio, avatar, verified, followers')
+    .select('id, slug, name, craft, village, state, bio, avatar, verified, followers, hosts')
     .eq(UUID.test(idOrSlug) ? 'id' : 'slug', idOrSlug)
     .maybeSingle();
   if (error) throw new Error('Could not load this page. Check your internet and try again.');

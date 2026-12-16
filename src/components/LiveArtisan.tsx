@@ -1,10 +1,14 @@
 import { MSG } from '@/data/messages';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { toast } from '@/components/overlay';
+import { openAskTo } from '@/components/AskSheet';
+import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { openSafety } from '@/components/SafetySheet';
-import { Avatar, Body, Button, Card, Header, Initials, Pill, Row, Screen, Stat, T } from '@/components/ui';
+import { Avatar, Body, Button, Card, Grid, Half, Heading, Header, Initials, Photo, Pill, Row, Screen, Stat, T, Tile } from '@/components/ui';
+import { inr } from '@/lib/money';
+import { loadArtisanSocials, loadWorks, type LiveWork } from '@/services/artisans';
+import { profileUrl } from '@/lib/sharePlatforms';
 import { setFollow } from '@/services/notifications';
 import { loadArtisan, type LiveArtisan } from '@/services/stalls';
 import { useApp } from '@/store/app';
@@ -24,6 +28,8 @@ export function LiveArtisanPage({ idOrSlug }: { idOrSlug: string }) {
   const followed = useApp((s) => (a ? !!s.follows[a.id] : false));
   const toggleFollow = useApp((s) => s.toggleFollow);
   const [extra, setExtra] = useState(0);
+  const [works, setWorks] = useState<LiveWork[]>([]);
+  const [socials, setSocials] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let live = true;
@@ -34,6 +40,16 @@ export function LiveArtisanPage({ idOrSlug }: { idOrSlug: string }) {
       live = false;
     };
   }, [idOrSlug]);
+  // Their pieces on show (published by staff after review).
+  useEffect(() => {
+    if (!a) return;
+    let live = true;
+    loadWorks(a.id).then((w) => live && setWorks(w)).catch(() => null);
+    loadArtisanSocials(a.id).then((l) => live && setSocials(l)).catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, [a]);
 
   if (failed)
     return (
@@ -81,6 +97,34 @@ export function LiveArtisanPage({ idOrSlug }: { idOrSlug: string }) {
     toast(followed ? 'Unfollowed' : `Following ${first(a.name)}. You’ll see their new work first.`);
   };
   const where = [a.village, a.state].filter(Boolean).join(', ');
+  /** Asks to sign in first, then comes back to this page. */
+  const needSignIn = (what: string) => {
+    if (signedIn) return false;
+    setAfterSignIn({ href: `/artisan/${a.id}`, label: what });
+    router.push('/welcome');
+    return true;
+  };
+  const message = () => !needSignIn(`message ${a.name}`) && openAskTo(a);
+  // "I'm interested": no payment yet; the artisan gets a message about the piece and replies.
+  const interested = (w: LiveWork) => {
+    if (needSignIn(`ask about ${w.title}`)) return;
+    closeSheet();
+    openAskTo(a, 'message', `Namaste ${first(a.name)}, I'm interested in "${w.title}" (${inr(w.priceInr)}). Is it available?`);
+  };
+  const openWork = (w: LiveWork) =>
+    openSheet(
+      <>
+        {!!w.photo && <Photo src={{ uri: w.photo }} h="hero" label={w.title} />}
+        <T v="title2">{w.title}</T>
+        <T v="price">{inr(w.priceInr)}</T>
+        {!!w.story && <T v="body">{w.story}</T>}
+        {w.stock < 1 && <Pill text="Sold out" kind="outline" />}
+        <Button icon="heart" title="I'm interested" onPress={() => interested(w)} />
+        <T v="footnote" tone="mute">
+          {first(a.name)} gets your message and replies in the app. Online payment is coming soon.
+        </T>
+      </>,
+    );
   return (
     <Screen>
       <Header title={a.name} />
@@ -108,15 +152,36 @@ export function LiveArtisanPage({ idOrSlug }: { idOrSlug: string }) {
           title={followed ? 'Following' : signedIn ? `Follow ${first(a.name)}` : `Sign in to follow ${first(a.name)}`}
           onPress={follow}
         />
+        <Button kind="outline" icon="msg" title={`Message ${first(a.name)}`} onPress={message} />
         {a.bio ? (
           <T v="body">{a.bio}</T>
-        ) : (
+        ) : works.length ? null : (
           <Card tone="panel">
             <T v="headline">{first(a.name)} has just joined</T>
             <T v="subhead" tone="mute">
               Their story, photos and pieces for sale will show here as they add them. Follow to hear first.
             </T>
           </Card>
+        )}
+        {Object.keys(socials).length > 0 && (
+          <Row gap="xs" wrap>
+            {Object.entries(socials).map(([name, v]) => {
+              const url = profileUrl(name, v);
+              return <Button key={name} small kind="soft" icon="link" title={name} disabled={!url} onPress={() => url && Linking.openURL(url).catch(() => null)} />;
+            })}
+          </Row>
+        )}
+        {works.length > 0 && (
+          <>
+            <Heading text="Pieces" />
+            <Grid>
+              {works.map((w) => (
+                <Half key={w.id}>
+                  <Tile src={w.photo ? { uri: w.photo } : undefined} title={w.title} sub={inr(w.priceInr)} badge={w.stock < 1 ? 'Sold out' : undefined} onPress={() => openWork(w)} />
+                </Half>
+              ))}
+            </Grid>
+          </>
         )}
         {signedIn && (
           <View style={st.left}>

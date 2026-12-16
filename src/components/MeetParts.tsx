@@ -215,6 +215,14 @@ function ArtisanPicker({ value, onPick }: { value?: ArtisanPick; onPick: (a?: Ar
         />
       ) : all === null ? (
         <ActivityIndicator color={colors.red} />
+      ) : !all.length ? (
+        <T v="footnote" tone="mute">
+          No artisans are on Pahun yet. You can still create the meet and invite one later.
+        </T>
+      ) : !hits.length ? (
+        <T v="footnote" tone="mute">
+          No artisan matches “{q.trim()}”.
+        </T>
       ) : (
         hits.map((a, i) => (
           <ListRow

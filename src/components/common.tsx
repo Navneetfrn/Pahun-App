@@ -7,7 +7,8 @@ import { contentUri } from '@/services/content';
 import { useApp } from '@/store/app';
 import { StyleSheet, View } from 'react-native';
 import { imageHeight, space } from '@/theme';
-import { Card, IconButton, List, ListRow, Photo, Pill, T, Tile } from './ui';
+import type { LiveArtisan } from '@/services/stalls';
+import { Card, IconButton, Initials, List, ListRow, Photo, Pill, T, Tile } from './ui';
 
 export function CartButton() {
   const n = useApp((s) => s.cart.length);
@@ -64,10 +65,32 @@ export function ArtisanCard({ a }: { a: Artisan }) {
 
 const cs = StyleSheet.create({
   clip: { overflow: 'hidden', height: imageHeight.tile },
+  noPhoto: { height: imageHeight.tile, alignItems: 'center', justifyContent: 'center' },
   text: { padding: space.md, gap: space.xxs },
   // Two tag lines on every card (state, then cause) so cards in a row line up.
   tags: { marginTop: space.xs, gap: space.xs, alignItems: 'flex-start', minHeight: 2 * 24 + space.xs },
 });
+
+/** Card for an artisan who joined for real (from the database). Same size as ArtisanCard. */
+export function LiveArtisanCard({ a }: { a: LiveArtisan }) {
+  return (
+    <Card flush onPress={() => router.push(`/artisan/${a.slug || a.id}`)}>
+      <View style={cs.clip}>{a.avatar ? <Photo src={{ uri: a.avatar }} h="tile" rounded={false} /> : <View style={cs.noPhoto}><Initials name={a.name} size="xl" /></View>}</View>
+      <View style={cs.text}>
+        <T v="headline" numberOfLines={1}>{a.name}</T>
+        <T v="footnote" tone="mute" numberOfLines={1}>{a.craft || 'Artisan'}</T>
+        <View style={cs.tags}>
+          {a.state ? <Pill text={a.state} icon="pin" /> : null}
+          {a.verified ? <Pill text="Verified" icon="badge" /> : <Pill text="New on Pahun" />}
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+export function LiveArtisanRow({ a, last }: { a: LiveArtisan; last?: boolean }) {
+  return <ListRow img={a.avatar ? { uri: a.avatar } : undefined} icon={a.avatar ? undefined : 'user'} title={a.name} sub={[a.craft, a.state].filter(Boolean).join(' · ')} chevron last={last} onPress={() => router.push(`/artisan/${a.slug || a.id}`)} />;
+}
 
 export function ArtisanRow({ a, last, right }: { a: Artisan; last?: boolean; right?: React.ReactNode }) {
   return <ListRow img={IMG[a.av]} title={a.name} sub={a.role} chevron={!right} right={right} last={last} onPress={() => router.push(`/artisan/${a.id}`)} />;

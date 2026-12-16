@@ -13,19 +13,32 @@ export const ASK_KINDS: { id: AskKind; label: string; icon: 'msg' | 'play' | 'st
   { id: 'visit', label: 'Visit their village', icon: 'map' },
 ];
 
-function AskForm({ a, start }: { a: Artisan; start: AskKind }) {
+/** Who the request goes to: a sample artisan or a real one. */
+type AskTo = Pick<Artisan, 'id' | 'name'> & { hosts?: boolean };
+
+function AskForm({ a, start, preset = '' }: { a: AskTo; start: AskKind; preset?: string }) {
   const first = a.name.split(' ')[0];
   const addAsk = useApp((s) => s.addAsk);
   const [kind, setKind] = useState<AskKind>(start);
   const [when, setWhen] = useState('');
-  const [text, setText] = useState('');
-  useSheetDirty(!!(text.trim() || when.trim()));
+  const [text, setText] = useState(preset);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useSheetDirty(text.trim() !== preset.trim() || !!when.trim());
   const [stay, setStay] = useState(false);
   const send = async () => {
-    const r = await sendAsk(a.id, { kind, text, when, stay });
-    addAsk({ id: r.id, kind, with: a.id, text: text || ASK_KINDS.find((k) => k.id === kind)!.label, when: when || undefined, stay: kind === 'visit' && stay, status: 'sent', at: Date.now() });
-    closeSheet();
-    toast(`Sent to ${first}`);
+    setErr('');
+    setBusy(true);
+    try {
+      const r = await sendAsk(a.id, { kind, text, when, stay });
+      addAsk({ id: r.id, kind, with: a.id, text: text || ASK_KINDS.find((k) => k.id === kind)!.label, when: when || undefined, stay: kind === 'visit' && stay, status: 'sent', at: Date.now() });
+      closeSheet();
+      toast(`Sent to ${first}`);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <>
@@ -45,7 +58,12 @@ function AskForm({ a, start }: { a: Artisan; start: AskKind }) {
         <T v="footnote" tone="mute">{first} doesn&apos;t host stays yet</T>
       ))}
       <Field label="Message" value={text} onChangeText={setText} multiline placeholder={kind === 'visit' ? 'Why you would like to visit' : `Say hello to ${first}`} />
-      <Button icon="msg" title="Send" onPress={send} />
+      {!!err && (
+        <T v="subhead" tone="red" accessibilityLiveRegion="polite">
+          {err}
+        </T>
+      )}
+      <Button icon="msg" title={busy ? 'Sending…' : 'Send'} disabled={busy} onPress={send} />
     </>
   );
 }
@@ -53,6 +71,11 @@ function AskForm({ a, start }: { a: Artisan; start: AskKind }) {
 /** Patron -> artisan: message, call, meet-up or village visit. */
 export function openAsk(artisanId: string, kind: AskKind = 'message') {
   const a = ARTISANS[artisanId];
-  if (!a) return; // only the demo's sample artisans open this sheet
+  if (!a) return; // a sample artisan; real artisans use openAskTo
   openSheet(<AskForm a={a} start={kind} />);
+}
+
+/** Patron -> a real artisan (from the database), optionally with the message already written. */
+export function openAskTo(a: AskTo, kind: AskKind = 'message', preset?: string) {
+  openSheet(<AskForm a={a} start={kind} preset={preset} />);
 }

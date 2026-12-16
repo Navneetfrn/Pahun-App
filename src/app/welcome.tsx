@@ -13,6 +13,7 @@ import { Body, Button, Card, CheckBox, Field, Heading, InfoButton, Row, Screen, 
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { finishOAuth, isEmail, requestEmailOtp, requestOtp, signInWithProvider, verifyEmailOtp, verifyOtp, type Provider } from '@/services/auth';
+import { applyAsArtisan } from '@/services/apply';
 import { config } from '@/services/config';
 import { offerPush } from '@/services/notifications';
 import { useApp, type Role } from '@/store/app';
@@ -45,10 +46,27 @@ function ArtisanOnboarding({ step }: { step?: [number, number] }) {
   const lang = useApp((s) => s.artisanLang);
   const setLang = useApp((s) => s.setLang);
   const t = useT();
-  // Sent with the stall sticker, which makes the artisan's page. (Without a sticker there is no
-  // place to save them yet: the partner checks collect them.)
+  // Sent with the stall sticker (which puts the page live at once), or with Continue as an
+  // application: the page is made hidden, and goes live when staff approve it.
   const [craft, setCraft] = useState('');
   const [village, setVillage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const apply = async () => {
+    setErr('');
+    if (!craft.trim()) return setErr(t('applyCraft'));
+    setBusy(true);
+    try {
+      const r = await applyAsArtisan({ craft: craft.trim(), village: village.trim() });
+      if (r === 'needs-phone') return setErr(t('applyPhone'));
+      toast(t('applySent'));
+      enter('artisan');
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <>
       {!!step && <T v="footnote" tone="mute">{t('step_of').replace('{n}', String(step[0])).replace('{of}', String(step[1]))}</T>}
@@ -58,7 +76,12 @@ function ArtisanOnboarding({ step }: { step?: [number, number] }) {
       <Heading text="Your language · आपकी भाषा" v="headline" info={INFO.languages} />
       <LangGrid value={lang} onPick={setLang} />
       <Button kind="outline" icon="link" title={t('stkTitle')} onPress={() => openSheet(<StickerScan craft={craft.trim()} village={village.trim()} onDone={() => enter('artisan')} />)} />
-      <Button title="Continue" onPress={() => enter('artisan')} />
+      {!!err && (
+        <T v="subhead" tone="red" accessibilityLiveRegion="polite">
+          {err}
+        </T>
+      )}
+      <Button title={busy ? '…' : 'Continue'} disabled={busy} onPress={apply} />
     </>
   );
 }
