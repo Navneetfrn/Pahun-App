@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from './overlay';
-import { Card, Heading, IconButton, List, ListRow, T } from './ui';
-import { PLATFORMS, platformById } from '@/lib/sharePlatforms';
+import { Heading, IconButton, List, ListRow, T } from './ui';
+import { openPlatformHome, PLATFORMS, platformById } from '@/lib/sharePlatforms';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
 
@@ -19,10 +19,12 @@ export function SharePlatformsSection() {
   const save = (ids: string[]) => set({ sharePlatforms: ids });
   return (
     <>
+      <T v="callout">These become your one-tap share buttons. When you share an artisan, you see only these, plus your phone's own share menu. Tap a platform to open it and check you're signed in there. Pahun fills in the post; you tap Post. Pahun never posts for you or asks for your password.</T>
       <Heading text="My sharing platforms" v="headline" />
       <List>
         {mine.map((p, i) => (
-          <ListRow key={p.id} icon={p.icon} title={p.name} sub="Shown when you share" last={i === mine.length - 1}
+          <ListRow key={p.id} icon={p.icon} title={p.name} sub="Tap to open and sign in" last={i === mine.length - 1}
+            onPress={() => { openPlatformHome(p).catch(() => toast(`Could not open ${p.name}`)); }}
             right={<IconButton name="minus" label={`Remove ${p.name}`} onPress={() => save(picked.filter((x) => x !== p.id))} />} />
         ))}
         {!mine.length && <ListRow title="No platforms picked" sub="You'll see your phone's share menu" last />}
@@ -36,9 +38,6 @@ export function SharePlatformsSection() {
           ))}
         </List>
       )}
-      <Card tone="panel">
-        <T v="footnote" tone="mute">When you share an artisan, Pahun opens the app you pick with the story and your personal link filled in. You tap Post. Pahun never posts for you or asks for your password.</T>
-      </Card>
     </>
   );
 }

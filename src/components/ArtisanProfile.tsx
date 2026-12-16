@@ -88,13 +88,13 @@ export function ArtisanProfile() {
           </Card>
         )}
         <Grid>
-          <Half><MenuTile icon="trend" title={t('sales')} sub={`${t('orders')} · ${orders.length}`} badge={toShip ? `${toShip} to ship` : undefined} onPress={() => router.push('/sales')} /></Half>
-          <Half><MenuTile icon="bank" title={t('payouts')} sub="Bank and money" onPress={() => router.push('/payouts')} /></Half>
-          <Half><MenuTile icon="share" title={t('social')} sub={`${linked} linked · reach`} onPress={() => router.push('/me/social')} /></Half>
-          <Half><MenuTile icon="sliders" title={t('prefs')} sub={LANGS[lang].n} onPress={() => router.push('/me/prefs')} /></Half>
-          <Half><MenuTile icon="truck" title={t('pickup')} sub="Address, checks" onPress={() => router.push('/me/pickup')} /></Half>
-          <Half><MenuTile icon="help" title={t('account')} sub="Privacy, log out" onPress={() => router.push('/me/account')} /></Half>
-          <Half><MenuTile icon="link" title={t('stkMine')} sub={t('stkSub')} onPress={() => openSheet(<StickerScan />)} /></Half>
+          <Half><MenuTile compact icon="trend" title={t('sales')} sub={`${t('orders')} · ${orders.length}`} badge={toShip ? `${toShip} to ship` : undefined} onPress={() => router.push('/sales')} /></Half>
+          <Half><MenuTile compact icon="bank" title={t('payouts')} sub="Bank and money" onPress={() => router.push('/payouts')} /></Half>
+          <Half><MenuTile compact icon="share" title={t('social')} sub={`${linked} linked · reach`} onPress={() => router.push('/me/social')} /></Half>
+          <Half><MenuTile compact icon="sliders" title={t('prefs')} sub={LANGS[lang].n} onPress={() => router.push('/me/prefs')} /></Half>
+          <Half><MenuTile compact icon="truck" title={t('pickup')} sub="Address, checks" onPress={() => router.push('/me/pickup')} /></Half>
+          <Half><MenuTile compact icon="help" title={t('account')} sub="Privacy, log out" onPress={() => router.push('/me/account')} /></Half>
+          <Half><MenuTile compact icon="link" title={t('stkMine')} sub={t('stkSub')} onPress={() => openSheet(<StickerScan />)} /></Half>
         </Grid>
       </Body>
     </Screen>

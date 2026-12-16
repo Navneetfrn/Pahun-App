@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { INFO } from '@/data/copy';
 import { MAP_CREDIT } from '@/data/indiaMap';
+import { MELA_PHOTO_CREDITS } from '@/data/melas';
 import { IMG } from '@/data/images';
 import { LANGS } from '@/i18n';
 import { deleteAccount, loadMyProfile, signOutRemote } from '@/services/auth';
@@ -15,7 +16,7 @@ import { Icon } from './Icon';
 import { LangGrid } from './LangGrid';
 import { closeSheet, openSheet, toast } from './overlay';
 import { MenuTile } from './MenuTile';
-import { SOCIALS } from './Sections';
+import { platformById } from '@/lib/sharePlatforms';
 import { MyAvatar } from './MyAvatar';
 import { ProfileSheet } from './ProfileSheet';
 import { Avatar, Body, Card, Col, Grid, Half, Header, Heading, Screen, T } from './ui';
@@ -37,6 +38,7 @@ export function openCredits() {
       <T v="title3">Credits</T>
       <T v="callout">{MAP_CREDIT}, github.com/datameet/maps.</T>
       <T v="callout">Craft photos are openly licensed (CC0, CC BY, CC BY-SA or public domain). Each photo's author and licence are shown under it on the craft's page.</T>
+      <T v="callout">{`Mela pictures: ${Object.values(MELA_PHOTO_CREDITS).map((c) => c.replace('Photo: ', '')).filter((c, i, a) => a.indexOf(c) === i).join('; ')}.`}</T>
       <T v="callout">Famous craft masters: profiles are public information from Wikipedia. Photos are from Wikimedia Commons (CC BY, CC BY-SA or GODL-India for Government of India photos), cropped, with the author and licence shown on each profile.</T>
     </>,
   );
@@ -89,7 +91,7 @@ export function SettingsScreen() {
     if (config.demoMode) return;
     loadMyProfile().then((p) => p && useApp.setState({ displayName: p.name, photoUrl: p.photo })).catch(() => null);
   }, []);
-  const linked = SOCIALS.filter((s) => st0.toggles[s.key]).length;
+  const shareOn = st0.sharePlatforms.map((id) => platformById(id)?.name).filter(Boolean);
 
   return (
     <Screen>
@@ -106,10 +108,10 @@ export function SettingsScreen() {
           <Icon name="right" size={size.iconSm} color={colors.mute} />
         </Card>
         <Grid>
-          <Half><MenuTile icon="share" title="Social accounts" sub={`${linked} linked · reach`} onPress={() => router.push('/me/social')} /></Half>
-          <Half><MenuTile icon="sliders" title="Preferences" sub={`Currency ${st0.currency}`} onPress={() => router.push('/me/prefs')} /></Half>
-          <Half><MenuTile icon="card" title="Addresses & payments" sub="How checkout works" onPress={() => router.push('/me/addresses')} /></Half>
-          <Half><MenuTile icon="help" title="Help & account" sub="Privacy, log out" onPress={() => router.push('/me/account')} /></Half>
+          <Half><MenuTile compact icon="share" title="Sharing platforms" sub={shareOn.length ? shareOn.join(', ') : 'Pick your share buttons'} onPress={() => router.push('/me/social')} /></Half>
+          <Half><MenuTile compact icon="sliders" title="Preferences" sub={`Currency ${st0.currency}`} onPress={() => router.push('/me/prefs')} /></Half>
+          <Half><MenuTile compact icon="card" title="Addresses & payments" sub="How checkout works" onPress={() => router.push('/me/addresses')} /></Half>
+          <Half><MenuTile compact icon="help" title="Help & account" sub="Privacy, log out" onPress={() => router.push('/me/account')} /></Half>
         </Grid>
 
         <Col gap="xs" style={st.center}>

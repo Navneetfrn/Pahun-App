@@ -33,21 +33,49 @@ const m = (id: string, name: string, place: string, state: string, usualMonth: n
 // Artisan counts above are the demo's; a real build shows none until the server has real ones.
 
 export const MELAS_BUNDLED: Mela[] = [
-  m('surajkund', 'Surajkund International Crafts Mela', 'Faridabad', 'Haryana', 2, '2027-02-01', '2027-02-15', 'mela_hero', 38, 'India’s biggest crafts fair, with a partner state and country each year.'),
-  m('shilpgram', 'Shilpgram Utsav', 'Udaipur', 'Rajasthan', 12, '2026-12-21', '2026-12-30', 'm1', 18, 'Ten days of crafts and folk music in the craft village at Udaipur.', true),
-  m('dillihaat', 'Dilli Haat Crafts Bazaar', 'Delhi', 'Delhi', 12, '2026-12-01', '2026-12-20', 'm2', 12, 'Fortnight stalls by master craftspeople, open all year round.', true),
-  m('kalaghoda', 'Kala Ghoda Arts Festival', 'Mumbai', 'Maharashtra', 2, null, null, 'm3', 0, 'Nine days of art, crafts and talks in Mumbai’s art district.'),
-  m('taj', 'Taj Mahotsav', 'Agra', 'Uttar Pradesh', 2, '2027-02-18', '2027-02-27', 'm1', 0, 'Crafts, food and music at Shilpgram near the Taj Mahal.'),
-  m('hornbill', 'Hornbill Festival', 'Kisama', 'Nagaland', 12, '2027-12-01', '2027-12-10', 'm2', 0, 'Crafts of the Naga tribes at the Heritage Village.'),
-  m('rann', 'Rann Utsav', 'Dhordo, Kutch', 'Gujarat', 11, null, null, 'm3', 0, 'Kutch embroidery, Ajrakh and Rogan in the tent city on the white desert.'),
-  m('pushkar', 'Pushkar Fair', 'Pushkar', 'Rajasthan', 11, null, null, 'm1', 24, 'The Kartik fair, with leather, textiles and silver from across Rajasthan.'),
-  m('iitf', 'India International Trade Fair', 'Delhi', 'Delhi', 11, '2027-11-14', '2027-11-27', 'm2', 0, 'State pavilions at Bharat Mandapam, each with its own crafts.'),
-  m('balijatra', 'Bali Jatra', 'Cuttack', 'Odisha', 11, null, null, 'm3', 0, 'Odisha’s great fair on the Mahanadi, with Pattachitra and silver filigree.'),
-  m('lucknow', 'Lucknow Mahotsav', 'Lucknow', 'Uttar Pradesh', 11, null, null, 'm1', 0, 'Chikankari, zardozi and Awadhi food.'),
-  m('hampi', 'Hampi Utsav', 'Hampi', 'Karnataka', 1, null, null, 'm2', 0, 'Karnataka’s festival among the ruins, with crafts stalls.'),
-  m('dastkar', 'Dastkar Nature Bazaar', 'Delhi', 'Delhi', 10, null, null, 'm3', 0, 'Crafts groups from every state, at the Kisan Haat in Andheria Modh.'),
-  m('kullu', 'Kullu Dussehra', 'Kullu', 'Himachal Pradesh', 10, null, null, 'm1', 0, 'A week-long fair with Kullu shawls and woollens.'),
+  m('surajkund', 'Surajkund International Crafts Mela', 'Faridabad', 'Haryana', 2, '2027-02-01', '2027-02-15', 'mela_surajkund', 38, 'India’s biggest crafts fair, with a partner state and country each year.'),
+  m('shilpgram', 'Shilpgram Utsav', 'Udaipur', 'Rajasthan', 12, '2026-12-21', '2026-12-30', 'mela_shilpgram', 18, 'Ten days of crafts and folk music in the craft village at Udaipur.', true),
+  m('dillihaat', 'Dilli Haat Crafts Bazaar', 'Delhi', 'Delhi', 12, '2026-12-01', '2026-12-20', 'mela_dillihaat', 12, 'Fortnight stalls by master craftspeople, open all year round.', true),
+  m('kalaghoda', 'Kala Ghoda Arts Festival', 'Mumbai', 'Maharashtra', 2, null, null, 'mela_kalaghoda', 0, 'Nine days of art, crafts and talks in Mumbai’s art district.'),
+  m('taj', 'Taj Mahotsav', 'Agra', 'Uttar Pradesh', 2, '2027-02-18', '2027-02-27', 'mela_taj', 0, 'Crafts, food and music at Shilpgram near the Taj Mahal.'),
+  m('hornbill', 'Hornbill Festival', 'Kisama', 'Nagaland', 12, '2027-12-01', '2027-12-10', 'mela_hornbill', 0, 'Crafts of the Naga tribes at the Heritage Village.'),
+  m('rann', 'Rann Utsav', 'Dhordo, Kutch', 'Gujarat', 11, null, null, 'mela_rann', 0, 'Kutch embroidery, Ajrakh and Rogan in the tent city on the white desert.'),
+  m('pushkar', 'Pushkar Fair', 'Pushkar', 'Rajasthan', 11, null, null, 'mela_pushkar', 24, 'The Kartik fair, with leather, textiles and silver from across Rajasthan.'),
+  m('iitf', 'India International Trade Fair', 'Delhi', 'Delhi', 11, '2027-11-14', '2027-11-27', 'mela_iitf', 0, 'State pavilions at Bharat Mandapam, each with its own crafts.'),
+  m('balijatra', 'Bali Jatra', 'Cuttack', 'Odisha', 11, null, null, 'mela_balijatra', 0, 'Odisha’s great fair on the Mahanadi, with Pattachitra and silver filigree.'),
+  m('lucknow', 'Lucknow Mahotsav', 'Lucknow', 'Uttar Pradesh', 11, null, null, 'mela_lucknow', 0, 'Chikankari, zardozi and Awadhi food.'),
+  m('hampi', 'Hampi Utsav', 'Hampi', 'Karnataka', 1, null, null, 'mela_hampi', 0, 'Karnataka’s festival among the ruins, with crafts stalls.'),
+  m('dastkar', 'Dastkar Nature Bazaar', 'Delhi', 'Delhi', 10, null, null, 'mela_dastkar', 0, 'Crafts groups from every state, at the Kisan Haat in Andheria Modh.'),
+  m('kullu', 'Kullu Dussehra', 'Kullu', 'Himachal Pradesh', 10, null, null, 'mela_kullu', 0, 'A week-long fair with Kullu shawls and woollens.'),
 ];
+
+/** Each mela's own picture: Pahun's photos where we have them, else an openly licensed photo of the craft it is known for. */
+const PHOTO_BY_WORD: [RegExp, ImgKey][] = [
+  [/surajkund/i, 'mela_surajkund'], [/shilpgram/i, 'mela_shilpgram'], [/dilli haat|delhi haat/i, 'mela_dillihaat'],
+  [/kala ghoda/i, 'mela_kalaghoda'], [/taj/i, 'mela_taj'], [/hornbill/i, 'mela_hornbill'], [/rann/i, 'mela_rann'],
+  [/pushkar/i, 'mela_pushkar'], [/trade fair|iitf/i, 'mela_iitf'], [/bali jatra/i, 'mela_balijatra'], [/lucknow/i, 'mela_lucknow'],
+  [/hampi/i, 'mela_hampi'], [/dastkar|nature bazaar/i, 'mela_dastkar'], [/kullu/i, 'mela_kullu'],
+];
+/** The picture for a mela by its name (rows from the server carry only a generic image key). */
+export const melaPhotoKey = (name: string): ImgKey | undefined => PHOTO_BY_WORD.find(([re]) => re.test(name))?.[1];
+
+/** Who took each picture, for the Credits sheet. */
+export const MELA_PHOTO_CREDITS: Record<string, string> = {
+  dillihaat: 'Photo: Pahun team, Dilli Haat',
+  iitf: 'Photo: Pahun team, Dilli Haat',
+  dastkar: 'Photo: Pahun team, Dilli Haat',
+  surajkund: 'Photo: Pahun team, Surajkund',
+  kalaghoda: 'Photo: Kazarelth, CC BY 2.0, Wikimedia Commons',
+  shilpgram: 'Photo: Unknown artist, Public domain, Wikimedia Commons',
+  taj: 'Photo: Zarood, CC BY-SA 3.0, Wikimedia Commons',
+  hornbill: 'Photo: RubyGoes, CC BY 2.0, Wikimedia Commons',
+  rann: 'Photo: Jainamishra, CC BY 3.0, Wikimedia Commons',
+  pushkar: 'Photo: Anildiggiwal, CC0, Wikimedia Commons',
+  balijatra: 'Photo: ଆଶୁତୋଷ କର, CC BY-SA 3.0, Wikimedia Commons',
+  lucknow: 'Photo: museado, CC0, Wikimedia Commons',
+  hampi: 'Photo: Daderot, CC0, Wikimedia Commons',
+  kullu: 'Photo: RubyGoes, CC BY 2.0, Wikimedia Commons',
+};
 
 // The phone's own date, not UTC (in India, UTC is still "yesterday" until 5:30 am).
 const today = () => localISODate();

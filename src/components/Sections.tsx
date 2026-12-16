@@ -21,10 +21,11 @@ import { ASK_KINDS } from './AskSheet';
 import { Icon, type IconName } from './Icon';
 import { LangGrid } from './LangGrid';
 import { openNotifyFollowers } from './NotifyFollowers';
-import { toast } from './overlay';
+import { closeSheet, openSheet, toast } from './overlay';
 import { confirmDeleteAccount, openCredits, signOutAndLeave } from './SettingsScreen';
-import { Button, Card, Chip, Col, Heading, IconButton, List, ListRow, Pill, Row, Stat, T, Toggle } from './ui';
+import { Button, Card, Chip, Col, Field, Heading, IconButton, List, ListRow, Pill, Row, Stat, T, Toggle } from './ui';
 import { fmtDay, fmtNum } from '@/lib/format';
+import { profileUrl } from '@/lib/sharePlatforms';
 
 const me = DEMO_ME as Artisan; // read only on demo branches
 export const followersList = () => (config.demoMode ? FOLLOWERS : []);
@@ -92,12 +93,41 @@ export function AccountSection() {
   );
 }
 
+/** Add or change the artisan's own page on one platform, and open it. */
+function SocialLinkSheet({ name }: { name: string }) {
+  const t = useT();
+  const saved = useApp((s) => s.socialLinks[name] ?? '');
+  const setApp = useApp((s) => s.set);
+  const [v, setV] = useState(saved);
+  const url = profileUrl(name, v);
+  const save = () => {
+    const links = { ...useApp.getState().socialLinks };
+    if (v.trim()) links[name] = v.trim(); else delete links[name];
+    setApp({ socialLinks: links });
+    closeSheet();
+    toast(name);
+  };
+  return (
+    <>
+      <T v="title3">{name}</T>
+      <Field label={t('sl_hint')} value={v} onChangeText={setV} autoCapitalize="none" autoCorrect={false} placeholder="@" />
+      <Row gap="sm">
+        <Button flex title={t('sl_save')} onPress={save} />
+        {!!url && <Button flex kind="outline" icon="link" title={t('sl_open')} onPress={() => { Linking.openURL(url).catch(() => null); }} />}
+      </Row>
+    </>
+  );
+}
+
 /** Linked social accounts with posts shared and people reached. Used on both Profiles. */
 export function SocialSection() {
   const toggles = useApp((s) => s.toggles);
   const toggle = useApp((s) => s.toggle);
+  const links = useApp((s) => s.socialLinks);
+  const t = useT();
   const demo = config.demoMode;
   const on = SOCIALS.filter((s) => toggles[s.key]);
+  const openLink = (name: string) => openSheet(<SocialLinkSheet name={name} />);
   const more = useApp((s) => s.moreSocials);
   const setApp = useApp((s) => s.set);
   const setMore = (m: string[]) => setApp({ moreSocials: m });
@@ -113,15 +143,15 @@ export function SocialSection() {
       </Row>
       <List>
         {SOCIALS.map((s, i) => (
-          <ListRow key={s.key} icon={s.icon} title={s.name} last={i === SOCIALS.length - 1}
-            sub={!toggles[s.key] ? 'Not linked' : demo ? `${s.posts} posts · ${num(s.reach)} reached` : 'Linked · no posts yet'}
+          <ListRow key={s.key} icon={s.icon} title={s.name} last={i === SOCIALS.length - 1} onPress={() => openLink(s.name)}
+            sub={links[s.name] || (!toggles[s.key] ? t('sl_tap') : demo ? `${s.posts} posts · ${num(s.reach)} reached` : t('sl_tap'))}
             right={<Toggle label={s.name} value={toggles[s.key]} onChange={() => toggle(s.key)} />} />
         ))}
       </List>
       {added.length > 0 && (
         <List>
           {added.map(([icon, name], i) => (
-            <ListRow key={name} icon={icon} title={name} sub="Linked · no posts yet" last={i === added.length - 1}
+            <ListRow key={name} icon={icon} title={name} sub={links[name] || t('sl_tap')} last={i === added.length - 1} onPress={() => openLink(name)}
               right={<IconButton name="minus" label={`Remove ${name}`} onPress={() => setMore(more.filter((m) => m !== name))} />} />
           ))}
         </List>

@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
 import { IMG, type ImgKey } from '@/data/images';
-import { isOn, melaDates, type Mela } from '@/data/melas';
+import { isOn, melaDates, melaPhotoKey, type Mela } from '@/data/melas';
 import { craftById } from '@/data/crafts';
 import { ARTISANS } from '@/data/sample';
 import { inr } from '@/lib/money';
@@ -22,7 +22,8 @@ import { Button, Card, Chip, Col, Field, Heading, IconButton, ListRow, Pill, Row
 import { LoadError } from './LoadState';
 import { fmtDateTime, fmtWeekday } from '@/lib/format';
 
-export const melaImg = (m: Mela) => (m.image.startsWith('https://') ? { uri: m.image } : IMG[(m.image in IMG ? m.image : 'm1') as ImgKey]);
+export const melaImg = (m: Mela) =>
+  m.image.startsWith('https://') ? { uri: m.image } : IMG[melaPhotoKey(m.name) ?? ((m.image in IMG ? m.image : 'm1') as ImgKey)];
 
 export function MelaCard({ m }: { m: Mela }) {
   const reminders = useApp((s) => s.reminders);

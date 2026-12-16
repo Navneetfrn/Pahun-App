@@ -140,11 +140,17 @@ export function Header({ title, info, back = true, right, left }: { title?: stri
     <View style={st.header}>
       {back && <IconButton name="back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
       {left}
-      <View style={[st.headingText, st.grow]}>
-        {!!title && <T v="title2" numberOfLines={1} style={st.shrink}>{title}</T>}
-        {!!title && info && <InfoButton title={title} body={info} />}
-      </View>
+      <View style={st.grow} />
       {right}
+      {/* The title sits in the middle of the screen, whatever is on either side of it. */}
+      {!!title && (
+        <View style={st.headerTitle}>
+          <View style={st.headingText}>
+            <T v="title2" numberOfLines={1} style={st.shrink}>{title}</T>
+            {info && <InfoButton title={title} body={info} />}
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -424,6 +430,7 @@ const st = StyleSheet.create({
   hitem: { width: size.hCard },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: grid.gap },
   half: { width: grid.half },
+  headerTitle: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: size.touch * 2, pointerEvents: 'box-none' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch + space.md, paddingHorizontal: space.sm, paddingVertical: space.xs, borderBottomWidth: border.hairline, borderBottomColor: colors.line, backgroundColor: colors.bg },
   heading: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   headingText: { flexDirection: 'row', alignItems: 'flex-start', gap: 1, flexShrink: 1 },
