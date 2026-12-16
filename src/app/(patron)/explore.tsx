@@ -1,3 +1,4 @@
+import { ScamNote } from '@/components/ScamNote';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -127,6 +128,7 @@ export default function Explore() {
         <CartButton />
       </Row>
       <Body>
+        <ScamNote />
         <Row gap="sm">
           <Row gap="sm" style={st.search}>
             <Icon name="search" size={size.iconSm} color={colors.mute} />

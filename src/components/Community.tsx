@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Icon } from './Icon';
-import { closeSheet, openSheet, toast } from './overlay';
+import { closeSheet, openSheet, toast, useSheetDirty } from './overlay';
 import { openSafety } from './SafetySheet';
 import { Button, Card, Col, Field, Heading, List, ListRow, Quote, Row, T } from './ui';
 import { decideSupport, getMyThanks, supportAboutMe, supportFor, wordCount, writeSupport, type MyThanks, type MyWords, type SupportWords } from '@/services/community';
@@ -50,6 +50,7 @@ export function ThanksCard() {
 /* ---------- artisan page: words of support ---------- */
 function WriteSheet({ artisan, first, onDone }: { artisan: string; first: string; onDone: () => void }) {
   const [body, setBody] = useState('');
+  useSheetDirty(!!body.trim());
   const [busy, setBusy] = useState(false);
   const n = wordCount(body);
   const ok = n >= 50 && n <= 100;

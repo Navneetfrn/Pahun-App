@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { openLive } from '@/components/media';
 import { ClassCard } from '@/components/ClassParts';
 import { openStallMap } from '@/components/MelaParts';
-import { CitySearch, MeetCard, MeetsLoading, MelaCard, melaImg, openInviteArtisan, openOrganiseMeet, sampleMeets } from '@/components/MeetParts';
+import { CitySearch, MeetCard, MelaCard, melaImg, openInviteArtisan, openOrganiseMeet, sampleMeets } from '@/components/MeetParts';
 import { Avatar, Body, Button, Card, Heading, Header, Hero, List, ListRow, Screen, Segmented, T, UnderlineTabs } from '@/components/ui';
 import { CLASSES } from '@/data/classes';
 import { INFO } from '@/data/copy';
@@ -15,7 +15,6 @@ import { config } from '@/services/config';
 import { loadMyProfile } from '@/services/auth';
 import { listMeets, loadMelas, type CityMeet } from '@/services/meets';
 import { useApp } from '@/store/app';
-import { LoadError } from '@/components/LoadState';
 
 const MELA_TABS = ['Now', 'Upcoming', 'Every year', 'Stalls'];
 
@@ -73,19 +72,16 @@ export default function Melas() {
 function CityMeets() {
   const [city, setCity0] = useState('Bengaluru');
   const [meets, setMeets] = useState<CityMeet[] | null>(null);
-  const [failed, setFailed] = useState<unknown>(null);
-  const [tries, setTries] = useState(0);
   // Start on the person's own city from their profile.
   useEffect(() => { if (!config.demoMode) loadMyProfile().then((p) => { if (p?.city) { setMeets(null); setCity0(p.city); } }).catch(() => null); }, []);
   const setCity = (c: string) => { if (c !== city) { setMeets(null); setCity0(c); } };
   useEffect(() => {
     let live = true;
     (config.demoMode ? Promise.resolve(sampleMeets(city)) : listMeets(city))
-      .then((m) => { if (live) { setFailed(null); setMeets(m); } })
-      .catch((e) => { if (live) setFailed(e ?? 'error'); });
+      .then((m) => { if (live) setMeets(m); })
+      .catch(() => { if (live) setMeets([]); }); // not signed in or offline: just the button shows
     return () => { live = false; };
-  }, [city, tries]);
-  const retry = () => { setFailed(null); setMeets(null); setTries((n) => n + 1); };
+  }, [city]);
   const put = (m: CityMeet) => setMeets((l) => (l ?? []).map((x) => (x.id === m.id ? m : x)));
   const added = (m: CityMeet) => setMeets((l) => [m, ...(l ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
 
@@ -93,18 +89,22 @@ function CityMeets() {
     <>
       <CitySearch city={city} onCity={setCity} />
       <Button icon="plus" title={`Organize a meet in ${city}`} onPress={() => openOrganiseMeet(city, added)} />
-      <Heading text={`Meets in ${city}`} />
-      {failed ? <LoadError error={failed} onRetry={retry} /> : meets === null ? <MeetsLoading /> : meets.length ? meets.map((m) => <MeetCard key={m.id} m={m} onChange={put} />) : (
-        <Card tone="panel"><T v="callout" tone="mute">No meets in {city} yet. Be the first to organize one.</T></Card>
+      {/* Owner's call (17 Dec): the meets list only appears once a meet exists. Until then, and if
+          the list can't load, there is just the button above: never an empty box or an error. */}
+      {!!meets?.length && (
+        <>
+          <Heading text={`Meets in ${city}`} />
+          {meets.map((m) => <MeetCard key={m.id} m={m} onChange={put} />)}
+        </>
       )}
-      <Heading text="Artisans travelling" />
-      {config.demoMode ? (
-        <List>
-          <ListRow img={IMG.rameshwar_av} title="Rameshwar Lal → Mumbai" sub="18–20 Dec" />
-          <ListRow img={IMG.sita_av} title="Sita Bai → Pune" sub="22–24 Dec" last />
-        </List>
-      ) : (
-        <Card tone="panel"><T v="callout" tone="mute">No artisans are travelling right now. Invite one to your city below.</T></Card>
+      {config.demoMode && (
+        <>
+          <Heading text="Artisans travelling" />
+          <List>
+            <ListRow img={IMG.rameshwar_av} title="Rameshwar Lal → Mumbai" sub="18–20 Dec" />
+            <ListRow img={IMG.sita_av} title="Sita Bai → Pune" sub="22–24 Dec" last />
+          </List>
+        </>
       )}
       <Button kind="outline" icon="user" title="Invite an artisan" onPress={() => openInviteArtisan(city)} />
     </>

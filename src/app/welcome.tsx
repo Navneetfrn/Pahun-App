@@ -7,14 +7,14 @@ import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { OrDivider, SocialSignIn } from '@/components/SocialSignIn';
 import { ProfileSheet } from '@/components/ProfileSheet';
 import { StickerScan } from '@/components/StickerScan';
-import { useT } from '@/i18n';
+import { translate, useT } from '@/i18n';
 import * as WebBrowser from 'expo-web-browser';
 import { Body, Button, Card, CheckBox, Field, Heading, InfoButton, Row, Screen, Segmented, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { finishOAuth, isEmail, requestEmailOtp, requestOtp, signInWithProvider, verifyEmailOtp, verifyOtp, type Provider } from '@/services/auth';
 import { config } from '@/services/config';
-import { registerForPush } from '@/services/notifications';
+import { offerPush } from '@/services/notifications';
 import { useApp, type Role } from '@/store/app';
 import { border, colors, maxFontScale, radius, size, space, type } from '@/theme';
 
@@ -25,7 +25,12 @@ const ROLES: [Role, keyof typeof IMG, string, string][] = [
 
 function enter(role: Role) {
   closeSheet();
-  registerForPush().catch(() => null);
+  // Artisans need to hear about orders from day one: offer notifications now, in their language.
+  // Patrons are offered them at their first follow (services/notifications.ts).
+  if (role === 'artisan') {
+    const l = useApp.getState().artisanLang;
+    offerPush({ title: translate(l, 'push_t'), body: translate(l, 'push_b'), ok: translate(l, 'push_ok'), cancel: translate(l, 'not_now'), settings: translate(l, 'perm_settings') }).catch(() => null);
+  }
   // Came from a stall sticker (or another link) before signing in: go there now.
   const next = useApp.getState().afterSignIn;
   if (next) {
@@ -36,7 +41,7 @@ function enter(role: Role) {
   router.replace(role === 'patron' ? '/explore' : '/followers');
 }
 
-function ArtisanOnboarding() {
+function ArtisanOnboarding({ step }: { step?: [number, number] }) {
   const lang = useApp((s) => s.artisanLang);
   const setLang = useApp((s) => s.setLang);
   const t = useT();
@@ -46,6 +51,7 @@ function ArtisanOnboarding() {
   const [village, setVillage] = useState('');
   return (
     <>
+      {!!step && <T v="footnote" tone="mute">{t('step_of').replace('{n}', String(step[0])).replace('{of}', String(step[1]))}</T>}
       <Heading text="About your craft" info={INFO.verifyVisit} />
       <Field label="Craft" placeholder="Madhubani painting" value={craft} onChangeText={setCraft} maxLength={60} />
       <Field label="Village" placeholder="Ranti, Madhubani" value={village} onChangeText={setVillage} maxLength={80} />
@@ -62,8 +68,10 @@ function ArtisanOnboarding() {
  * us about their craft and patrons go straight to Explore.
  */
 function afterSignIn(role: Role, isNew = false) {
-  const next = () => (role === 'artisan' ? openSheet(<ArtisanOnboarding />) : enter('patron'));
-  if (isNew && !config.demoMode) openSheet(<ProfileSheet first onDone={next} />);
+  // A new artisan has two set-up steps, each labelled "Step n of 2"; a new patron has one.
+  const steps = isNew && !config.demoMode && role === 'artisan';
+  const next = () => (role === 'artisan' ? openSheet(<ArtisanOnboarding step={steps ? [2, 2] : undefined} />) : enter('patron'));
+  if (isNew && !config.demoMode) openSheet(<ProfileSheet first onDone={next} step={steps ? [1, 2] : undefined} />);
   else next();
 }
 

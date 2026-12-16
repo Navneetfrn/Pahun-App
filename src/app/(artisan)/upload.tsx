@@ -11,6 +11,7 @@ import { IMG } from '@/data/images';
 import { useT } from '@/i18n';
 import { dualPrice } from '@/lib/money';
 import { cleanPhotoDataUrl } from '@/lib/photos';
+import { askWithReason } from '@/lib/permissions';
 import { config } from '@/services/config';
 import { slugify, submitForReview } from '@/services/submissions';
 import { useApp } from '@/store/app';
@@ -42,8 +43,11 @@ export default function Upload() {
   const pr = +price.replace(/\D/g, '');
 
   const pick = async (camera: boolean) => {
-    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return toast('Allow access in Settings');
+    const text = { title: t('perm_t'), body: t(camera ? 'perm_cam_b' : 'perm_photo_b'), ok: t('perm_ok'), cancel: t('not_now'), settings: t('perm_settings') };
+    const ok = camera
+      ? await askWithReason(ImagePicker.getCameraPermissionsAsync, ImagePicker.requestCameraPermissionsAsync, text)
+      : await askWithReason(() => ImagePicker.getMediaLibraryPermissionsAsync(), () => ImagePicker.requestMediaLibraryPermissionsAsync(), text);
+    if (!ok) return;
     // No EXIF from the picker; before sending, each photo is saved afresh without its location (lib/photos).
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8, exif: false, allowsMultipleSelection: !camera, selectionLimit: 10 };
     const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);

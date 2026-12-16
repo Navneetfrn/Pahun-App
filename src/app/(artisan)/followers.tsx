@@ -1,3 +1,4 @@
+import { MyQrButton } from '@/components/MyQr';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { NotifButton } from '@/components/common';
@@ -48,7 +49,7 @@ export default function ArtisanNetwork() {
 
   return (
     <Screen>
-      <Header back={false} title={t('network')} info={INFO.followers} right={<><LangChip /><NotifButton badge={demo ? 3 : undefined} /></>} />
+      <Header back={false} title={t('network')} info={INFO.followers} left={<MyQrButton />} right={<><LangChip /><NotifButton badge={demo ? 3 : undefined} /></>} />
       <Body>
         <View>
           {demo ? <Photo src={IMG[me.img]} h="cover" /> : <View style={st.cover} />}

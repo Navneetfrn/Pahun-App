@@ -7,6 +7,7 @@ import { useApp } from '@/store/app';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { border, colors, ease, fonts, layer, motion, radius, shadow, size, space, type } from '@/theme';
 import { Icon, type IconName } from './Icon';
+import { useKeyboardOpen } from '@/lib/keyboard';
 import { dur } from '@/lib/motion';
 
 export type TabDef = { name: string; title: string; icon: IconName; centre?: boolean };
@@ -32,6 +33,7 @@ export function AppTabs({ tabs }: { tabs: TabDef[] }) {
 }
 
 function SlidingTabBar({ state, emitter, navigateToTab, insets, tabs }: BottomTabBarProps & { tabs: TabDef[] }) {
+  const typing = useKeyboardOpen();
   const [width, setWidth] = useState(0);
   const [x] = useState(() => new Animated.Value(state.index));
   const [lift] = useState(() => new Animated.Value(1));
@@ -54,6 +56,7 @@ function SlidingTabBar({ state, emitter, navigateToTab, insets, tabs }: BottomTa
     outputRange: [slot / 2 - size.tabCenter / 2, slot * (Math.max(count - 1, 1) + 0.5) - size.tabCenter / 2],
   });
 
+  if (typing) return null; // out of the way while someone types (board 323)
   return (
     <View style={[st.bar, { paddingBottom: Math.max(insets.bottom, space.sm) }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {/* Resting icons and labels sit under the bubble, so it covers them cleanly as it passes. */}
@@ -161,7 +164,7 @@ export function useSideTabs(): (TabDef & { path: string })[] {
 
 const TAB_PATHS = ['/explore', '/learn', '/following', '/melas', '/settings', '/hub', '/upload', '/followers', '/fairs', '/account'];
 /** Pages without the bar: the tab pages (they have their own), sign-in, and the payment step. */
-const NO_BAR = [/^\/$/, /^\/welcome/, /^\/auth/, /^\/order\//];
+const NO_BAR = [/^\/$/, /^\/welcome/, /^\/auth/, /^\/order\//, /^\/cart/];
 
 /** Whether the shared bottom bar shows on this page. Screen uses it to skip its own bottom inset. */
 export function useGlobalNav() {
@@ -187,7 +190,9 @@ export function GlobalNav() {
   const path = usePathname();
   const role = useApp((s) => s.role);
   const insets = useSafeAreaInsets();
-  if (!show) return null;
+  // Out of the way while someone types (board 323).
+  const typing = useKeyboardOpen();
+  if (!show || typing) return null;
   const on = parentTab(path, role);
   return (
     <View style={[st.bar, st.globalBar, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>

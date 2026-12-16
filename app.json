@@ -133,7 +133,13 @@
           "icon": "./assets/notification-icon.png"
         }
       ],
-      "expo-updates"
+      "expo-updates",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Pahun uses Face ID only to unlock the app on this phone."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

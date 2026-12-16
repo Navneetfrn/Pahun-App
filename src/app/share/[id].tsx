@@ -1,3 +1,4 @@
+import { MSG } from '@/data/messages';
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -43,10 +44,10 @@ function ShareCard({ a }: { a: Artisan }) {
       const note = await fn();
       if (note) toast(note);
     } catch {
-      toast('Could not open that app');
+      toast(MSG.cantOpen);
     }
   };
-  const copy = async () => { await Clipboard.setStringAsync(url); recordShare(`artisan:${a.slug}`); toast('Link copied'); };
+  const copy = async () => { await Clipboard.setStringAsync(url); recordShare(`artisan:${a.slug}`); toast(MSG.copied); };
 
   return (
     <Screen bottom>

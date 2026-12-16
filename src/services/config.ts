@@ -33,6 +33,8 @@ export const config = {
   socialSignIn: process.env.EXPO_PUBLIC_SOCIAL_SIGN_IN === 'true',
   appVersion: '1.0.0',
   supportEmail: 'support@pahun.in',
+  /** Support line for WhatsApp and calls (country code first, digits only), given by the owner on 17 Dec. */
+  supportPhone: '919119111053',
   /** Version of the short privacy notice shown at sign-up; stored with each new account's consent. */
   privacyVersion: '2026-12-11',
   privacyUrl: 'https://pahun.in/privacy',

@@ -1,3 +1,5 @@
+import { MyQrButton } from '@/components/MyQr';
+import { ScamNote } from '@/components/ScamNote';
 import { useState } from 'react';
 import { Linking, StyleSheet } from 'react-native';
 import { LangChip } from '@/components/SettingsScreen';
@@ -106,8 +108,9 @@ export default function ArtisanExplore() {
 
   return (
     <Screen>
-      <Header back={false} title={t('explore')} right={<LangChip />} />
+      <Header back={false} title={t('explore')} left={<MyQrButton />} right={<LangChip />} />
       <Body>
+        <ScamNote />
         <Heading text={t('guides')} />
         <HScroll>
           {GUIDES.map((g) => (

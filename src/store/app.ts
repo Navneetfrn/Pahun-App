@@ -9,7 +9,7 @@ import { CLASSES, type OfflineClass } from '@/data/classes';
 import { config } from '@/services/config';
 
 export type Role = 'patron' | 'artisan';
-export type ToggleKey = 'ig' | 'wa' | 'x' | 'fb' | 'notif' | 'impact' | 'wall' | 'fsee' | 'clean';
+export type ToggleKey = 'ig' | 'wa' | 'x' | 'fb' | 'notif' | 'impact' | 'wall' | 'fsee' | 'clean' | 'lock';
 
 /** Patron-side order lifecycle, matching Razorpay Route escrow + Shiprocket tracking. */
 export const ORDER_STEPS = [
@@ -52,6 +52,8 @@ type AppState = {
   socialLinks: Record<string, string>;
   /** How many times Learn has been opened: each visit starts the videos one further along. */
   learnVisits: number;
+  /** The scam warning on the home screen was closed (board 430). */
+  scamSeen: boolean;
   /** Patron: the platforms shown as share buttons (Profile > My sharing platforms), in order. */
   sharePlatforms: string[];
   follows: Record<string, boolean>;
@@ -126,10 +128,11 @@ export const useApp = create<AppState>()(
       photoUrl: '',
       artisanLang: 'en',
       currency: 'USD',
-      toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true },
+      toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true, lock: true },
       moreSocials: [],
       socialLinks: {},
       learnVisits: 0,
+      scamSeen: false,
       sharePlatforms: ['whatsapp', 'instagram'],
       follows: (demo ? { ananya: true, rameshwar: true } : {}) as Record<string, boolean>,
       afterSignIn: null,
@@ -175,7 +178,8 @@ export const useApp = create<AppState>()(
       },
       setLang: (artisanLang) => set({ artisanLang }),
       setCurrency: (currency) => set({ currency }),
-      toggle: (k) => set((s) => ({ toggles: { ...s.toggles, [k]: !s.toggles[k] } })),
+      // 'lock' was added later: older saved settings don't have it, and it counts as on.
+      toggle: (k) => set((s) => ({ toggles: { ...s.toggles, [k]: !(s.toggles[k] ?? k === 'lock') } })),
       toggleFollow: (id) => set((s) => ({ follows: { ...s.follows, [id]: !s.follows[id] } })),
       setAfterSignIn: (afterSignIn) => set({ afterSignIn }),
       unlock: (lessonId) => set((s) => ({ unlocked: { ...s.unlocked, [lessonId]: true } })),

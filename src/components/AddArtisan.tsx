@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Linking } from 'react-native';
 import { INFO } from '@/data/copy';
 import { inviteArtisan } from '@/services/community';
-import { closeSheet, openSheet, toast } from './overlay';
+import { closeSheet, openSheet, toast, useSheetDirty } from './overlay';
 import { Button, Field, Heading, T } from './ui';
 
 function InviteDone({ name }: { name: string }) {
@@ -21,6 +21,7 @@ function InviteDone({ name }: { name: string }) {
 function AddArtisanSheet() {
   const [name, setName] = useState('');
   const [craft, setCraft] = useState('');
+  useSheetDirty(!!(name.trim() || craft.trim()));
   const [village, setVillage] = useState('');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
