@@ -132,19 +132,29 @@ const PRIVACY_ITEMS = [
 
 function PrivacyNotice({ agreed, onChange }: { agreed: boolean; onChange: (v: boolean) => void }) {
   return (
-    <Card tone="panel">
-      <T v="headline">Your privacy</T>
+    <Row gap="xs" style={st.agreeRow}>
+      <View style={st.grow}>
+        <CheckBox value={agreed} onChange={onChange} label="I agree to the Terms of use and the Privacy notice">
+          <T v="subhead">I agree to the Terms of use and the Privacy notice</T>
+        </CheckBox>
+      </View>
+      <InfoButton title="Your privacy and the rules" body={<PrivacyDetails />} />
+    </Row>
+  );
+}
+
+/** Everything behind the small (i): what we collect, the rules, and links to the full pages. */
+function PrivacyDetails() {
+  return (
+    <>
       {PRIVACY_ITEMS.map((t) => (
-        <T key={t} v="subhead">{`\u2022 ${t}`}</T>
+        <T key={t} v="body">{`\u2022 ${t}`}</T>
       ))}
       <T v="subhead" tone="mute">Kept on servers in India. Never sold. Delete your account any time from Settings.</T>
-      <T v="subhead" tone="red" accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(config.privacyUrl)}>Read the full privacy notice</T>
-      <T v="subhead" tone="red" accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(config.termsUrl)}>Read the Terms of use</T>
       <T v="subhead" tone="mute">No abuse, harassment, nudity, fake pages or selling outside Pahun. You can report or block anyone, and we act on reports within a day.</T>
-      <CheckBox value={agreed} onChange={onChange} label="I agree to the Terms of use and to Pahun using my details as described in the privacy notice">
-        <T v="subhead">I agree to the Terms of use, and to Pahun using my details as described above.</T>
-      </CheckBox>
-    </Card>
+      <T v="subhead" tone="red" accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(config.privacyUrl)}>Read the full Privacy notice</T>
+      <T v="subhead" tone="red" accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(config.termsUrl)}>Read the Terms of use</T>
+    </>
   );
 }
 
@@ -269,16 +279,10 @@ export default function Welcome() {
             <SocialSignIn onPress={social} busy={busy} />
           </>
         )}
-        <Row gap="xs" style={st.centerRow}>
-          <T v="footnote" tone="mute">Terms of use</T>
-          <InfoInline />
-        </Row>
       </Body>
     </Screen>
   );
 }
-
-const InfoInline = () => <InfoButton title="Terms of use" body={INFO.terms} />;
 
 const st = StyleSheet.create({
   grow: { flex: 1 },
@@ -288,5 +292,5 @@ const st = StyleSheet.create({
   prefix: { minHeight: size.input, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: border.hairline, borderColor: colors.line, backgroundColor: colors.panel },
   input: { ...type.body, minHeight: size.input, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: space.md },
   otp: { ...type.title1, minHeight: size.input + space.md, textAlign: 'center', letterSpacing: space.md, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.md },
-  centerRow: { justifyContent: 'center' },
+  agreeRow: { alignItems: 'center' },
 });
