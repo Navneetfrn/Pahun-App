@@ -54,3 +54,4 @@ server/dist/
 
 # Supabase CLI
 supabase/.temp/
+dist-update/

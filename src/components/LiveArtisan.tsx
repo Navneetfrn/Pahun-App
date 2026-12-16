@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { toast } from '@/components/overlay';
+import { openSafety } from '@/components/SafetySheet';
 import { Avatar, Body, Button, Card, Header, Initials, Pill, Row, Screen, Stat, T } from '@/components/ui';
 import { setFollow } from '@/services/notifications';
 import { loadArtisan, type LiveArtisan } from '@/services/stalls';
@@ -116,6 +117,11 @@ export function LiveArtisanPage({ idOrSlug }: { idOrSlug: string }) {
             </T>
           </Card>
         )}
+        {signedIn && (
+          <View style={st.left}>
+            <Button small kind="outline" icon="shield" title="Report or block" onPress={() => openSafety({ kind: 'artisan', id: a.id, userId: a.id, name: a.name })} />
+          </View>
+        )}
       </Body>
     </Screen>
   );
@@ -124,4 +130,5 @@ export function LiveArtisanPage({ idOrSlug }: { idOrSlug: string }) {
 const st = StyleSheet.create({
   top: { alignItems: 'center', gap: space.xs },
   center: { justifyContent: 'center' },
+  left: { alignItems: 'flex-start' },
 });

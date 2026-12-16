@@ -185,7 +185,7 @@ function ArtisanProfile() {
             <Half key={p.id}><Tile src={IMG[p.img]} title={p.name} sub={dualPrice(p.inr, cur)} onPress={() => router.push(`/product/${p.id}`)} /></Half>
           ))}
         </Grid>
-        {!prods.length && <T v="callout" tone="mute">Coming soon</T>}
+        {!prods.length && <T v="callout" tone="mute">Pieces for sale will show here when {first(a)} adds them.</T>}
       </Body>
       <Foot>
         <Button flex icon="share" title="Share story" onPress={() => router.push(`/share/${a.id}`)} />

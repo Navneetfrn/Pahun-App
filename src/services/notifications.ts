@@ -21,6 +21,10 @@ Notifications.setNotificationHandler({
 /** Ask permission (after the user has seen why) and register this device with the backend. */
 export async function registerForPush(): Promise<string | null> {
   if (Platform.OS === 'web' || !Device.isDevice) return null;
+  // Until push is set up (an EAS project id and Firebase for Android), don't ask for permission
+  // that would do nothing.
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+  if (!projectId || String(projectId).startsWith('REPLACE')) return null;
   if (Platform.OS === 'android') {
     // Separate channels people can switch off one by one in Android settings (and in the app).
     // eslint-disable-next-line import/namespace -- re-exported enum the lint resolver can't see
@@ -33,8 +37,6 @@ export async function registerForPush(): Promise<string | null> {
   const current = await Notifications.getPermissionsAsync();
   const status = current.granted ? current : await Notifications.requestPermissionsAsync();
   if (!status.granted) return null;
-  const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-  if (!projectId || String(projectId).startsWith('REPLACE')) return null; // set by `eas init`
   const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
   if (!config.demoMode) {
     await api('/me/push-token', { body: { token, platform: Platform.OS } });

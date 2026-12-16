@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, size, space } from '@/theme';
+import { colors, size, space, type } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Card, Pill, T } from './ui';
 
@@ -15,12 +15,17 @@ export function MenuTile({ icon, title, sub, value, badge, onPress }: { icon: Ic
         {!!badge && <Pill text={badge} kind="solid" />}
       </View>
       {!!value && <T v="title2" numberOfLines={1}>{value}</T>}
-      <T v="headline" numberOfLines={2}>{title}</T>
-      {!!sub && <T v="footnote" tone="mute" numberOfLines={1}>{sub}</T>}
+      {/* The same room on every tile (two title lines and a subtitle), so tiles side by side and
+          row to row are the same size; a short title leaves the space at the bottom. */}
+      <View style={st.text}>
+        <T v="headline" numberOfLines={2}>{title}</T>
+        {!!sub && <T v="footnote" tone="mute" numberOfLines={1}>{sub}</T>}
+      </View>
     </Card>
   );
 }
 
 const st = StyleSheet.create({
+  text: { gap: space.xxs, minHeight: (type.headline.lineHeight ?? 22) * 2 + (type.footnote.lineHeight ?? 18) + space.xxs },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.icon, gap: space.xs },
 });

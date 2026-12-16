@@ -10,6 +10,7 @@ import { IMG } from '@/data/images';
 import { craftById } from '@/data/crafts';
 import { ARTISANS, DEMO_ME, FOLLOWERS, type Artisan } from '@/data/sample';
 import { LANGS, useT } from '@/i18n';
+import { openSafety } from './SafetySheet';
 import { RATES, type Currency } from '@/lib/money';
 import { config } from '@/services/config';
 import { answerAsk, setConnection } from '@/services/network';
@@ -25,7 +26,6 @@ import { confirmDeleteAccount, openCredits, signOutAndLeave } from './SettingsSc
 import { Button, Card, Chip, Col, Heading, IconButton, List, ListRow, Pill, Row, Stat, T, Toggle } from './ui';
 import { fmtDay, fmtNum } from '@/lib/format';
 
-const soon = (l: string) => () => toast(`${l}: available at launch`);
 const me = DEMO_ME as Artisan; // read only on demo branches
 export const followersList = () => (config.demoMode ? FOLLOWERS : []);
 export const followedArtisans = (connections: Record<string, boolean>) =>
@@ -72,8 +72,7 @@ export function PickupSection() {
   return (
     <>
       <List>
-        <ListRow icon="truck" title="Pickup address" chevron onPress={soon('Pickup address')} />
-        <ListRow icon="shield" title="Verification" sub={config.demoMode ? 'Verified' : 'Visit pending'} chevron last onPress={soon('Verification')} />
+        <ListRow icon="shield" title="Verification" sub={config.demoMode ? 'Verified' : 'Visit pending'} last />
       </List>
     </>
   );
@@ -158,14 +157,11 @@ export function PatronPrefsSection() {
 }
 
 export function AddressesSection() {
-  const soon = (l: string) => () => toast(`${l}: available at launch`);
   return (
-    <>
-      <List>
-        <ListRow icon="home" title="Saved addresses" chevron onPress={soon('Saved addresses')} />
-        <ListRow icon="card" title="Saved payments" chevron last onPress={soon('Saved payments')} />
-      </List>
-    </>
+    <List>
+      <ListRow icon="home" title="Delivery address" sub="You add it at checkout. It is kept with that order for the courier." />
+      <ListRow icon="card" title="Payments" sub="Paid through Razorpay. Pahun never sees or keeps your card or UPI details." last />
+    </List>
   );
 }
 
@@ -186,6 +182,7 @@ export function PatronAccountSection() {
 }
 
 export function FollowersSection() {
+  const t = useT();
   const demo = config.demoMode;
   const [real, setReal] = useState<Follower[]>([]);
   useEffect(() => {
@@ -204,7 +201,12 @@ export function FollowersSection() {
         <List>
           {rows.map((f, i) => (
             <ListRow key={f.key} img={f.img} icon={f.img ? undefined : 'user'} title={f.name} sub={f.sub} last={i === rows.length - 1}
-              right={<Button small kind="soft" icon="heart" title="Thank" onPress={() => router.push({ pathname: '/thanks', params: f.params })} />} />
+              right={
+                <Row gap="xs">
+                  <Button small kind="soft" icon="heart" title="Thank" onPress={() => router.push({ pathname: '/thanks', params: f.params })} />
+                  {!demo && <Button small kind="outline" icon="shield" title={t('report')} onPress={() => openSafety({ kind: 'user', id: f.key, userId: f.key, name: f.name, artisanSide: true })} />}
+                </Row>
+              } />
           ))}
         </List>
       )}

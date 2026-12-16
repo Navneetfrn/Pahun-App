@@ -108,7 +108,7 @@ export function SettingsScreen() {
         <Grid>
           <Half><MenuTile icon="share" title="Social accounts" sub={`${linked} linked · reach`} onPress={() => router.push('/me/social')} /></Half>
           <Half><MenuTile icon="sliders" title="Preferences" sub={`Currency ${st0.currency}`} onPress={() => router.push('/me/prefs')} /></Half>
-          <Half><MenuTile icon="card" title="Addresses & payments" sub="Saved for checkout" onPress={() => router.push('/me/addresses')} /></Half>
+          <Half><MenuTile icon="card" title="Addresses & payments" sub="How checkout works" onPress={() => router.push('/me/addresses')} /></Half>
           <Half><MenuTile icon="help" title="Help & account" sub="Privacy, log out" onPress={() => router.push('/me/account')} /></Half>
         </Grid>
 
