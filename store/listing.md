@@ -58,7 +58,11 @@ First release.
 | Google Play, phone | 1080 × 1920 or larger, 9:16 | 2 to 8 |
 | Google Play, feature graphic | 1024 × 500 | 1 |
 
-`store/screenshots/` holds web-preview captures of the main screens as a guide for which
+Google Play: the listing text (English and Hindi), icon, feature graphic and phone screenshots
+that Play gets are in `fastlane/metadata/android/`; Actions > Play listing > Run workflow sends
+them. Those screenshots come from the real app, with no sample artisans.
+
+`store/screenshots/` holds older demo-mode captures (sample artisans, do not upload) of the main screens as a guide for which
 screens to show. Replace them with captures from a real device or simulator
 (`xcrun simctl io booted screenshot` on iPhone 18 Pro Max simulator, or Android emulator).
 Suggested order: Following, Explore, artisan profile, story of a piece, checkout with held
