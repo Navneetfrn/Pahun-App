@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { closeSheet, openSheet, toast } from './overlay';
 import { Button, Chip, Field, Heading, Row, T, Toggle } from './ui';
 import { INFO } from '@/data/copy';
-import { ARTISANS } from '@/data/sample';
+import { ARTISANS, type Artisan } from '@/data/sample';
 import { sendAsk } from '@/services/network';
 import { useApp, type AskKind } from '@/store/app';
 
@@ -13,8 +13,7 @@ export const ASK_KINDS: { id: AskKind; label: string; icon: 'msg' | 'play' | 'st
   { id: 'visit', label: 'Visit their village', icon: 'map' },
 ];
 
-function AskForm({ artisanId, start }: { artisanId: string; start: AskKind }) {
-  const a = ARTISANS[artisanId];
+function AskForm({ a, start }: { a: Artisan; start: AskKind }) {
   const first = a.name.split(' ')[0];
   const addAsk = useApp((s) => s.addAsk);
   const [kind, setKind] = useState<AskKind>(start);
@@ -52,5 +51,7 @@ function AskForm({ artisanId, start }: { artisanId: string; start: AskKind }) {
 
 /** Patron -> artisan: message, call, meet-up or village visit. */
 export function openAsk(artisanId: string, kind: AskKind = 'message') {
-  openSheet(<AskForm artisanId={artisanId} start={kind} />);
+  const a = ARTISANS[artisanId];
+  if (!a) return; // only the demo's sample artisans open this sheet
+  openSheet(<AskForm a={a} start={kind} />);
 }

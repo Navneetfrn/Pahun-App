@@ -5,8 +5,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { toast } from '@/components/overlay';
 import { Avatar, Body, Button, Field, Header, Row, Screen, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
-import { IMG } from '@/data/images';
+import { IMG, type ImgKey } from '@/data/images';
 import { PATRONS } from '@/data/sample';
+import { config } from '@/services/config';
 import { sendThanks } from '@/services/community';
 import { useT } from '@/i18n';
 import { useApp } from '@/store/app';
@@ -16,10 +17,11 @@ import { border, colors, fonts, radius, size, space } from '@/theme';
 export default function Thanks() {
   const t = useT();
   const { patron, patronId, name: realName } = useLocalSearchParams<{ patron?: string; patronId?: string; name?: string }>();
+  // A real patron gets their own name and no sample photo; the demo picks a sample patron.
   const sample = PATRONS.find((x) => x.name === patron) ?? PATRONS[4];
-  const p = patronId ? { ...sample, name: realName || 'A patron' } : sample;
+  const p = patronId || !sample ? { name: realName || 'A patron', av: undefined as ImgKey | undefined } : sample;
   const [busy, setBusy] = useState(false);
-  const name = useApp((s) => s.displayName) || 'Ananya Devi';
+  const name = useApp((s) => s.displayName) || (config.demoMode ? 'Ananya Devi' : '');
   const sent = useApp((s) => s.thanksSent);
   const set = useApp((s) => s.set);
   const [note, setNote] = useState('');
@@ -38,7 +40,7 @@ export default function Thanks() {
     <Screen bottom>
       <Header title={t('thanksT')} info={INFO.thanks} />
       <Body>
-        <Row>{!patronId && <Avatar src={IMG[p.av]} />}<T v="headline">{p.name}</T></Row>
+        <Row>{p.av && <Avatar src={IMG[p.av]} />}<T v="headline">{p.name}</T></Row>
         <View style={st.card}>
           <Image source={IMG.logo} style={st.logo} contentFit="contain" />
           <T v="body" style={st.serif}>Dear {first},</T>

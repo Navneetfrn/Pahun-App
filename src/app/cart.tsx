@@ -28,7 +28,7 @@ export default function Cart() {
   const [addr, setAddr] = useState<Address>({ name: '', line1: '', city: '', state: '', pincode: '', phone: '' });
   const setA = (k: keyof Address) => (v: string) => setAddr((a) => ({ ...a, [k]: v }));
   const addrOk = config.demoMode || (!!addr.name && !!addr.line1 && !!addr.city && /^\d{6}$/.test(addr.pincode) && addr.phone.replace(/\D/g, '').length >= 10);
-  const total = cart.reduce((n, k) => n + PRODUCTS[k].inr, 0);
+  const total = cart.reduce((n, k) => n + (PRODUCTS[k]?.inr ?? 0), 0);
   const { artisan, fund } = splitAmount(total);
 
   const checkout = async () => {

@@ -4,6 +4,7 @@
  * reads them from the `melas` table. This bundled copy is the same starting list, used offline
  * and in the demo.
  */
+import { config } from '@/services/config';
 import type { ImgKey } from './images';
 import { fmtDateRange, localISODate, MONTHS } from '@/lib/format';
 
@@ -28,7 +29,8 @@ export type Mela = {
 };
 
 const m = (id: string, name: string, place: string, state: string, usualMonth: number, startsOn: string | null, endsOn: string | null, image: ImgKey, pahunArtisans: number, about: string, confirmed = false): Mela =>
-  ({ id, name, place, state, recurs: 'yearly', usualMonth, startsOn, endsOn, confirmed, about, link: '', image, pahunArtisans });
+  ({ id, name, place, state, recurs: 'yearly', usualMonth, startsOn, endsOn, confirmed, about, link: '', image, pahunArtisans: config.demoMode ? pahunArtisans : 0 });
+// Artisan counts above are the demo's; a real build shows none until the server has real ones.
 
 export const MELAS_BUNDLED: Mela[] = [
   m('surajkund', 'Surajkund International Crafts Mela', 'Faridabad', 'Haryana', 2, '2027-02-01', '2027-02-15', 'mela_hero', 38, 'India’s biggest crafts fair, with a partner state and country each year.'),

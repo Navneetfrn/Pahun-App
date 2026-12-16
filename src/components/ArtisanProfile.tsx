@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { ARTISANS } from '@/data/sample';
+import { DEMO_ME, type Artisan } from '@/data/sample';
 import { LANGS, useT } from '@/i18n';
 import { loadMyProfile } from '@/services/auth';
 import { config } from '@/services/config';
@@ -31,7 +31,7 @@ const soon = (l: string) => () => toast(`${l}: available at launch`);
 export function ArtisanProfile() {
   const t = useT();
   const demo = config.demoMode;
-  const me = ARTISANS.ananya;
+  const me = DEMO_ME as Artisan; // read only when demo is true
   const name = useApp((s) => s.displayName) || (demo ? me.name : '');
   const orders = useApp((s) => s.artisanOrders);
   const toggles = useApp((s) => s.toggles);
