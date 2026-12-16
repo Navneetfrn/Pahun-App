@@ -342,7 +342,7 @@ function LOADER(srcs, baseUrl) {
   document.documentElement.classList.add('pahun-desktop');
   var fonts = document.createElement('link');
   fonts.rel = 'stylesheet';
-  fonts.href = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap';
+  fonts.href = '/fonts/fonts.css';
   document.head.appendChild(fonts);
   var root = document.getElementById('root');
   if (root) root.remove();
@@ -350,7 +350,7 @@ function LOADER(srcs, baseUrl) {
   wrap.className = 'pf-wrap';
   wrap.innerHTML =
     '<div class="pf-side">' +
-      '<img src="${baseUrl}/logo.png" alt="Pahun" />' +
+      '<img src="${baseUrl}/logo.png" alt="Pahun" width="150" height="82" />' +
       '<h1>Pahun, in your browser</h1>' +
       '<p>This is the Pahun app. Tap around the phone to explore crafts, artisans and melas. On your phone, open <b>pahun.in/app</b> to use it full screen, or get the app from the App Store or Google Play.</p>' +
       ${JSON.stringify(STORE_BADGES())} +
