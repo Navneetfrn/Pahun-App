@@ -75,13 +75,28 @@ function afterSignIn(role: Role, isNew = false) {
   else next();
 }
 
+const RESEND_WAIT = 30;
+const MAX_RESENDS = 3;
+
 function OtpSheet({ phone, email, role }: { phone?: string; email?: string; role: Role }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const signIn = useApp((s) => s.signIn);
+  // A new code can be asked for after 30 seconds, three times (board 471). The server has its
+  // own limits too; this keeps people from tapping again before the first code arrives.
+  const [wait, setWait] = useState(RESEND_WAIT);
+  const [sends, setSends] = useState(0);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
   const resend = async () => {
+    if (wait > 0 || sends >= MAX_RESENDS) return;
     setError('');
+    setSends((n) => n + 1);
+    setWait(RESEND_WAIT);
     try {
       if (email) await requestEmailOtp(email, role);
       else await requestOtp(phone ?? '', role);
@@ -124,7 +139,13 @@ function OtpSheet({ phone, email, role }: { phone?: string; email?: string; role
       />
       {!!error && <T v="subhead" tone="red" accessibilityLiveRegion="polite">{error}</T>}
       <Button title={busy ? 'Checking…' : 'Verify'} onPress={verify} disabled={busy || code.length < 4} />
-      <T v="subhead" tone="red" center onPress={resend}>Send a new code</T>
+      {sends >= MAX_RESENDS ? (
+        <T v="subhead" tone="mute" center>Still no code? Check the number, then try again in 15 minutes.</T>
+      ) : wait > 0 ? (
+        <T v="subhead" tone="mute" center accessibilityLiveRegion="polite">{`Send a new code in 0:${String(wait).padStart(2, '0')}`}</T>
+      ) : (
+        <T v="subhead" tone="red" center accessibilityRole="button" onPress={resend}>Send a new code</T>
+      )}
     </>
   );
 }
@@ -142,8 +163,8 @@ function PrivacyNotice({ agreed, onChange }: { agreed: boolean; onChange: (v: bo
   return (
     <Row gap="xs" style={st.agreeRow}>
       <View style={st.grow}>
-        <CheckBox value={agreed} onChange={onChange} label="I agree to the Terms of use and the Privacy notice">
-          <T v="subhead">I agree to the Terms of use and the Privacy notice</T>
+        <CheckBox value={agreed} onChange={onChange} label="I am 18 or older and agree to the Terms of use and the Privacy notice">
+          <T v="subhead">I am 18 or older and agree to the Terms of use and the Privacy notice</T>
         </CheckBox>
       </View>
       <InfoButton title="Your privacy and the rules" body={<PrivacyDetails />} />
@@ -190,7 +211,7 @@ export default function Welcome() {
 
   const sendCode = async () => {
     if (!agreed) {
-      toast('Tick the box to agree to the Terms of use and the privacy notice first');
+      toast('Tick the box to confirm you are 18 or older and agree to the Terms of use and the privacy notice');
       return;
     }
     try {
@@ -220,7 +241,7 @@ export default function Welcome() {
 
   const social = async (p: Provider) => {
     if (!agreed) {
-      toast('Tick the box to agree to the Terms of use and the privacy notice first');
+      toast('Tick the box to confirm you are 18 or older and agree to the Terms of use and the privacy notice');
       return;
     }
     setBusy(p);

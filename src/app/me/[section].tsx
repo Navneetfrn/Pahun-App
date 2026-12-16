@@ -6,6 +6,7 @@ import {
   PatronPrefsSection, PickupSection, PrefsSection, RequestsSection, SocialSection, UpdatesSection,
 } from '@/components/Sections';
 import { SharePlatformsSection } from '@/components/SharePlatforms';
+import { DataSection } from '@/components/DataSection';
 import { SupportApprovalsSection } from '@/components/Community';
 import { INFO } from '@/data/copy';
 import { useT, type LangKey } from '@/i18n';
@@ -26,6 +27,7 @@ export default function SectionPage() {
     social: { title: pat ? 'Sharing platforms' : t('social'), info: INFO.share, body: pat ? <SharePlatformsSection /> : <SocialSection /> },
     prefs: { title: pat ? 'Preferences' : t('prefs'), body: pat ? <PatronPrefsSection /> : <PrefsSection /> },
     account: { title: pat ? 'Help & account' : t('account'), body: pat ? <PatronAccountSection /> : <AccountSection /> },
+    data: { title: pat ? 'Your data' : t('data_t'), body: <DataSection /> },
     addresses: { title: 'Addresses & payments', body: <AddressesSection /> },
     pickup: { title: t('pickup'), info: INFO.shipping, body: <PickupSection /> },
     followers: { title: t('followers'), info: INFO.followers, body: <FollowersSection /> },

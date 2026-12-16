@@ -202,12 +202,13 @@ let leaving = false;
 /** True while the person is signing out on purpose (so it isn't reported as "session ended"). */
 export const signingOutOnPurpose = () => leaving;
 
-export async function signOutRemote() {
+/** everywhere: also ends every other phone and computer signed in to this account (board 456). */
+export async function signOutRemote(everywhere = false) {
   leaving = true;
   try {
     if (!config.demoMode) {
       await unregisterPush().catch(() => null);
-      await supabase.auth.signOut({ scope: 'local' });
+      await supabase.auth.signOut({ scope: everywhere ? 'global' : 'local' });
     }
   } finally {
     setTimeout(() => { leaving = false; }, 2000);

@@ -24,7 +24,7 @@ import { Icon, type IconName } from './Icon';
 import { LangGrid } from './LangGrid';
 import { openNotifyFollowers } from './NotifyFollowers';
 import { closeSheet, openSheet, toast, useSheetDirty } from './overlay';
-import { confirmDeleteAccount, openCredits, signOutAndLeave } from './SettingsScreen';
+import { confirmDeleteAccount, openCredits, signOutAndLeave, signOutEverywhere } from './SettingsScreen';
 import { Button, Card, Chip, Col, Field, Heading, IconButton, List, ListRow, Pill, Row, Stat, T, Toggle } from './ui';
 import { fmtDay, fmtNum } from '@/lib/format';
 import { profileUrl } from '@/lib/sharePlatforms';
@@ -64,7 +64,8 @@ export function PrefsSection() {
       <List>
         <ListRow icon="bell" title="Notifications" right={<Toggle label="Notifications" value={toggles.notif} onChange={() => toggle('notif')} />} />
         <ListRow icon="wand" title="Auto-clean photos" right={<Toggle label="Auto-clean photos" value={toggles.clean} onChange={() => toggle('clean')} />} />
-        {Platform.OS !== 'web' && <ListRow icon="shield" title={t('lock_set')} last right={<Toggle label={t('lock_set')} value={toggles.lock !== false} onChange={() => toggle('lock')} />} />}
+        {Platform.OS !== 'web' && <ListRow icon="shield" title={t('lock_set')} right={<Toggle label={t('lock_set')} value={toggles.lock !== false} onChange={() => toggle('lock')} />} />}
+        <ListRow icon="file" title={t('err_set')} last right={<Toggle label={t('err_set')} value={toggles.errs !== false} onChange={() => toggle('errs')} />} />
       </List>
       <Heading text={t('lang')} info={INFO.languages} />
       <LangGrid value={lang} onPick={(c) => { setLang(c); toast(`${LANGS[c].n} · ${LANGS[c].e}`); }} />
@@ -83,14 +84,17 @@ export function PickupSection() {
 }
 
 export function AccountSection() {
+  const t = useT();
   return (
     <>
       <List>
-        <ListRow icon="help" title="Help & support" chevron onPress={() => router.push('/help')} />
-        <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
-        <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
-        <ListRow icon="x" title="Delete account" chevron onPress={confirmDeleteAccount} />
-        <ListRow icon="logout" iconColor={colors.red} title="Log out" last onPress={signOutAndLeave} />
+        <ListRow icon="help" title={t('helpT')} chevron onPress={() => router.push('/help')} />
+        <ListRow icon="lock" title={t('data_t')} sub={t('data_s')} chevron onPress={() => router.push('/me/data')} />
+        <ListRow icon="file" title={t('terms')} chevron onPress={() => Linking.openURL(config.termsUrl)} />
+        <ListRow icon="shield" title={t('privacy')} chevron onPress={() => Linking.openURL(config.privacyUrl)} />
+        <ListRow icon="x" title={t('del_acct')} chevron onPress={confirmDeleteAccount} />
+        <ListRow icon="logout" title={t('logout_all')} chevron onPress={signOutEverywhere} />
+        <ListRow icon="logout" iconColor={colors.red} title={t('logout')} last onPress={signOutAndLeave} />
       </List>
     </>
   );
@@ -181,7 +185,8 @@ export function PatronPrefsSection() {
         {tg('notif', 'Notifications', 'bell')}
         {tg('wall', 'Show me on patron walls', 'eye')}
         {tg('fsee', 'Friends see who I follow', 'users', Platform.OS === 'web')}
-        {Platform.OS !== 'web' && <ListRow icon="shield" title="Lock with face, fingerprint or PIN" last right={<Toggle label="Lock with face, fingerprint or PIN" value={st0.toggles.lock !== false} onChange={() => st0.toggle('lock')} />} />}
+        {Platform.OS !== 'web' && <ListRow icon="shield" title="Lock with face, fingerprint or PIN" right={<Toggle label="Lock with face, fingerprint or PIN" value={st0.toggles.lock !== false} onChange={() => st0.toggle('lock')} />} />}
+        <ListRow icon="file" title="Send crash reports" last right={<Toggle label="Send crash reports" value={st0.toggles.errs !== false} onChange={() => st0.toggle('errs')} />} />
       </List>
       <Heading text="Second currency" info={INFO.paidInRupees} />
       <Row wrap gap="sm">
@@ -208,8 +213,10 @@ export function PatronAccountSection() {
         <ListRow icon="help" title="Help & support" chevron onPress={() => router.push('/help')} />
         <ListRow icon="file" title="Terms" chevron onPress={() => Linking.openURL(config.termsUrl)} />
         <ListRow icon="shield" title="Privacy" chevron onPress={() => Linking.openURL(config.privacyUrl)} />
+        <ListRow icon="lock" title="Your data" sub="Download, correct or erase what Pahun keeps about you" chevron onPress={() => router.push('/me/data')} />
         <ListRow icon="file" title="Credits" chevron onPress={openCredits} />
         <ListRow icon="x" title="Delete account" chevron onPress={confirmDeleteAccount} />
+        <ListRow icon="logout" title="Log out on all devices" chevron onPress={signOutEverywhere} />
         <ListRow icon="logout" iconColor={colors.red} title="Log out" last onPress={signOutAndLeave} />
       </List>
     </>

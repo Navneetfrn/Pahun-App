@@ -6,6 +6,7 @@ import { translate } from '@/i18n';
 import { canLock, unlock } from '@/services/appLock';
 import { useApp } from '@/store/app';
 import { colors, layer, size, space } from '@/theme';
+import { signOutAndLeave } from './SettingsScreen';
 import { Button, T } from './ui';
 
 /** Away longer than this, and Pahun asks to be unlocked when it comes back. */
@@ -76,6 +77,8 @@ export function AppLock() {
         {translate(lang, 'lock_t')}
       </T>
       <Button icon="eye" title={translate(lang, 'lock_btn')} onPress={tryUnlock} />
+      {/* Forgot the phone's PIN, or someone else's phone: sign out and sign in again with a code (board 343). */}
+      <Button kind="outline" icon="logout" title={translate(lang, 'logout')} onPress={signOutAndLeave} />
     </View>
   );
 }
