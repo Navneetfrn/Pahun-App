@@ -43,16 +43,24 @@ async function searchCommons(name) {
 }
 
 await fs.mkdir(path.join(root, 'img'), { recursive: true });
+const indexPath = path.join(root, 'index.json');
+const indexJson = JSON.parse(await fs.readFile(indexPath, 'utf8'));
+const index = new Map(indexJson.crafts.map((c) => [c.id, c]));
 const files = (await fs.readdir(path.join(root, 'details'))).filter((f) => f.endsWith('.json'));
 for (const f of files) {
   const p = path.join(root, 'details', f);
   const d = JSON.parse(await fs.readFile(p, 'utf8'));
   if (d.photos?.length) continue;
-  const title = d.wiki.split('#')[0];
+  const title = (d.wiki || '').split('#')[0];
+  const name = (d.name || index.get(d.id)?.name || title).replace(/_/g, ' ');
   try {
-    const q = await (await get(`https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&pilicense=free&titles=${encodeURIComponent(title)}`)).json();
-    const page = Object.values(q.query.pages)[0];
-    const file = page?.pageimage ? 'File:' + page.pageimage : await searchCommons((d.name || title).replace(/_/g, ' '));
+    // Crafts added from the GI Registry have no Wikipedia article: go straight to Commons search.
+    let page;
+    if (title) {
+      const q = await (await get(`https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&pilicense=free&titles=${encodeURIComponent(title)}`)).json();
+      page = Object.values(q.query?.pages ?? {})[0];
+    }
+    const file = page?.pageimage ? 'File:' + page.pageimage : await searchCommons(name);
     if (!file) { console.log(`- ${d.id}: no free photo found`); continue; }
     // en.wikipedia serves Commons file metadata too, and is less often rate-limited than commons.wikimedia.org.
     const info = await (await get(`https://en.wikipedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&titles=${encodeURIComponent(file)}`)).json();
@@ -73,6 +81,8 @@ for (const f of files) {
       source: ii.descriptionurl,
     }];
     await fs.writeFile(p, JSON.stringify(d, null, 1));
+    // The Explore grid reads the photo path from the index, so the tile shows it without opening the craft.
+    if (index.has(d.id)) { index.get(d.id).photo = d.photos[0].src; await fs.writeFile(indexPath, JSON.stringify(indexJson, null, 1)); }
     console.log(`+ ${d.id}: ${licence}, ${d.photos[0].credit}`);
     await sleep(2500);
   } catch (e) {
