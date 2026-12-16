@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
-import { border, colors, motion, radius, size, space, type } from '@/theme';
+import { border, colors, layer, motion, radius, size, space, type } from '@/theme';
 import { dur, useReduceMotion } from '@/lib/motion';
 
 type OverlayState = {
@@ -65,9 +65,9 @@ export function OverlayHost() {
 }
 
 const st = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim, zIndex: layer.sheet },
   pan: { marginTop: 'auto', backgroundColor: colors.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: size.sheetMax, paddingHorizontal: size.screenPad, paddingTop: space.sm },
-  grab: { width: space.xxl + space.sm, height: space.xs, borderRadius: radius.pill, backgroundColor: colors.line, alignSelf: 'center', marginTop: space.xs, marginBottom: space.md },
+  grab: { width: space.xxl + space.sm, height: space.xs, borderRadius: radius.pill, backgroundColor: colors.fill, alignSelf: 'center', marginTop: space.xs, marginBottom: space.md },
   content: { gap: space.lg, paddingBottom: space.xs },
-  toast: { position: 'absolute', left: size.screenPad, right: size.screenPad, backgroundColor: colors.ink, borderRadius: radius.md, paddingVertical: space.md, paddingHorizontal: space.lg, borderWidth: border.hairline, borderColor: colors.ink },
+  toast: { position: 'absolute', zIndex: layer.toast, left: size.screenPad, right: size.screenPad, backgroundColor: colors.ink, borderRadius: radius.md, paddingVertical: space.md, paddingHorizontal: space.lg, borderWidth: border.hairline, borderColor: colors.ink },
 });

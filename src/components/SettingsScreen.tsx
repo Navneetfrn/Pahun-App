@@ -19,7 +19,7 @@ import { MenuTile } from './MenuTile';
 import { platformById } from '@/lib/sharePlatforms';
 import { MyAvatar } from './MyAvatar';
 import { ProfileSheet } from './ProfileSheet';
-import { Avatar, Body, Card, Col, Grid, Half, Header, Heading, Screen, T } from './ui';
+import { Avatar, Body, Card, Col, Grid, Half, Header, Heading, LinkText, Screen, T } from './ui';
 
 function LanguageSheet() {
   const lang = useApp((s) => s.artisanLang);
@@ -117,6 +117,7 @@ export function SettingsScreen() {
         <Col gap="xs" style={st.center}>
           <Avatar src={IMG.icon} size="lg" />
           <T v="footnote" tone="mute">pahun.in · v{Constants.expoConfig?.version}{config.demoMode ? ' · demo' : ''}</T>
+          {config.demoMode && <LinkText onPress={() => router.push('/styles')}>Design system</LinkText>}
         </Col>
       </Body>
     </Screen>

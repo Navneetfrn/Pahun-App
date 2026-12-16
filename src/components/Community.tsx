@@ -4,10 +4,10 @@ import { router, useFocusEffect } from 'expo-router';
 import { Icon } from './Icon';
 import { closeSheet, openSheet, toast } from './overlay';
 import { openSafety } from './SafetySheet';
-import { Button, Card, Col, Field, Heading, List, ListRow, Row, T } from './ui';
+import { Button, Card, Col, Field, Heading, List, ListRow, Quote, Row, T } from './ui';
 import { decideSupport, getMyThanks, supportAboutMe, supportFor, wordCount, writeSupport, type MyThanks, type MyWords, type SupportWords } from '@/services/community';
 import { useT } from '@/i18n';
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 
 const when = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
@@ -86,7 +86,7 @@ export function SupportSection({ artisan, first }: { artisan: string; first: str
       <Heading text="Words of support" />
       {words.map((w) => (
         <Card key={w.id} tone="tint">
-          <T v="body" style={st.serif}>“{w.body}”</T>
+          <Quote>{w.body}</Quote>
           <Row gap="xs">
             <T v="footnote">{w.name}{w.city ? `, ${w.city}` : ''}</T>
             <T v="footnote" tone="mute" style={st.grow}>· {w.title}</T>
@@ -104,7 +104,6 @@ export function SupportSection({ artisan, first }: { artisan: string; first: str
 
 const st = StyleSheet.create({
   grow: { flex: 1 },
-  serif: { fontFamily: fonts.serif },
   left: { alignSelf: 'flex-start' },
 });
 
@@ -131,7 +130,7 @@ export function SupportApprovalsSection() {
       {list.map((w) => (
         <Card key={w.id}>
           <Col gap="sm">
-            <T v="body" style={st.serif}>“{w.body}”</T>
+            <Quote>{w.body}</Quote>
             <T v="footnote" tone="mute">{[w.name, w.city].filter(Boolean).join(', ')} · {when(w.updated_at)}</T>
             {w.status === 'pending' && <T v="footnote" tone="mute">{t('supportWaiting')}</T>}
             <Row gap="sm">

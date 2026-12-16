@@ -23,6 +23,6 @@ export function openStallMap(name: string) {
 
 const st = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  cell: { width: '11.5%', aspectRatio: 1, borderRadius: radius.sm / 2, backgroundColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  cell: { width: '11.5%', aspectRatio: 1, borderRadius: radius.sm / 2, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
   cellOn: { backgroundColor: colors.red },
 });

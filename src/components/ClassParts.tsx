@@ -64,7 +64,7 @@ export { classById };
 
 const st = StyleSheet.create({
   grow: { flex: 1 },
-  track: { height: space.sm, borderRadius: radius.pill, backgroundColor: colors.line, overflow: 'hidden' },
+  track: { height: space.sm, borderRadius: radius.pill, backgroundColor: colors.fill, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
   dot: { width: space.xl, height: space.xl, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   dotOn: { backgroundColor: colors.red, borderColor: colors.red },
