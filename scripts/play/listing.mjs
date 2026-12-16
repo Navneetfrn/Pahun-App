@@ -10,6 +10,8 @@ const ROOT = 'fastlane/metadata/android';
 // Play shows this language when a user's own language has no listing. A new app starts with an
 // empty en-US one, which blocks "Set up your store listing" on the dashboard.
 const DEFAULT_LANGUAGE = 'en-IN';
+// Play refuses to commit app details without a contact email, so they are sent together.
+const CONTACT = { contactEmail: 'support@pahun.in', contactWebsite: 'https://pahun.in' };
 const textOnly = process.argv.includes('--text-only');
 const LIMITS = { title: 30, shortDescription: 80, fullDescription: 4000 };
 const read = (lang, f) => readFileSync(join(ROOT, lang, f), 'utf8').trim();
@@ -37,7 +39,7 @@ await withEdit(token, async (edit, auth) => {
     {
       method: 'PATCH',
       headers: { ...auth, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ defaultLanguage: DEFAULT_LANGUAGE }),
+      body: JSON.stringify({ defaultLanguage: DEFAULT_LANGUAGE, ...CONTACT }),
     },
     'Default language',
   );
