@@ -4,9 +4,11 @@ import { Body, Card, Heading, Header, List, ListRow, Row, Screen, T } from '@/co
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { useT } from '@/i18n';
+import { config } from '@/services/config';
 import { colors, radius, space } from '@/theme';
 
-const RECENT = [['tree', 'Tree of Life', '₹11,040', '2 Dec'], ['radha', 'Radha Krishna', '₹7,820', '24 Nov'], ['stole', 'Silk stole', '₹3,864', '19 Nov']] as const;
+/** The demo's sample payouts; a real account shows only its own (none until the first sale). */
+const RECENT = !config.demoMode ? [] : [['tree', 'Tree of Life', '₹11,040', '2 Dec'], ['radha', 'Radha Krishna', '₹7,820', '24 Nov'], ['stole', 'Silk stole', '₹3,864', '19 Nov']] as const;
 
 export default function Payouts() {
   const t = useT();
@@ -16,8 +18,8 @@ export default function Payouts() {
       <Body>
         <Card tone="panel">
           <Heading text="Next payout" v="footnote" info={INFO.escrow} />
-          <T v="stat">₹11,040</T>
-          <T v="subhead" tone="mute">After Maya confirms delivery</T>
+          <T v="stat">{config.demoMode ? '₹11,040' : '₹0'}</T>
+          <T v="subhead" tone="mute">{config.demoMode ? 'After Maya confirms delivery' : t('payFirst')}</T>
         </Card>
         <Card>
           <Heading text="How a sale is split" v="headline" info={INFO.split} />
@@ -25,11 +27,12 @@ export default function Payouts() {
           <Row><T v="subhead" style={st.grow}>You 92%</T><T v="subhead" tone="mute">Fund 8%</T></Row>
         </Card>
         <Heading text="Recent" />
-        <List>
+        {!RECENT.length && <Card tone="panel"><T v="footnote" tone="mute">{t('payNone')}</T></Card>}
+        {RECENT.length > 0 && <List>
           {RECENT.map((r, i) => <ListRow key={r[1]} img={IMG[r[0]]} title={r[1]} sub={r[3]} last={i === RECENT.length - 1} right={<T v="headline">{r[2]}</T>} />)}
-        </List>
+        </List>}
         <Heading text="Bank account" info={INFO.payoutAccount} />
-        <List><ListRow icon="bank" title="····4821" sub="Paid in ₹" chevron last onPress={() => toast('Managed by Razorpay')} /></List>
+        <List><ListRow icon="bank" title={config.demoMode ? '····4821' : t('payBankT')} sub={config.demoMode ? 'Paid in ₹' : t('payBank')} chevron last onPress={() => toast('Managed by Razorpay')} /></List>
       </Body>
     </Screen>
   );

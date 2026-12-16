@@ -3,9 +3,11 @@
  * finds the venue and spreads the word, then patrons book a seat. Seats are limited and booking
  * closes a few days before, so people decide instead of putting it off.
  *
- * Sample content until the server holds classes. Seat counts and prices come from the server in
+ * Sample content until the server holds classes, and only in the demo build: a real build
+ * gets an empty list, so no made-up class reaches real users. Seat counts and prices come from the server in
  * the live app; the phone never decides them.
  */
+import { config } from '@/services/config';
 import type { ImgKey } from './images';
 
 /** Where an artisan's class request is: asked → venue found → seats open → done. */
@@ -36,7 +38,7 @@ export type OfflineClass = {
   stage: ClassStage;
 };
 
-export const CLASSES: OfflineClass[] = [
+const ALL_CLASSES: OfflineClass[] = [
   {
     id: 'ananya-delhi', by: 'ananya', title: 'Madhubani for beginners', city: 'Delhi', venue: 'Dilli Haat, INA',
     when: 'Sat 10 Jan', hours: '11 am – 2 pm', closes: 'Thu 8 Jan', daysLeft: 5, seats: 20, booked: 14, inr: 1200,
@@ -54,6 +56,7 @@ export const CLASSES: OfflineClass[] = [
   },
 ];
 
+export const CLASSES: OfflineClass[] = config.demoMode ? ALL_CLASSES : [];
 export const classById = (id: string) => CLASSES.find((c) => c.id === id);
 export const classesBy = (artisanId: string) => CLASSES.filter((c) => c.by === artisanId);
 

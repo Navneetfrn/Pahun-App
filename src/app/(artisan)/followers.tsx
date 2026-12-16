@@ -11,7 +11,7 @@ import { ProfileSheet } from '@/components/ProfileSheet';
 import { Avatar, Body, Button, Card, Col, Grid, Half, Header, Heading, HItem, HScroll, Photo, Pill, Screen, T, Tile } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { ARTISANS, PRODUCTS } from '@/data/sample';
+import { DEMO_ME, PRODUCTS, type Artisan } from '@/data/sample';
 import { inr } from '@/lib/money';
 import { useT } from '@/i18n';
 import { config } from '@/services/config';
@@ -22,7 +22,8 @@ import { border, colors, imageHeight, radius, size, space } from '@/theme';
  * The demo shows the sample artisan (Ananya) with sample followers. A real account shows its own
  * name and photo (or neutral initials) on a plain cover, and only its own followers and requests.
  */
-const me = ARTISANS.ananya;
+// Read only on demo branches (DEMO_ME is undefined in a real build).
+const me = DEMO_ME as Artisan;
 
 
 
@@ -35,7 +36,7 @@ const me = ARTISANS.ananya;
  */
 export default function ArtisanNetwork() {
   const t = useT();
-  const name = useApp((s) => s.displayName) || me.name;
+  const name = useApp((s) => s.displayName) || (config.demoMode ? me.name : '');
   const sent = useApp((s) => s.sentUpdates);
   const inbox = useApp((s) => s.inbox);
   const connections = useApp((s) => s.connections);
@@ -47,7 +48,7 @@ export default function ArtisanNetwork() {
 
   return (
     <Screen>
-      <Header back={false} title={t('network')} info={INFO.followers} right={<><LangChip /><NotifButton badge={3} /></>} />
+      <Header back={false} title={t('network')} info={INFO.followers} right={<><LangChip /><NotifButton badge={demo ? 3 : undefined} /></>} />
       <Body>
         <View>
           {demo ? <Photo src={IMG[me.img]} h="cover" /> : <View style={st.cover} />}

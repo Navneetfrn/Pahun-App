@@ -1,9 +1,12 @@
 /**
- * Sample content carried over from prototype v4.
+ * Sample content carried over from prototype v4. Only the demo build sees it: with a real
+ * server (config.demoMode false) every export below is empty, so no made-up artisan, piece,
+ * patron or order can reach real users or store reviewers.
  * In production these come from the Pahun API (see src/services/api.ts). Artisans, prices
  * and counts on commerce screens are sample content; Learn-guide figures are published
  * estimates from different years (see project notes).
  */
+import { config } from '@/services/config';
 import type { Cause } from './crafts';
 import type { ImgKey } from './images';
 
@@ -43,7 +46,7 @@ export type Lesson = { id: string; title: string; mins: number; inr: number; fre
  * Recorded classes per artisan (sample). The first is a free preview. The amount shown is the
  * suggested contribution; the server sets the real amount when the payment is created.
  */
-export const LESSONS: Record<string, Lesson[]> = {
+const ALL_LESSONS: Record<string, Lesson[]> = {
   ananya: [
     { id: 'ananya-1', title: 'Making colours from flowers and soot', mins: 6, inr: 0, free: true },
     { id: 'ananya-2', title: 'The bharni style: filling with colour', mins: 14, inr: 100 },
@@ -58,7 +61,7 @@ export const LESSONS: Record<string, Lesson[]> = {
     { id: 'sita-2', title: 'Painting a harvest dance', mins: 16, inr: 100 },
   ],
 };
-export const lessonsOf = (artisanId: string) => LESSONS[artisanId] ?? [];
+export const lessonsOf = (artisanId: string) => ALL_LESSONS_OR_EMPTY[artisanId] ?? [];
 
 export type Product = {
   id: string;
@@ -76,7 +79,7 @@ export type Product = {
   timeline: [string, string][];
 };
 
-export const ARTISANS: Record<string, Artisan> = {
+const ALL_ARTISANS: Record<string, Artisan> = {
   ananya: {
     id: 'ananya', name: 'Ananya Devi', role: 'Master Mithila & Madhubani artist', state: 'Bihar', loc: 'Madhubani, Bihar, India', village: 'Ranti, Madhubani', years: 32,
     img: 'ananya_hero', av: 'ananya_av', followers: '12.4k', craft: 'madhubani', causes: ['women', 'gi'], hosts: true, slug: 'ananya', lang: 'Maithili',
@@ -140,7 +143,7 @@ export const ARTISANS: Record<string, Artisan> = {
   },
 };
 
-export const PRODUCTS: Record<string, Product> = {
+const ALL_PRODUCTS: Record<string, Product> = {
   tree: {
     id: 'tree', name: 'Tree of Life Madhubani painting', by: 'ananya', inr: 12000, img: 'tree', gi: true, dims: '22 × 15 in', days: 12, mat: '100% handcrafted · natural dyes',
     detail: 'Hand-painted with natural mineral pigments on handmade cotton paper by Ananya Devi.',
@@ -167,7 +170,7 @@ export const PRODUCTS: Record<string, Product> = {
 
 
 export type Patron = { name: string; badge: string; av: ImgKey; text: string; city: string };
-export const PATRONS: Patron[] = [
+const ALL_PATRONS: Patron[] = [
   { name: 'Rohit Verma', badge: 'Elite patron', av: 'rohit', text: 'Shared 42 crafts · 18.5k views', city: 'Bengaluru chapter' },
   { name: 'Dr. Priya Sen', badge: 'Heritage champion', av: 'priya', text: 'Shared Madhubani art on Instagram · 12k reach', city: 'Delhi' },
   { name: 'Karan Nair', badge: 'Art advocate', av: 'karan', text: 'Shared blue pottery on WhatsApp and X', city: 'Mumbai' },
@@ -176,7 +179,7 @@ export const PATRONS: Patron[] = [
 ];
 
 export type ArtisanOrder = { id: string; product: string; patron: string; stage: 0 | 1 | 2 };
-export const SAMPLE_ARTISAN_ORDERS: ArtisanOrder[] = [
+const ALL_SAMPLE_ARTISAN_ORDERS: ArtisanOrder[] = [
   { id: 'PH-2041', product: 'tree', patron: 'Maya Sharma', stage: 1 },
   { id: 'PH-2038', product: 'radha', patron: 'Rohit Verma', stage: 0 },
   { id: 'PH-2031', product: 'stole', patron: 'Sneha Rao', stage: 2 },
@@ -185,19 +188,32 @@ export const SAMPLE_ARTISAN_ORDERS: ArtisanOrder[] = [
 export const artisanBySlug = (slug: string) => Object.values(ARTISANS).find((a) => a.slug === slug.toLowerCase());
 
 /** Patrons following the signed-in artisan (sample). */
-export const FOLLOWERS: { patron: Patron; since: string; shares: number }[] = [
-  { patron: PATRONS[4], since: 'Mar 2026', shares: 12 },
-  { patron: PATRONS[0], since: 'Jan 2026', shares: 9 },
-  { patron: PATRONS[1], since: 'Jun 2026', shares: 6 },
-  { patron: PATRONS[2], since: 'Aug 2026', shares: 3 },
-  { patron: PATRONS[3], since: 'Nov 2026', shares: 1 },
+const ALL_FOLLOWERS: { patron: Patron; since: string; shares: number }[] = [
+  { patron: ALL_PATRONS[4], since: 'Mar 2026', shares: 12 },
+  { patron: ALL_PATRONS[0], since: 'Jan 2026', shares: 9 },
+  { patron: ALL_PATRONS[1], since: 'Jun 2026', shares: 6 },
+  { patron: ALL_PATRONS[2], since: 'Aug 2026', shares: 3 },
+  { patron: ALL_PATRONS[3], since: 'Nov 2026', shares: 1 },
 ];
 
 /** Updates from artisans, shown to the patrons who follow them. */
 export type Update = { id: string; artisan: string; kind: 'work' | 'fair' | 'live' | 'class'; text: string; img: ImgKey; product?: string; when: string };
-export const UPDATES: Update[] = [
+const ALL_UPDATES: Update[] = [
   { id: 'u1', artisan: 'ananya', kind: 'work', text: 'New: Tree of Life painting', img: 'tree', product: 'tree', when: '2h' },
   { id: 'u2', artisan: 'rameshwar', kind: 'fair', text: 'At Surajkund, stall B-42', img: 'mela_hero', when: '1d' },
   { id: 'u3', artisan: 'ananya', kind: 'class', text: 'Beginners class opens in January', img: 'v4', when: '3d' },
   { id: 'u4', artisan: 'sita', kind: 'work', text: 'New Warli harvest scene', img: 'm3', when: '5d' },
 ];
+
+// The demo build gets the samples; a real build gets nothing (see the note at the top).
+const demo = config.demoMode;
+const ALL_LESSONS_OR_EMPTY: Record<string, Lesson[]> = demo ? ALL_LESSONS : {};
+export const LESSONS = ALL_LESSONS_OR_EMPTY;
+export const ARTISANS: Record<string, Artisan> = demo ? ALL_ARTISANS : {};
+export const PRODUCTS: Record<string, Product> = demo ? ALL_PRODUCTS : {};
+export const PATRONS: Patron[] = demo ? ALL_PATRONS : [];
+export const SAMPLE_ARTISAN_ORDERS: ArtisanOrder[] = demo ? ALL_SAMPLE_ARTISAN_ORDERS : [];
+export const FOLLOWERS: typeof ALL_FOLLOWERS = demo ? ALL_FOLLOWERS : [];
+export const UPDATES: Update[] = demo ? ALL_UPDATES : [];
+/** The demo's signed-in artisan. Undefined in a real build: use the account's own profile. */
+export const DEMO_ME: Artisan | undefined = demo ? ALL_ARTISANS.ananya : undefined;

@@ -8,6 +8,7 @@ import { IMG } from '@/data/images';
 import { PRODUCTS } from '@/data/sample';
 import { useT } from '@/i18n';
 import { inr } from '@/lib/money';
+import { config } from '@/services/config';
 import { createShipment, markPacked } from '@/services/shipping';
 import { useApp } from '@/store/app';
 
@@ -46,8 +47,9 @@ function ShipSheet({ orderId }: { orderId: string }) {
 export default function Sales() {
   const t = useT();
   const orders = useApp((s) => s.artisanOrders);
+  const demo = config.demoMode; // the fixed numbers below are the demo's
   const setStage = useApp((s) => s.setArtisanOrderStage);
-  const held = orders.filter((o) => o.stage < 3).reduce((n, o) => n + PRODUCTS[o.product].inr, 0);
+  const held = orders.filter((o) => o.stage < 3).reduce((n, o) => n + (PRODUCTS[o.product]?.inr ?? 0), 0);
 
   const act = async (id: string, stage: number) => {
     if (stage === 0) {
@@ -62,15 +64,16 @@ export default function Sales() {
       <Header title={t('sales')} />
       <Body>
         <Grid>
-          <Half><Stat icon="box" value="14" label="Sold this month" /></Half>
-          <Half><Stat icon="clock" value="5" label="Pre-orders" /></Half>
+          <Half><Stat icon="box" value={demo ? '14' : String(orders.length)} label="Sold this month" /></Half>
+          <Half><Stat icon="clock" value={demo ? '5' : '0'} label="Pre-orders" /></Half>
           <Half><Stat icon="shield" value={inr(held)} label="Held" onPress={() => router.push('/payouts')} /></Half>
-          <Half><Stat icon="wallet" value="₹1.2L" label="Paid out" onPress={() => router.push('/payouts')} /></Half>
+          <Half><Stat icon="wallet" value={demo ? '₹1.2L' : inr(0)} label="Paid out" onPress={() => router.push('/payouts')} /></Half>
         </Grid>
         <Heading text={t('orders')} info={INFO.escrow} />
         {!orders.length && <Card tone="panel"><T v="footnote" tone="mute">No orders yet. When a patron buys your work, it shows here to pack and ship.</T></Card>}
         {orders.map((o) => {
           const p = PRODUCTS[o.product];
+          if (!p) return null;
           return (
             <Card key={o.id}>
               <Row>

@@ -209,7 +209,12 @@ export default function Explore() {
           </List>
         )}
         {tab === 2 && more}
-        {tab === 3 && <List>{arts.map((a, i) => <ArtisanRow key={a.id} a={a} last={i === arts.length - 1} />)}</List>}
+        {tab === 3 && (
+          <List>
+            {arts.map((a, i) => <ArtisanRow key={a.id} a={a} last={i === arts.length - 1} />)}
+            {!arts.length && <ListRow icon="users" title="Artisans are joining" sub="Their pages show here once they are on Pahun" last onPress={openAddArtisan} />}
+          </List>
+        )}
 
       </Body>
     </Screen>

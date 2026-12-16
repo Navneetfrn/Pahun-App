@@ -1,11 +1,29 @@
 import { useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { toast } from '@/components/overlay';
-import { Body, Button, Foot, Header, List, ListRow, Pill, Row, Screen, Stat, UnderlineTabs } from '@/components/ui';
+import { Body, Button, Foot, Header, List, ListRow, Pill, Row, Screen, Stat, T, UnderlineTabs } from '@/components/ui';
 import { IMG } from '@/data/images';
 import { PATRONS } from '@/data/sample';
+import { config } from '@/services/config';
 
+/** The demo's patron network. Its numbers are made up, so a real build shows a short note instead. */
 export default function Network() {
+  if (!config.demoMode) return <ComingSoon />;
+  return <DemoNetwork />;
+}
+
+function ComingSoon() {
+  return (
+    <Screen>
+      <Header title="Patron network" />
+      <Body>
+        <T v="callout" tone="mute">City patron groups open once enough patrons are on Pahun.</T>
+      </Body>
+    </Screen>
+  );
+}
+
+function DemoNetwork() {
   const [tab, setTab] = useState(0);
   const [joined, setJoined] = useState<Record<string, boolean>>({});
   const lists = [PATRONS.slice(0, 4), [PATRONS[4], PATRONS[3], PATRONS[1]]];

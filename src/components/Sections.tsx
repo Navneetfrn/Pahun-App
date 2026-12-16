@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { craftById } from '@/data/crafts';
-import { ARTISANS, FOLLOWERS } from '@/data/sample';
+import { ARTISANS, DEMO_ME, FOLLOWERS, type Artisan } from '@/data/sample';
 import { LANGS, useT } from '@/i18n';
 import { RATES, type Currency } from '@/lib/money';
 import { config } from '@/services/config';
@@ -26,7 +26,7 @@ import { Button, Card, Chip, Col, Heading, IconButton, List, ListRow, Pill, Row,
 import { fmtDay, fmtNum } from '@/lib/format';
 
 const soon = (l: string) => () => toast(`${l}: available at launch`);
-const me = ARTISANS.ananya;
+const me = DEMO_ME as Artisan; // read only on demo branches
 export const followersList = () => (config.demoMode ? FOLLOWERS : []);
 export const followedArtisans = (connections: Record<string, boolean>) =>
   config.demoMode ? Object.values(ARTISANS).filter((a) => a.id !== me.id && connections[a.id]) : [];

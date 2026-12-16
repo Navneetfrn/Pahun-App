@@ -9,7 +9,7 @@ import { toast } from '@/components/overlay';
 import { Avatar, Body, Card, Col, Grid, Half, Heading, Header, Row, Screen, T } from '@/components/ui';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { ARTISANS, PRODUCTS, craftById } from '@/data/sample';
+import { ARTISANS, PRODUCTS, craftById, type Artisan } from '@/data/sample';
 import { artisanLink, shareText } from '@/lib/links';
 import { platformById } from '@/lib/sharePlatforms';
 import { getShareLink, recordShare } from '@/services/titles';
@@ -19,7 +19,12 @@ import { border, colors, fonts, imageHeight, radius, size, space } from '@/theme
 /** Patrons share an artisan's story card and their link pahun.in/<slug>. */
 export default function ShareScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const a = ARTISANS[id] ?? ARTISANS.ananya;
+  const a = ARTISANS[id];
+  if (!a) return <Screen><Header title="Not found" /></Screen>;
+  return <ShareCard a={a} />;
+}
+
+function ShareCard({ a }: { a: Artisan }) {
   const p = Object.values(PRODUCTS).find((x) => x.by === a.id);
   // The patron's own short link when signed in (clicks count toward their title), else the public page.
   const [url, setUrl] = useState(artisanLink(a.slug));

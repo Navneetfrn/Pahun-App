@@ -47,6 +47,8 @@ export default function Melas() {
             <UnderlineTabs items={MELA_TABS} value={mTab} onChange={setMTab} />
             {list ? (
               list.length ? list.map((m) => <MelaCard key={m.id} m={m} />) : <Card tone="panel"><T v="callout" tone="mute">{mTab === 0 ? 'No mela on right now.' : 'Dates for the next melas come soon.'}</T></Card>
+            ) : !config.demoMode ? (
+              <Card tone="panel"><T v="callout" tone="mute">Artisans' fair stalls show here once they add them.</T></Card>
             ) : (
               <List>
                 {([['ananya', 'Stall 24 · Surajkund'], ['rameshwar', 'Stall B-42 · Surajkund'], ['sita', 'Stall 7 · Shilpgram']] as const).map(([k, s], i) => (

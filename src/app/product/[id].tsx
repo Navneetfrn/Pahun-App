@@ -37,8 +37,8 @@ export default function ProductScreen() {
   const cur = useApp((s) => s.currency);
   const addToCart = useApp((s) => s.addToCart);
   const [saved, setSaved] = useState(false);
-  if (!p) return <Screen><Header title="Not found" /></Screen>;
-  const a = ARTISANS[p.by];
+  const a = p ? ARTISANS[p.by] : undefined;
+  if (!p || !a) return <Screen><Header title="Not found" /></Screen>;
   const more = Object.values(PRODUCTS).filter((x) => x.by === p.by && x.id !== p.id);
 
   const preorder = () =>

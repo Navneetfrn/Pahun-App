@@ -5,5 +5,6 @@ import { artisanBySlug } from '@/data/sample';
 export default function ShareLink() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const a = artisanBySlug(slug ?? '');
-  return <Redirect href={a ? `/artisan/${a.id}` : '/explore'} />;
+  // A sample artisan only in the demo; otherwise the live page looks the slug up on the server.
+  return <Redirect href={a ? `/artisan/${a.id}` : slug ? `/artisan/${encodeURIComponent(slug)}` : '/explore'} />;
 }

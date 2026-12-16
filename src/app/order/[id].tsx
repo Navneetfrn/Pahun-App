@@ -19,8 +19,8 @@ export default function OrderScreen() {
   const order = useApp((s) => s.patronOrders.find((o) => o.id === id));
   const setStage = useApp((s) => s.setPatronOrderStage);
   const [busy, setBusy] = useState(false);
-  if (!order) return <Screen><Header title="Not found" /></Screen>;
-  const a = ARTISANS[PRODUCTS[order.items[0]].by];
+  const a = order ? ARTISANS[PRODUCTS[order.items[0]]?.by ?? ''] : undefined;
+  if (!order || !a) return <Screen><Header title="Not found" /></Screen>;
   const s = order.stage;
 
   const confirm = async () => {

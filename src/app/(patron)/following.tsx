@@ -157,14 +157,14 @@ export default function MyNetwork() {
                 <ListRow key={p.name} img={IMG[p.av]} title={p.name} sub={p.text} last={i === arr.length - 1} right={<Button small title="Connect" icon="plus" onPress={() => connect(p.name)} />} />
               ))}
             </List>}
-            <Button kind="outline" icon="users" title="City patron communities" onPress={() => router.push('/network')} />
+            {demo && <Button kind="outline" icon="users" title="City patron communities" onPress={() => router.push('/network')} />}
           </>
         )}
 
         {tab === 3 && (
           <>
             <Row gap="sm">
-              <Button flex small icon="map" title="Plan a visit" onPress={() => pickArtisan(followed.map((a) => a.id))} />
+              <Button flex small icon="map" title="Plan a visit" onPress={() => (followed.length ? pickArtisan(followed.map((a) => a.id)) : toast('Follow an artisan first'))} />
               <Button flex small kind="outline" icon="play" title="Book a call" onPress={() => followed[0] && openAsk(followed[0].id, 'call')} />
             </Row>
             <List>
@@ -185,9 +185,10 @@ export default function MyNetwork() {
           <>
             <Card>
               <Heading text="People reached" v="headline" info={INFO.impact} />
-              <ImpactChart />
+              {/* The chart's numbers are the demo's; a real account has no reach history yet. */}
+              {demo ? <ImpactChart /> : <T v="callout" tone="mute">Your reach shows here once people open the links you share.</T>}
             </Card>
-            <Button kind="outline" title="Patron network" icon="users" onPress={() => router.push('/network')} />
+            {demo && <Button kind="outline" title="Patron network" icon="users" onPress={() => router.push('/network')} />}
           </>
         )}
 
@@ -195,7 +196,7 @@ export default function MyNetwork() {
           <List>
             {!orders.length && <ListRow title="No orders yet" last />}
             {orders.map((o, i) => (
-              <ListRow key={o.id} icon="truck" title={PRODUCTS[o.items[0]].name} sub={`${o.id} · ${STEPS[Math.min(o.stage, 4)]}`} chevron last={i === orders.length - 1} onPress={() => router.push(`/order/${o.id}`)} />
+              <ListRow key={o.id} icon="truck" title={PRODUCTS[o.items[0]]?.name ?? 'Order'} sub={`${o.id} · ${STEPS[Math.min(o.stage, 4)]}`} chevron last={i === orders.length - 1} onPress={() => router.push(`/order/${o.id}`)} />
             ))}
           </List>
         )}
