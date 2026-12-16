@@ -49,7 +49,7 @@ export const openLanguagePicker = () => openSheet(<LanguageSheet />);
 export function LangChip() {
   const lang = useApp((s) => s.artisanLang);
   return (
-    <Pressable onPress={openLanguagePicker} accessibilityRole="button" accessibilityLabel="App language" style={st.lang}>
+    <Pressable onPress={openLanguagePicker} accessibilityRole="button" accessibilityLabel={`App language: ${LANGS[lang].n}`} style={st.lang}>
       <Icon name="globe" size={size.iconSm} color={colors.red} />
       <T v="caption" tone="red">{LANGS[lang].n}</T>
     </Pressable>
@@ -126,5 +126,5 @@ export function SettingsScreen() {
 const st = StyleSheet.create({
   grow: { flex: 1 },
   center: { alignItems: 'center' },
-  lang: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.tint, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: size.buttonSmall - space.sm },
+  lang: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.tint, borderRadius: radius.pill, paddingHorizontal: space.md, minHeight: size.touch },
 });

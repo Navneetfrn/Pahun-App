@@ -53,9 +53,9 @@ function ShareCard({ a }: { a: Artisan }) {
       <Header title="Share story" info={INFO.share} />
       <Body>
         <View style={st.card}>
-          {p && <Image source={IMG[p.img]} style={st.cardImg} contentFit="cover" />}
+          {p && <Image source={IMG[p.img]} accessibilityLabel="" style={st.cardImg} contentFit="cover" />}
           <Col gap="sm" style={st.cardText}>
-            <Image source={IMG.logo} style={st.logo} contentFit="contain" />
+            <Image source={IMG.logo} accessibilityLabel="Pahun" style={st.logo} contentFit="contain" />
             <T v="title3" style={st.serif}>Support {a.name}</T>
             <T v="footnote">{craftById(a.craft)?.name} · {a.state}</T>
             <View style={st.grow} />

@@ -70,7 +70,7 @@ function Safety({ kind, id, userId, name, artisanSide }: Target) {
     <>
       <T v="title3">{name}</T>
       <T v="headline">{t('report_why')}</T>
-      <Row wrap gap="xs">
+      <Row wrap gap="sm">
         {REPORT_REASONS.map((r) => (
           <Chip key={r} text={t(REASON_KEY[r])} on={reason === r} onPress={() => setReason(r)} />
         ))}

@@ -29,7 +29,7 @@ function AskForm({ a, start }: { a: Artisan; start: AskKind }) {
   return (
     <>
       <Heading text={`Reach out to ${first}`} info={INFO.messages} />
-      <Row wrap gap="xs">
+      <Row wrap gap="sm">
         {ASK_KINDS.map((k) => <Chip key={k.id} text={k.label} on={kind === k.id} onPress={() => setKind(k.id)} />)}
       </Row>
       {kind !== 'message' && (

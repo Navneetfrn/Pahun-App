@@ -34,7 +34,7 @@ export default function Discover() {
       <Body>
         {craft && <Pill text={craft.name} icon="palette" kind="solid" />}
         <Heading text="Why I support" v="headline" info={INFO.causes} />
-        <Row wrap gap="xs">
+        <Row wrap gap="sm">
           {CAUSES.map((c) => <Chip key={c.id} text={c.label} on={cause === c.id} onPress={() => setCause(cause === c.id ? undefined : c.id)} />)}
         </Row>
         <Heading text="Home state" v="headline" />

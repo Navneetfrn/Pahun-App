@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { closeSheet, openSheet, toast } from '@/components/overlay';
 import { Body, Button, Chip, Col, Heading, Header, HScroll, LinkText, Row, Screen, T, UnderlineTabs } from '@/components/ui';
@@ -77,7 +77,7 @@ function VideoCarousel({ vids, at, onAt }: { vids: LearnVideo[]; at: number; onA
             onPress={() => (i === at ? watch(v) : (ref.current?.scrollTo({ x: i * step, animated: true }), onAt(i)))}
             style={[st.slide, { width: cardW, height: (cardW * 9) / 16 }, i !== at && st.dim]}
           >
-            <Image source={youtubeThumb(v.id, i === at)} placeholder={youtubeThumb(v.id)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+            <Image source={youtubeThumb(v.id, i === at)} placeholder={youtubeThumb(v.id)} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
             <View style={st.bigPlay}><Icon name="play" size={size.icon} color={colors.onRed} /></View>
           </Pressable>
         ))}
@@ -121,6 +121,9 @@ function VideoDetails({ v }: { v: LearnVideo }) {
   );
 }
 
+/** Index of the video shown first on the very first visit (the 8th in the list). */
+const FIRST_VIDEO = 7;
+
 export default function Learn() {
   const [tab, setTab0] = useState(0);
   const [state, setState0] = useState<string>();
@@ -132,16 +135,28 @@ export default function Learn() {
   const setQ = (v: string) => { setQ0(v); setAt(0); };
   const following = useApp((s) => s.subscribed);
   const set = useApp((s) => s.set);
+  // The first visit opens on video 8 (Gond art); every later visit starts on the next one, so
+  // people coming back see something new first. The order after it stays the same.
+  const [start, setStart] = useState(FIRST_VIDEO);
+  useFocusEffect(
+    useCallback(() => {
+      const visits = useApp.getState().learnVisits;
+      setStart((FIRST_VIDEO + visits) % LEARN_VIDEOS.length);
+      setAt(0);
+      useApp.setState({ learnVisits: visits + 1 });
+    }, []),
+  );
 
   const vids = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return LEARN_VIDEOS.filter(
+    const ordered = [...LEARN_VIDEOS.slice(start), ...LEARN_VIDEOS.slice(0, start)];
+    return ordered.filter(
       (v) =>
         (tab === 0 || (tab === 1 && v.kind === 'how') || (tab === 2 && v.kind === 'doc')) &&
         (!state || v.state === state) &&
         (!needle || `${v.craft} ${v.state} ${v.channel}`.toLowerCase().includes(needle)),
     );
-  }, [tab, state, q]);
+  }, [tab, state, q, start]);
   const cur = vids[Math.min(at, vids.length - 1)];
 
   return (

@@ -42,7 +42,7 @@ export default function Thanks() {
       <Body>
         <Row>{p.av && <Avatar src={IMG[p.av]} />}<T v="headline">{p.name}</T></Row>
         <View style={st.card}>
-          <Image source={IMG.logo} style={st.logo} contentFit="contain" />
+          <Image source={IMG.logo} accessibilityLabel="Pahun" style={st.logo} contentFit="contain" />
           <T v="body" style={st.serif}>Dear {first},</T>
           <T v="body" style={st.serif}>Thank you for sharing my craft!</T>
           {!!note && <T v="body" style={[st.serif, st.italic]}>{note}</T>}

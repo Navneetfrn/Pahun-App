@@ -132,6 +132,9 @@ html = html
       /* Nothing scrolls sideways; the app fills the visible screen as phone toolbars show and hide. */
       html, body { overflow-x: hidden; }
       @supports (height: 100dvh) { html:not(.pahun-desktop) body, html:not(.pahun-desktop) #root { height: 100dvh; } }
+      /* Like a phone app: lists scroll with a finger, wheel or keys, but no scrollbar is drawn. */
+      * { scrollbar-width: none; -ms-overflow-style: none; }
+      *::-webkit-scrollbar { display: none; width: 0; height: 0; }
       /* Keep a visible focus ring for keyboard and switch users. */
       [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="link"]:focus-visible, [role="checkbox"]:focus-visible, [role="switch"]:focus-visible, [tabindex]:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
         outline: 3px solid #B83A24 !important; outline-offset: 2px; }

@@ -13,6 +13,7 @@ import {
   Switch,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
   type DimensionValue,
   type PressableProps,
@@ -50,7 +51,6 @@ export function InfoButton({ title, body }: { title: string; body: ReactNode }) 
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`More about ${title}`}
-      hitSlop={(size.touch - size.info) / 2}
       onPress={() =>
         openSheet(
           <View style={st.gapSm}>
@@ -59,9 +59,11 @@ export function InfoButton({ title, body }: { title: string; body: ReactNode }) 
           </View>,
         )
       }
-      style={st.info}
+      style={st.infoHit}
     >
-      <Text maxFontSizeMultiplier={1.2} style={st.infoGlyph}>i</Text>
+      <View style={st.info}>
+        <Text maxFontSizeMultiplier={1.2} style={st.infoGlyph}>i</Text>
+      </View>
     </Pressable>
   );
 }
@@ -71,7 +73,7 @@ export function Heading({ text, info, v = 'title3', right, style }: { text: stri
   return (
     <View style={[st.heading, style]}>
       <View style={[st.headingText, st.grow]}>
-        <T v={v} style={st.shrink}>{text}</T>
+        <T v={v} style={st.shrink} accessibilityRole="header">{text}</T>
         {info && <InfoButton title={text} body={info} />}
       </View>
       {right}
@@ -93,7 +95,9 @@ export function Grid({ children }: { children: ReactNode }) {
   return <View style={st.grid}>{children}</View>;
 }
 export function Half({ children }: { children: ReactNode }) {
-  return <View style={st.half}>{children}</View>;
+  // With very large text two tiles side by side would break words, so each takes the full row.
+  const { fontScale } = useWindowDimensions();
+  return <View style={fontScale >= 1.4 ? st.full : st.half}>{children}</View>;
 }
 
 /** Horizontal scroller that bleeds to the screen edges. Children get the card width. */
@@ -121,7 +125,7 @@ export function HItem({ children }: { children: ReactNode }) {
 
 export function Body({ children }: { children: ReactNode }) {
   return (
-    <ScrollView style={st.grow} contentContainerStyle={st.body} keyboardShouldPersistTaps="handled">
+    <ScrollView style={st.grow} contentContainerStyle={st.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       {children}
     </ScrollView>
   );
@@ -146,7 +150,7 @@ export function Header({ title, info, back = true, right, left }: { title?: stri
       {!!title && (
         <View style={st.headerTitle}>
           <View style={st.headingText}>
-            <T v="title2" numberOfLines={1} style={st.shrink}>{title}</T>
+            <T v="title2" numberOfLines={1} maxFontSizeMultiplier={1.4} style={st.shrink} accessibilityRole="header" aria-level={1}>{title}</T>
             {info && <InfoButton title={title} body={info} />}
           </View>
         </View>
@@ -196,7 +200,7 @@ export function IconButton({ name, label, onPress, badge, color = colors.ink, se
   }, [name, color, selected, swap]);
   const anim = { opacity: swap.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }), transform: [{ scale: swap.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] };
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress} style={({ pressed }) => [st.iconBtn, pressed && st.pressedBg]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress} style={({ pressed }) => [st.iconBtn, selected && st.iconOn, pressed && st.pressedBg]}>
       <Animated.View style={anim}><Icon name={name} color={color} /></Animated.View>
       {!!badge && (
         <View style={st.badge}>
@@ -209,7 +213,7 @@ export function IconButton({ name, label, onPress, badge, color = colors.ink, se
 
 export function LinkText({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
   return (
-    <Text accessibilityRole="link" onPress={onPress} maxFontSizeMultiplier={maxFontScale} style={[type.headline, { color: colors.red }]}>
+    <Text accessibilityRole="link" onPress={onPress} maxFontSizeMultiplier={maxFontScale} style={[type.headline, st.link, { color: colors.red }]}>
       {children}
     </Text>
   );
@@ -246,7 +250,7 @@ export function Note({ children, onPress, tone = 'tint' }: { children: ReactNode
 
 export function UnderlineTabs({ items, value, onChange }: { items: string[]; value: number; onChange: (i: number) => void }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[st.bleed, st.tabs]} contentContainerStyle={st.tabsInner}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[st.bleed, st.tabs]} contentContainerStyle={st.tabsInner} role="tablist">
       {items.map((x, i) => (
         <Pressable key={x} accessibilityRole="tab" accessibilityState={{ selected: value === i }} onPress={() => onChange(i)} style={[st.tab, value === i && st.tabOn]}>
           <T v={value === i ? 'headline' : 'subhead'} tone={value === i ? 'red' : 'mute'}>{x}</T>
@@ -258,10 +262,10 @@ export function UnderlineTabs({ items, value, onChange }: { items: string[]; val
 
 export function Segmented({ items, value, onChange }: { items: string[]; value: number; onChange: (i: number) => void }) {
   return (
-    <View style={st.seg}>
+    <View style={st.seg} role="tablist">
       {items.map((x, i) => (
         <Pressable key={x} accessibilityRole="tab" accessibilityState={{ selected: value === i }} onPress={() => onChange(i)} style={[st.segItem, value === i && st.segOn]}>
-          <T v="subhead" tone={value === i ? 'onRed' : 'ink'} center numberOfLines={1} style={value === i && st.semibold}>{x}</T>
+          <T v="subhead" tone={value === i ? 'onRed' : 'ink'} center numberOfLines={1} maxFontSizeMultiplier={1.4} style={value === i && st.semibold}>{x}</T>
         </Pressable>
       ))}
     </View>
@@ -293,6 +297,23 @@ export function ListRow({ icon, img, title, sub, right, onPress, chevron, last, 
       {chevron && <Icon name="right" size={size.iconSm} color={colors.mute} />}
     </>
   );
+  if (onPress && right) {
+    // A button inside a button confuses screen readers, so the row's own tap area stops before
+    // the control on the right (a toggle, a + or a −).
+    return (
+      <View style={[st.lrow, st.lrowSplit, last && st.noBorder]}>
+        <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [st.lrowMain, pressed && st.pressedBg]}>
+          {icon && <Icon name={icon} color={iconColor} />}
+          {img && <Avatar src={img} size="sm" />}
+          <View style={st.grow}>
+            <T v="headline" numberOfLines={2}>{title}</T>
+            {!!sub && <T v="subhead" tone="mute" numberOfLines={1}>{sub}</T>}
+          </View>
+        </Pressable>
+        {right}
+      </View>
+    );
+  }
   return onPress ? (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [st.lrow, last && st.noBorder, pressed && st.pressedBg]}>{content}</Pressable>
   ) : (
@@ -303,7 +324,7 @@ export function ListRow({ icon, img, title, sub, right, onPress, chevron, last, 
 /** A tick box with its label. Starts unticked; the whole row is the touch target. */
 export function CheckBox({ value, onChange, children, label }: { value: boolean; onChange: (v: boolean) => void; children: ReactNode; label: string }) {
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={st.check}>
+    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: value }} aria-checked={value} onPress={() => onChange(!value)} style={st.check}>
       <View style={[st.box, value && st.boxOn]}>{value && <Icon name="check" size={size.iconSm} color={colors.onRed} />}</View>
       <View style={st.grow}>{children}</View>
     </Pressable>
@@ -311,7 +332,7 @@ export function CheckBox({ value, onChange, children, label }: { value: boolean;
 }
 
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: colors.red, false: colors.line }} thumbColor={colors.bg} ios_backgroundColor={colors.line} {...webThumb} />;
+  return <Switch accessibilityLabel={label} style={st.switch} value={value} onValueChange={onChange} trackColor={{ true: colors.red, false: colors.line }} thumbColor={colors.bg} ios_backgroundColor={colors.line} {...webThumb} />;
 }
 
 /** react-native-web paints the 'on' thumb teal unless told otherwise. */
@@ -329,9 +350,10 @@ export function Field({ label, info, ...p }: TextInputProps & { label: string; i
 /* ================= media ================= */
 type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 const avatarPx: Record<AvatarSize, number> = { sm: size.avatarSm, md: size.avatar, lg: size.avatarLg, xl: size.avatarXl };
-export function Avatar({ src, size: s = 'md', ring }: { src: ImageSource; size?: AvatarSize; ring?: boolean }) {
+export function Avatar({ src, size: s = 'md', ring, label }: { src: ImageSource; size?: AvatarSize; ring?: boolean; label?: string }) {
   const px = avatarPx[s];
-  return <Image source={src} style={[{ width: px, height: px, borderRadius: px / 2 }, st.panelBg, ring && st.ring]} contentFit="cover" />;
+  // No label: the photo is decoration (the name is next to it), so screen readers skip it.
+  return <Image source={src} accessibilityLabel={label ?? ''} style={[{ width: px, height: px, borderRadius: px / 2 }, st.panelBg, ring && st.ring]} contentFit="cover" />;
 }
 
 /** A neutral round badge with the person's initials, for people without a photo. */
@@ -347,12 +369,12 @@ export function Initials({ name, size: s = 'md' }: { name: string; size?: Avatar
 
 /** A photo at one of the theme's standard heights. */
 export function Photo({ src, h = 'hero', w = '100%', rounded = true, label }: { src: ImageSource; h?: keyof typeof imageHeight; w?: DimensionValue; rounded?: boolean; label?: string }) {
-  return <Image source={src} accessibilityLabel={label} style={[{ width: w, height: imageHeight[h] }, rounded && st.rounded, st.panelBg, rounded && st.imgEdge]} contentFit="cover" transition={150} />;
+  return <Image source={src} accessibilityLabel={label ?? ''} style={[{ width: w, height: imageHeight[h] }, rounded && st.rounded, st.panelBg, rounded && st.imgEdge]} contentFit="cover" transition={150} />;
 }
 
 /** Square list thumbnail. */
-export function Thumb({ src }: { src: ImageSource }) {
-  return <Image source={src} style={[st.thumb, st.imgEdge]} contentFit="cover" />;
+export function Thumb({ src, label }: { src: ImageSource; label?: string }) {
+  return <Image source={src} accessibilityLabel={label ?? ''} style={[st.thumb, st.imgEdge]} contentFit="cover" />;
 }
 
 /** Photo with a title over a dark gradient. */
@@ -360,7 +382,7 @@ export function Hero({ src, h = 'banner', title, sub, tag, play, rounded = true,
   const C = onPress ? Pressable : View;
   return (
     <C onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} style={[{ height: imageHeight[h] }, rounded && st.rounded, st.clip]}>
-      <Image source={src} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+      <Image source={src} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
       {(title || sub) && (
         <LinearGradient colors={EASED} locations={EASED_AT} style={st.heroOv}>
           {!!title && <T v="headline" tone="onRed" numberOfLines={2}>{title}</T>}
@@ -426,15 +448,17 @@ const st = StyleSheet.create({
   edgeR: { right: 0, width: size.screenPad + space.sm },
   imgEdge: { borderWidth: border.hairline, borderColor: colors.imageEdge },
   hscroll: { paddingHorizontal: size.screenPad, gap: space.md },
-  hscrollTight: { gap: space.xs },
+  hscrollTight: { gap: space.sm },
   hitem: { width: size.hCard },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: grid.gap },
   half: { width: grid.half },
+  full: { width: '100%' },
   headerTitle: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: size.touch * 2, pointerEvents: 'box-none' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch + space.md, paddingHorizontal: space.sm, paddingVertical: space.xs, borderBottomWidth: border.hairline, borderBottomColor: colors.line, backgroundColor: colors.bg },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch + space.md, paddingHorizontal: space.sm, paddingVertical: space.xs, borderBottomWidth: border.hairline, borderBottomColor: colors.line, backgroundColor: colors.bg },
   heading: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   headingText: { flexDirection: 'row', alignItems: 'flex-start', gap: 1, flexShrink: 1 },
   // Superscript, like ®: tiny, raised to the top of the word, not a word of its own.
+  infoHit: { width: size.touch, height: size.touch, margin: -(size.touch - size.info) / 2, alignItems: 'center', justifyContent: 'center' },
   info: { width: size.info, height: size.info, borderRadius: size.info / 2, borderWidth: border.hairline, borderColor: colors.red, alignItems: 'center', justifyContent: 'center', marginTop: 0 },
   infoGlyph: { fontFamily: fonts.bold, fontSize: size.info * 0.7, lineHeight: size.info * 0.85, color: colors.red, includeFontPadding: false },
   foot: { flexDirection: 'row', gap: space.md, paddingHorizontal: size.screenPad, paddingTop: space.md, borderTopWidth: border.hairline, borderTopColor: colors.line, backgroundColor: colors.bg },
@@ -447,6 +471,8 @@ const st = StyleSheet.create({
   soft: { backgroundColor: colors.panel },
   softPressed: { backgroundColor: colors.line },
   disabled: { opacity: 0.5 },
+  // On (saved, reminder set): a ring as well as the colour, so it doesn't rely on colour alone.
+  iconOn: { borderWidth: border.selected, borderColor: colors.red, backgroundColor: colors.tint },
   iconBtn: { width: size.touch, height: size.touch, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   pressedBg: { backgroundColor: colors.panel },
   pressed: { opacity: 0.85 },
@@ -464,14 +490,18 @@ const st = StyleSheet.create({
   note: { borderRadius: radius.md, padding: space.md, gap: space.xs },
   tabs: { borderBottomWidth: border.hairline, borderBottomColor: colors.line },
   tabsInner: { paddingHorizontal: size.screenPad, gap: space.xl },
-  tab: { minHeight: size.touch, justifyContent: 'center', borderBottomWidth: border.selected, borderBottomColor: 'transparent' },
+  tab: { minHeight: size.touch, minWidth: size.touch, alignItems: 'center', justifyContent: 'center', borderBottomWidth: border.selected, borderBottomColor: 'transparent' },
   tabOn: { borderBottomColor: colors.red },
   seg: { flexDirection: 'row', backgroundColor: colors.panel, borderRadius: radius.pill, padding: space.xs, gap: space.xxs },
-  segItem: { flex: 1, minHeight: size.buttonSmall - space.xs, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill },
+  segItem: { flex: 1, minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill },
   segOn: { backgroundColor: colors.red },
   chip: { minHeight: size.buttonSmall, justifyContent: 'center', paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: border.hairline, borderColor: colors.line, backgroundColor: colors.bg },
   chipOn: { backgroundColor: colors.red, borderColor: colors.red },
   list: { backgroundColor: colors.bg, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.lg, overflow: 'hidden' },
+  lrowSplit: { paddingVertical: 0, paddingLeft: 0 },
+  lrowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.md, paddingVertical: space.sm, minHeight: size.touch + space.md },
+  switch: { minHeight: size.touch, minWidth: size.touch, justifyContent: 'center' },
+  link: { minHeight: size.touch, paddingVertical: space.sm },
   lrow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: size.touch + space.md, borderBottomWidth: border.hairline, borderBottomColor: colors.line },
   noBorder: { borderBottomWidth: 0 },
   field: { gap: space.sm },
