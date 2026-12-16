@@ -199,6 +199,6 @@ const st = StyleSheet.create({
   dim: { opacity: 0.55 },
   bigPlay: { width: size.touch + space.md, height: size.touch + space.md, borderRadius: radius.pill, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs },
-  dot: { width: space.xs + 2, height: space.xs + 2, borderRadius: radius.pill, backgroundColor: colors.line },
+  dot: { width: space.xs + 2, height: space.xs + 2, borderRadius: radius.pill, backgroundColor: colors.fill },
   dotOn: { backgroundColor: colors.red, width: space.md },
 });

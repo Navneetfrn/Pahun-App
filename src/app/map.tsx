@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Image as SvgImage, Path, Pattern, Rect, Text as SvgText } from 'react-native-svg';
 import { router } from 'expo-router';
 import { openAddArtisan } from '@/components/AddArtisan';
@@ -9,7 +9,7 @@ import { CRAFTS, useCatalogue, type Craft } from '@/data/crafts';
 import { INDIA_MAP, MAP_STATES, type MapState } from '@/data/indiaMap';
 import { ARTISANS, PRODUCTS, type Artisan } from '@/data/sample';
 import { IMG } from '@/data/images';
-import { colors, fonts, imageHeight, mapColors, radius, size, space } from '@/theme';
+import { colors, ease, fonts, imageHeight, mapColors, radius, size, space } from '@/theme';
 import { dur, useReduceMotion } from '@/lib/motion';
 
 const followers = (a: Artisan) => {
@@ -147,7 +147,7 @@ export default function CraftMap() {
     setCraft(null);
     pop.setValue(0);
     if (name !== sel) {
-      Animated.timing(pop, { toValue: 1, duration: dur(320), easing: Easing.out(Easing.back(2)), useNativeDriver: false }).start();
+      Animated.timing(pop, { toValue: 1, duration: dur(320), easing: ease.bounce, useNativeDriver: false }).start();
       setTimeout(() => scroll.current?.scrollTo({ y: mapH * 0.55, animated: true }), 350);
     }
   };
@@ -256,7 +256,7 @@ function StateCarousel({ names, info, sel, onPick }: { names: string[]; info: Re
     Animated.timing(ride, {
       toValue: target,
       duration: dur(ms ?? Math.min(1800, Math.max(500, 350 + dist * 0.45))),
-      easing: Easing.inOut(Easing.cubic),
+      easing: ease.standard,
       useNativeDriver: false,
     }).start(() => { busy.current = false; recentre(); });
   }, [ride, recentre]);

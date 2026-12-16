@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
-  Easing,
   Platform,
   Pressable,
   ScrollView,
@@ -26,7 +25,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { border, colors, fonts, grid, imageHeight, maxFontScale, motion, radius, shadow, size, space, type, type TypeName } from '@/theme';
+import { border, colors, ease, fonts, grid, imageHeight, innerRadius, maxFontScale, motion, radius, shadow, size, space, type, type TypeName } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { useGlobalNav } from './TabBar';
 import { openSheet } from './overlay';
@@ -196,7 +195,7 @@ export function IconButton({ name, label, onPress, badge, color = colors.ink, se
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     swap.setValue(0);
-    Animated.timing(swap, { toValue: 1, duration: dur(motion.base), easing: Easing.out(Easing.back(1.6)), useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(swap, { toValue: 1, duration: dur(motion.base), easing: ease.pop, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [name, color, selected, swap]);
   const anim = { opacity: swap.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }), transform: [{ scale: swap.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] };
   return (
@@ -208,6 +207,16 @@ export function IconButton({ name, label, onPress, badge, color = colors.ink, se
         </View>
       )}
     </Pressable>
+  );
+}
+
+/** A quotation with the opening mark hung outside the text edge, so the words line up with the text around them. */
+export function Quote({ children }: { children: ReactNode }) {
+  return (
+    <View>
+      <Text maxFontSizeMultiplier={maxFontScale} accessible={false} style={[type.body, st.quoteText, st.quoteMark]}>“</Text>
+      <Text maxFontSizeMultiplier={maxFontScale} style={[type.body, st.quoteText]}>{children}”</Text>
+    </View>
   );
 }
 
@@ -430,6 +439,9 @@ export function Stat({ value, label, icon, onPress }: { value: string; label: st
 
 /* ================= styles ================= */
 const st = StyleSheet.create({
+  quoteText: { fontFamily: fonts.serif },
+  // Hangs left of the text edge by about its own width.
+  quoteMark: { position: 'absolute', left: -Math.round((type.body.fontSize ?? 17) * 0.42), top: 0 },
   check: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minHeight: size.touch, paddingVertical: space.xs },
   box: { width: size.iconSm + space.md, height: size.iconSm + space.md, borderRadius: radius.sm, borderWidth: border.selected, borderColor: colors.mute, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
   boxOn: { backgroundColor: colors.red, borderColor: colors.red },
@@ -514,7 +526,7 @@ const st = StyleSheet.create({
   clip: { overflow: 'hidden' },
   clipTop: { overflow: 'hidden', borderTopLeftRadius: radius.lg - 1, borderTopRightRadius: radius.lg - 1 },
   // Thumbs sit inside cards: inner radius = card radius − card padding, so the curves run parallel.
-  thumb: { width: size.thumb, height: size.thumb, borderRadius: radius.lg - size.cardPad, backgroundColor: colors.panel },
+  thumb: { width: size.thumb, height: size.thumb, borderRadius: innerRadius(radius.lg, size.cardPad), backgroundColor: colors.panel },
   heroOv: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: space.xxl, paddingHorizontal: space.md, paddingBottom: space.md, gap: space.xxs },
   heroTag: { position: 'absolute', top: space.md, left: space.md },
   play: { position: 'absolute', alignSelf: 'center', top: '35%', width: size.touch + space.sm, height: size.touch + space.sm, borderRadius: radius.pill, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },

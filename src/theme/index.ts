@@ -7,7 +7,7 @@
  *  - Material 3 / Google Play: 16 sp body text, 48 × 48 dp minimum tap target, support font scaling.
  * We use the larger of the two where they differ, so one scale works on both.
  */
-import { Platform, type TextStyle } from 'react-native';
+import { Easing, Platform, type TextStyle } from 'react-native';
 
 /* ---------- colour ----------
  * Decision (Dec 2026): only the main red, the off-white background, the panel beige and a
@@ -20,8 +20,11 @@ export const colors = {
   ...base,
   redPressed: '#9F3420', // red mixed with ink
   mute: '#62574F', // secondary text, warm; 6.3:1 on bg (WCAG AA)
-  line: '#DDD5CC', // hairlines and borders, warm
-  tint: '#F1E3DC', // red at ~10% on bg: selected states, notes
+  // Borders are see-through warm brown, so on the beige panel or a photo they darken what is
+  // under them instead of drawing a flat grey line. On the background they look exactly like #DDD5CC.
+  line: 'rgba(117,85,60,0.2)',
+  fill: '#DDD5CC', // solid light fill: progress tracks, dots, the sheet's grab handle
+  tint: '#F2E2DF', // light red, same hue as the red (OKLCH 92.5% 0.018 32): selected states, notes
   onRed: base.bg, // text and icons on red
   scrim: 'rgba(35,28,25,0.45)', // behind sheets
   overlay: 'rgba(35,28,25,0.82)', // text over photos
@@ -143,7 +146,26 @@ export const shadow = {
   red: { shadowColor: base.red, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
 } as const;
 
+/* ---------- motion ----------
+ * Durations in ms, and the easing curves to use with them. Every animation uses the native
+ * driver where it can, so it runs at the screen's own rate (60 fps or more); "Reduce motion"
+ * shortens them all to nothing (src/lib/motion.ts dur()).
+ */
 export const motion = { fast: 150, base: 250, slide: 420, toast: 2400 } as const;
+export const ease = {
+  standard: Easing.inOut(Easing.cubic), // moving from place to place (tab bar, map)
+  out: Easing.out(Easing.quad), // things arriving
+  pop: Easing.out(Easing.back(1.6)), // a small overshoot for a state change (icon swap)
+  bounce: Easing.out(Easing.back(2)), // the raised tab and map pins landing
+} as const;
 
-export const theme = { colors, fonts, type, space, radius, size, imageHeight, grid, border, shadow, motion, maxFontScale } as const;
+/* ---------- layers ----------
+ * Which thing sits on top of which. Use these instead of numbers for zIndex.
+ */
+export const layer = { base: 0, raised: 1, sticky: 10, nav: 20, sheet: 30, modal: 40, toast: 50 } as const;
+
+/** Concentric corners: a rounded thing inside a rounded box, `pad` in from its edge. */
+export const innerRadius = (outer: number, pad: number) => Math.max(outer - pad, radius.sm / 2);
+
+export const theme = { colors, fonts, type, space, radius, size, imageHeight, grid, border, shadow, motion, ease, layer, maxFontScale } as const;
 export default theme;
