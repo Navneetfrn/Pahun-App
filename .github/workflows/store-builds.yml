@@ -8,8 +8,7 @@
 #     ANDROID_KEYSTORE_PASSWORD   its password
 #     ANDROID_KEY_ALIAS           the key's alias
 #     ANDROID_KEY_PASSWORD        the key's password (often the same as the keystore's)
-#     PLAY_SERVICE_ACCOUNT_JSON   optional: Google Cloud service account with access in Play
-#                                 Console; when set, the build goes to the Internal testing track
+#   Sending the build to Google Play is play-upload.yml, signed in without any key file.
 #   iPhone
 #     APPLE_TEAM_ID               10 letters/digits (developer.apple.com > Membership)
 #     ASC_KEY_ID                  App Store Connect API key id (Users and Access > Integrations > Keys)
@@ -44,8 +43,6 @@ jobs:
     if: inputs.platform != 'ios'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -83,15 +80,7 @@ jobs:
         with:
           name: pahun-android-${{ github.run_number }}
           path: android/app/build/outputs/bundle/release/app-release.aab
-      - name: Send to Play Console (Internal testing)
-        if: env.HAS_PLAY == 'true'
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: in.pahun.app
-          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
-          track: internal
-          status: draft
+      # Sending to Google Play is a separate, keyless step: Actions > Send Android app to Google Play.
 
   ios:
     if: inputs.platform != 'android'

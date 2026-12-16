@@ -1,0 +1,66 @@
+# Sends the Android app to Google Play. Actions tab: "Send Android app to Google Play" > Run workflow (branch main).
+# It takes the .aab from a "Store builds" run (the newest successful one unless you give a run number)
+# and uses the release notes in store/play-release-notes.json.
+# Signs in to Google without any key file: GitHub's identity (main branch of this repo only) is accepted by the
+# "Pahun Play" Google Cloud project, which lets it act as the play-upload service account
+# (repository variables PLAY_WIF_PROVIDER and PLAY_UPLOAD_ACCOUNT; see scripts/play/auth.mjs).
+# That account may only release Pahun (Play Console > Users and permissions).
+name: Send Android app to Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: "draft = you roll it out in Play Console; completed = send now (Google takes only draft until the first production release is approved)"
+        type: choice
+        options: [draft, completed]
+        default: draft
+      track:
+        description: "internal = only your testers; production = everyone (after review)"
+        type: choice
+        options: [internal, production]
+        default: internal
+      build_run:
+        description: "Run ID of the Store builds run to send (empty = newest successful)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Get the built app
+        id: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.build_run }}
+        run: |
+          if [ -z "$RUN" ]; then
+            RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow store-builds.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [ -n "$RUN" ] || { echo "::error::No successful Store builds run found."; exit 1; }
+          NUM=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .run_number)
+          echo "Using Store builds run $RUN (build $NUM)"
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" -n "pahun-android-$NUM" -D out
+          ls -l out
+          # store-builds.yml sets versionCode = 100 + its run number.
+          echo "version_code=$((100 + NUM))" >> "$GITHUB_OUTPUT"
+
+      - name: Send to Google Play
+        env:
+          PLAY_WIF_PROVIDER: ${{ vars.PLAY_WIF_PROVIDER }}
+          PLAY_UPLOAD_ACCOUNT: ${{ vars.PLAY_UPLOAD_ACCOUNT }}
+        run: node scripts/play/upload.mjs out/app-release.aab "${{ steps.app.outputs.version_code }}" "${{ inputs.track }}" "${{ inputs.status }}"
