@@ -44,7 +44,7 @@ FOR ARTISANS
 • See your followers and send them an update when you add new work, asking them to support and share.
 • Thank the patrons who share your work, announce fairs and run classes.
 
-Every artisan on Pahun is verified by a visit from our team.
+Artisans with the Verified badge have been checked in person by our team.
 
 ## What's new (version 1.0.0)
 
@@ -87,4 +87,4 @@ Data collected, linked to the user, not used for tracking:
 
 - Provide a demo patron and a demo artisan phone number with a fixed OTP for the reviewer.
 - Explain that Pahun sells physical goods, so payments use Razorpay (not in-app purchase), which is allowed under guideline 3.1.3(e) / 3.1.5 for physical goods.
-- Mention that artisan accounts are verified in person, so the reviewer's artisan account is pre-verified.
+- Mention that artisans with the Verified badge have been checked in person, and that the reviewer's demo artisan account is already verified.
