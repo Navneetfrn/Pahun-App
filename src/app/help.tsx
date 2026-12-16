@@ -75,6 +75,8 @@ export default function Help() {
 
         <Heading text={t('helpContactT')} />
         <List>
+          <ListRow icon="wa" title={t('help_wa')} sub={t('help_wa_sub')} chevron onPress={() => Linking.openURL(`https://wa.me/${config.supportPhone}?text=${encodeURIComponent('Hello Pahun, I need help with')}`).catch(() => null)} />
+          <ListRow icon="phone" title={t('help_call')} sub={t('help_call_sub')} chevron onPress={() => Linking.openURL(`tel:+${config.supportPhone}`).catch(() => null)} />
           <ListRow
             icon="msg"
             title={t('helpEmail')}

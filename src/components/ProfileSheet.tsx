@@ -12,6 +12,9 @@ import { MyAvatar } from './MyAvatar';
 import { closeSheet, toast } from './overlay';
 import { Button, Card, Field, Heading, Row, T } from './ui';
 import { INFO } from '@/data/copy';
+import { translate } from '@/i18n';
+import { askWithReason } from '@/lib/permissions';
+import { useSavedFlash } from '@/lib/useSaved';
 
 const YEAR = new Date().getFullYear();
 // India's DPDP Act needs a parent's consent for anyone under 18, which the app can't collect yet.
@@ -28,8 +31,12 @@ function PhotoPicker() {
   const pick = async (camera: boolean) => {
     setError('');
     if (Platform.OS !== 'web') {
-      const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) return setError(camera ? 'Allow camera access in Settings to take a photo.' : 'Allow photo access in Settings to choose a photo.');
+      const l = useApp.getState().role === 'artisan' ? useApp.getState().artisanLang : 'en';
+      const text = { title: translate(l, 'perm_t'), body: translate(l, camera ? 'perm_cam_b' : 'perm_photo_b'), ok: translate(l, 'perm_ok'), cancel: translate(l, 'not_now'), settings: translate(l, 'perm_settings') };
+      const ok = camera
+        ? await askWithReason(ImagePicker.getCameraPermissionsAsync, ImagePicker.requestCameraPermissionsAsync, text)
+        : await askWithReason(() => ImagePicker.getMediaLibraryPermissionsAsync(), () => ImagePicker.requestMediaLibraryPermissionsAsync(), text);
+      if (!ok) return;
     }
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8, exif: false, cameraType: ImagePicker.CameraType.front };
     const r = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
@@ -76,7 +83,10 @@ function PhotoPicker() {
   );
 }
 
-export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () => void }) {
+/** step: where this sits in a new account's set-up, shown as "Step 1 of 2" (board 306). */
+export function ProfileSheet({ first, onDone, step }: { first?: boolean; onDone?: () => void; step?: [number, number] }) {
+  const { saved, flash } = useSavedFlash(900);
+  const lang = useApp((s) => (s.role === 'artisan' ? s.artisanLang : 'en'));
   const update = useApp((s) => s.set);
   const [loaded, setLoaded] = useState(false);
   const [name, setNameText] = useState('');
@@ -116,9 +126,14 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
     try {
       const saved = await saveMyProfile({ name, city, state, mobile, birthYear: age ? YEAR - n : null });
       update({ displayName: saved.name });
-      closeSheet();
-      toast(first ? `Welcome, ${saved.name.split(' ')[0]}` : 'Profile saved');
-      onDone?.();
+      if (first) {
+        closeSheet();
+        toast(`Welcome, ${saved.name.split(' ')[0]}`);
+        onDone?.();
+      } else {
+        // "Saved ✓" on the button itself, then the sheet closes.
+        flash(() => { closeSheet(); onDone?.(); });
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -129,6 +144,7 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
   if (!loaded) return <Card center><ActivityIndicator color={colors.red} /></Card>;
   return (
     <>
+      {!!step && <T v="footnote" tone="mute">{translate(lang, 'step_of').replace('{n}', String(step[0])).replace('{of}', String(step[1]))}</T>}
       <Heading text={first ? 'Set up your profile' : 'Edit profile'} />
       {first && <T v="subhead" tone="mute">Tell artisans a little about you. You can change this any time in Profile.</T>}
       <PhotoPicker />
@@ -139,7 +155,7 @@ export function ProfileSheet({ first, onDone }: { first?: boolean; onDone?: () =
       <Field label="State" value={state} onChangeText={setState} placeholder="Rajasthan" autoComplete="postal-address-region" textContentType="addressState" maxLength={60} />
       {!!email && <T v="footnote" tone="mute">Signed in as {email}</T>}
       {!!error && <T v="subhead" tone="red" accessibilityLiveRegion="polite">{error}</T>}
-      <Button title={busy ? 'Saving…' : first ? 'Continue' : 'Save'} onPress={save} disabled={busy} />
+      <Button icon={saved ? 'check' : undefined} title={saved ? translate(lang, 'saved_ok') : busy ? 'Saving…' : first ? 'Continue' : 'Save'} onPress={save} disabled={busy || saved} />
     </>
   );
 }

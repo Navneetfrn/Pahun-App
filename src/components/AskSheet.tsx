@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { closeSheet, openSheet, toast } from './overlay';
+import { closeSheet, openSheet, toast, useSheetDirty } from './overlay';
 import { Button, Chip, Field, Heading, Row, T, Toggle } from './ui';
 import { INFO } from '@/data/copy';
 import { ARTISANS, type Artisan } from '@/data/sample';
@@ -19,6 +19,7 @@ function AskForm({ a, start }: { a: Artisan; start: AskKind }) {
   const [kind, setKind] = useState<AskKind>(start);
   const [when, setWhen] = useState('');
   const [text, setText] = useState('');
+  useSheetDirty(!!(text.trim() || when.trim()));
   const [stay, setStay] = useState(false);
   const send = async () => {
     const r = await sendAsk(a.id, { kind, text, when, stay });

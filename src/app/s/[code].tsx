@@ -24,7 +24,8 @@ export default function ShortLink() {
   const { code } = useLocalSearchParams<{ code: string }>();
   useEffect(() => {
     let live = true;
-    openShareLink(String(code ?? '')).then((t) => { if (live) router.replace(hrefFor(t)); });
+    // A link that can't be opened (offline, expired) still lands somewhere useful: the home page.
+    openShareLink(String(code ?? '')).then((t) => { if (live) router.replace(hrefFor(t)); }).catch(() => { if (live) router.replace('/'); });
     return () => { live = false; };
   }, [code]);
   return <View style={st.wrap}><ActivityIndicator color={colors.red} /></View>;

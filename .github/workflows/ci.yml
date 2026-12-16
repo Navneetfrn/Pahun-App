@@ -46,3 +46,13 @@ jobs:
           if [ -n "$files" ]; then echo "$files" | xargs npx prettier --check; fi
       - name: Dependency audit (high and critical)
         run: npm audit --audit-level=high
+
+  semgrep:
+    # Static security scan (Semgrep's default rules). Fails on high-severity findings only.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx run semgrep==1.189.0 scan --config p/default --severity ERROR --error --metrics=off --exclude node_modules .

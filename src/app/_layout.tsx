@@ -9,6 +9,7 @@ import { Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fra
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat';
 import { OverlayHost, toast } from '@/components/overlay';
+import { AppLock } from '@/components/AppLock';
 import { refreshCatalogue } from '@/services/content';
 import { listenForNotificationTaps } from '@/services/notifications';
 import { AppState } from 'react-native';
@@ -106,6 +107,7 @@ export default function RootLayout() {
       </Stack>
       <GlobalNav />
       <OverlayHost />
+      <AppLock />
     </SafeAreaProvider>
   );
 }

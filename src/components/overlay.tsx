@@ -1,16 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { border, colors, layer, motion, radius, size, space, type } from '@/theme';
 import { dur, useReduceMotion } from '@/lib/motion';
+import { translate } from '@/i18n';
+import { useApp } from '@/store/app';
 
 type OverlayState = {
   sheet: ReactNode | null;
+  /** Something typed in the open sheet that closing would lose. */
+  dirty: boolean;
   toastMsg: string | null;
   toastKey: number;
 };
-const useOverlay = create<OverlayState>(() => ({ sheet: null, toastMsg: null, toastKey: 0 }));
+const useOverlay = create<OverlayState>(() => ({ sheet: null, dirty: false, toastMsg: null, toastKey: 0 }));
 
 /** Show a short message at the bottom of the screen. */
 export function toast(msg: string) {
@@ -18,10 +22,35 @@ export function toast(msg: string) {
 }
 /** Open a bottom sheet with any content. */
 export function openSheet(node: ReactNode) {
-  useOverlay.setState({ sheet: node });
+  useOverlay.setState({ sheet: node, dirty: false });
 }
 export function closeSheet() {
-  useOverlay.setState({ sheet: null });
+  useOverlay.setState({ sheet: null, dirty: false });
+}
+
+/** A sheet with typing calls this, so a tap outside or the phone's Back asks before losing it (board 354, 381). */
+export function useSheetDirty(dirty: boolean) {
+  useEffect(() => {
+    useOverlay.setState({ dirty });
+    return () => useOverlay.setState({ dirty: false });
+  }, [dirty]);
+}
+
+/** Tap outside or Back: closes at once, or asks first if something typed would be lost. */
+function requestClose() {
+  if (!useOverlay.getState().dirty) return closeSheet();
+  const st0 = useApp.getState();
+  const l = st0.role === 'artisan' ? st0.artisanLang : 'en';
+  const title = translate(l, 'leave_t');
+  const body = translate(l, 'leave_b');
+  if (Platform.OS === 'web') {
+    if (typeof window === 'undefined' || window.confirm(`${title}\n\n${body}`)) closeSheet();
+    return;
+  }
+  Alert.alert(title, body, [
+    { text: translate(l, 'stay'), style: 'cancel' },
+    { text: translate(l, 'leave_ok'), style: 'destructive', onPress: closeSheet },
+  ]);
 }
 
 export function OverlayHost() {
@@ -44,9 +73,9 @@ export function OverlayHost() {
 
   return (
     <>
-      <Modal visible={!!sheet} transparent animationType={still ? 'none' : 'slide'} onRequestClose={closeSheet} statusBarTranslucent>
+      <Modal visible={!!sheet} transparent animationType={still ? 'none' : 'slide'} onRequestClose={requestClose} statusBarTranslucent>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-          <Pressable style={st.scrim} onPress={closeSheet} accessibilityLabel="Close" />
+          <Pressable style={st.scrim} onPress={requestClose} accessibilityLabel="Close" />
           <View style={[st.pan, { paddingBottom: Math.max(space.xl, ins.bottom + space.sm) }]}>
             <View style={st.grab} />
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={st.content}>

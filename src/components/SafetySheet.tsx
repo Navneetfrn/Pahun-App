@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { closeSheet, openSheet, toast } from './overlay';
+import { closeSheet, openSheet, toast, useSheetDirty } from './overlay';
 import { Button, Chip, Field, Row, T } from './ui';
 import { translate, useT, type LangKey } from '@/i18n';
 import { myBlocks, REPORT_REASONS, sendReport, setBlocked, type ReportKind, type ReportReason } from '@/services/safety';
@@ -22,6 +22,7 @@ function Safety({ kind, id, userId, name, artisanSide }: Target) {
   const t = (k: LangKey) => (artisanSide ? tl(k) : translate('en', k));
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState('');
+  useSheetDirty(!!note.trim());
   const [busy, setBusy] = useState(false);
   const [blocked, setBlockedState] = useState<boolean | null>(null);
   useEffect(() => {

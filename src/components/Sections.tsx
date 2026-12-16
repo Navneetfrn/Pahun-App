@@ -3,13 +3,15 @@
  * Each renders its body only; the page header carries the title.
  */
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet } from 'react-native';
+import { Linking, Platform, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
 import { craftById } from '@/data/crafts';
 import { ARTISANS, DEMO_ME, FOLLOWERS, type Artisan } from '@/data/sample';
 import { LANGS, useT } from '@/i18n';
+import { useSavedFlash } from '@/lib/useSaved';
+import { LoadError, Loading } from './LoadState';
 import { openSafety } from './SafetySheet';
 import { RATES, type Currency } from '@/lib/money';
 import { config } from '@/services/config';
@@ -21,7 +23,7 @@ import { ASK_KINDS } from './AskSheet';
 import { Icon, type IconName } from './Icon';
 import { LangGrid } from './LangGrid';
 import { openNotifyFollowers } from './NotifyFollowers';
-import { closeSheet, openSheet, toast } from './overlay';
+import { closeSheet, openSheet, toast, useSheetDirty } from './overlay';
 import { confirmDeleteAccount, openCredits, signOutAndLeave } from './SettingsScreen';
 import { Button, Card, Chip, Col, Field, Heading, IconButton, List, ListRow, Pill, Row, Stat, T, Toggle } from './ui';
 import { fmtDay, fmtNum } from '@/lib/format';
@@ -61,7 +63,8 @@ export function PrefsSection() {
     <>
       <List>
         <ListRow icon="bell" title="Notifications" right={<Toggle label="Notifications" value={toggles.notif} onChange={() => toggle('notif')} />} />
-        <ListRow icon="wand" title="Auto-clean photos" last right={<Toggle label="Auto-clean photos" value={toggles.clean} onChange={() => toggle('clean')} />} />
+        <ListRow icon="wand" title="Auto-clean photos" right={<Toggle label="Auto-clean photos" value={toggles.clean} onChange={() => toggle('clean')} />} />
+        {Platform.OS !== 'web' && <ListRow icon="shield" title={t('lock_set')} last right={<Toggle label={t('lock_set')} value={toggles.lock !== false} onChange={() => toggle('lock')} />} />}
       </List>
       <Heading text={t('lang')} info={INFO.languages} />
       <LangGrid value={lang} onPick={(c) => { setLang(c); toast(`${LANGS[c].n} · ${LANGS[c].e}`); }} />
@@ -100,19 +103,20 @@ function SocialLinkSheet({ name }: { name: string }) {
   const setApp = useApp((s) => s.set);
   const [v, setV] = useState(saved);
   const url = profileUrl(name, v);
+  const { saved: done, flash } = useSavedFlash(900);
+  useSheetDirty(!done && v.trim() !== saved);
   const save = () => {
     const links = { ...useApp.getState().socialLinks };
     if (v.trim()) links[name] = v.trim(); else delete links[name];
     setApp({ socialLinks: links });
-    closeSheet();
-    toast(name);
+    flash(closeSheet);
   };
   return (
     <>
       <T v="title3">{name}</T>
       <Field label={t('sl_hint')} value={v} onChangeText={setV} autoCapitalize="none" autoCorrect={false} placeholder="@" />
       <Row gap="sm">
-        <Button flex title={t('sl_save')} onPress={save} />
+        <Button flex icon={done ? 'check' : undefined} title={done ? t('saved_ok') : t('sl_save')} onPress={save} disabled={done} />
         {!!url && <Button flex kind="outline" icon="link" title={t('sl_open')} onPress={() => { Linking.openURL(url).catch(() => null); }} />}
       </Row>
     </>
@@ -176,7 +180,8 @@ export function PatronPrefsSection() {
       <List>
         {tg('notif', 'Notifications', 'bell')}
         {tg('wall', 'Show me on patron walls', 'eye')}
-        {tg('fsee', 'Friends see who I follow', 'users', true)}
+        {tg('fsee', 'Friends see who I follow', 'users', Platform.OS === 'web')}
+        {Platform.OS !== 'web' && <ListRow icon="shield" title="Lock with face, fingerprint or PIN" last right={<Toggle label="Lock with face, fingerprint or PIN" value={st0.toggles.lock !== false} onChange={() => st0.toggle('lock')} />} />}
       </List>
       <Heading text="Second currency" info={INFO.paidInRupees} />
       <Row wrap gap="sm">
@@ -214,19 +219,24 @@ export function PatronAccountSection() {
 export function FollowersSection() {
   const t = useT();
   const demo = config.demoMode;
-  const [real, setReal] = useState<Follower[]>([]);
+  const [real, setReal] = useState<Follower[] | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     if (demo) return;
     let live = true;
-    myFollowers().then((x) => { if (live) setReal(x); }).catch(() => null);
+    myFollowers().then((x) => { if (live) setReal(x); }).catch((e) => { if (live) setErr(e); });
     return () => { live = false; };
-  }, [demo]);
+  }, [demo, tries]);
+  // Loading and failure each get their own state, never an empty list (board 353).
+  if (!demo && err) return <LoadError error={err} onRetry={() => { setErr(null); setTries((n) => n + 1); }} />;
+  if (!demo && !real) return <Loading />;
   const rows = demo
     ? followersList().map((f) => ({ key: f.patron.name, img: IMG[f.patron.av], name: f.patron.name, sub: `${f.shares} shares · since ${f.since}`, params: { patron: f.patron.name } }))
-    : real.map((f) => ({ key: f.id, img: undefined, name: f.name, sub: `since ${fmt(f.since)}`, params: { patronId: f.id, name: f.name } }));
+    : (real ?? []).map((f) => ({ key: f.id, img: undefined, name: f.name, sub: `since ${fmt(f.since)}`, params: { patronId: f.id, name: f.name } }));
   return (
     <>
-      {!rows.length && <Card tone="panel"><T v="footnote" tone="mute">No followers yet. Share your page so patrons can follow you.</T></Card>}
+      {!rows.length && <Card tone="panel"><T v="footnote" tone="mute">{t('fol_none')}</T></Card>}
       {rows.length > 0 && (
         <List>
           {rows.map((f, i) => (

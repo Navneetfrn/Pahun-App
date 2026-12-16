@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { router, useNavigation, usePreventRemove } from 'expo-router';
+import { confirmAction } from '@/lib/confirm';
 import { Icon, type IconName } from '@/components/Icon';
 import { toast } from '@/components/overlay';
 import { Body, Button, Card, Col, Field, Heading, Header, IconButton, InfoButton, LinkText, Row, Screen, T, Thumb } from '@/components/ui';
@@ -27,6 +28,12 @@ export default function Cart() {
   const [busy, setBusy] = useState(false);
   const [addr, setAddr] = useState<Address>({ name: '', line1: '', city: '', state: '', pincode: '', phone: '' });
   const setA = (k: keyof Address) => (v: string) => setAddr((a) => ({ ...a, [k]: v }));
+  // Back (button, swipe or the phone's Back) with an address half typed asks first (board 354, 381).
+  const navigation = useNavigation();
+  const typed = Object.values(addr).some((v) => v.trim());
+  usePreventRemove(typed && !busy, ({ data }) => {
+    confirmAction('Leave without paying?', 'The address you typed will be lost.', 'Leave', () => navigation.dispatch(data.action));
+  });
   const addrOk = config.demoMode || (!!addr.name && !!addr.line1 && !!addr.city && /^\d{6}$/.test(addr.pincode) && addr.phone.replace(/\D/g, '').length >= 10);
   const total = cart.reduce((n, k) => n + (PRODUCTS[k]?.inr ?? 0), 0);
   const { artisan, fund } = splitAmount(total);

@@ -1,3 +1,4 @@
+import { MSG } from '@/data/messages';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -76,7 +77,7 @@ export function LiveArtisanPage({ idOrSlug }: { idOrSlug: string }) {
     }
     toggleFollow(a.id);
     setExtra((n) => n + (followed ? -1 : 1));
-    setFollow(a.id, !followed).catch(() => toast('Could not save. We’ll try again when you’re online.'));
+    setFollow(a.id, !followed).catch(() => toast(MSG.willSend));
     toast(followed ? 'Unfollowed' : `Following ${first(a.name)}. You’ll see their new work first.`);
   };
   const where = [a.village, a.state].filter(Boolean).join(', ');

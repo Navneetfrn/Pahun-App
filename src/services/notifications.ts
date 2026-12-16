@@ -14,6 +14,7 @@ import { api } from './api';
 import { sendOrQueue } from './offline';
 import { config } from './config';
 import { colors } from '@/theme';
+import { askWithReason } from '@/lib/permissions';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: true }),
@@ -47,6 +48,21 @@ export async function registerForPush(): Promise<string | null> {
 }
 
 const PUSH_TOKEN = 'pahun.pushToken';
+
+/**
+ * Offer notifications at the moment they help (an artisan entering, a patron's first follow),
+ * with our own plain reason first; the system prompt comes only after "Turn on" (board 366).
+ */
+export async function offerPush(text: { title: string; body: string; ok: string; cancel: string; settings: string }) {
+  if (Platform.OS === 'web' || !Device.isDevice) return;
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+  if (!projectId || String(projectId).startsWith('REPLACE')) return;
+  const cur = await Notifications.getPermissionsAsync();
+  if (cur.granted) return void registerForPush().catch(() => null);
+  if (cur.canAskAgain === false) return; // said no before: never nag
+  const ok = await askWithReason(() => Notifications.getPermissionsAsync(), () => Notifications.requestPermissionsAsync(), text);
+  if (ok) await registerForPush().catch(() => null);
+}
 
 /**
  * Before signing out: this phone stops getting the person's pushes (orders, requests, follows).
@@ -89,4 +105,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export async function setFollow(artisanId: string, follow: boolean) {
   if (config.demoMode || !UUID.test(artisanId)) return; // sample artisans live only on the phone
   await sendOrQueue(`/artisans/${artisanId}/follow`, { method: follow ? 'POST' : 'DELETE' });
+  // The first follow is when notifications start to mean something: offer them then.
+  if (follow) offerPush({ title: 'Turn on notifications?', body: 'Hear when artisans you follow add new work or come to a mela near you.', ok: 'Turn on', cancel: 'Not now', settings: 'You can turn them on in your phone’s Settings' }).catch(() => null);
 }
