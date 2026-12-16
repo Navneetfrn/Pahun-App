@@ -19,7 +19,7 @@ export default function Payouts() {
         <Card tone="panel">
           <Heading text="Next payout" v="footnote" info={INFO.escrow} />
           <T v="stat">{config.demoMode ? '₹11,040' : '₹0'}</T>
-          <T v="subhead" tone="mute">{config.demoMode ? 'After Maya confirms delivery' : 'Your first payout comes after a patron confirms delivery'}</T>
+          <T v="subhead" tone="mute">{config.demoMode ? 'After Maya confirms delivery' : t('payFirst')}</T>
         </Card>
         <Card>
           <Heading text="How a sale is split" v="headline" info={INFO.split} />
@@ -27,12 +27,12 @@ export default function Payouts() {
           <Row><T v="subhead" style={st.grow}>You 92%</T><T v="subhead" tone="mute">Fund 8%</T></Row>
         </Card>
         <Heading text="Recent" />
-        {!RECENT.length && <Card tone="panel"><T v="footnote" tone="mute">No payouts yet.</T></Card>}
+        {!RECENT.length && <Card tone="panel"><T v="footnote" tone="mute">{t('payNone')}</T></Card>}
         {RECENT.length > 0 && <List>
           {RECENT.map((r, i) => <ListRow key={r[1]} img={IMG[r[0]]} title={r[1]} sub={r[3]} last={i === RECENT.length - 1} right={<T v="headline">{r[2]}</T>} />)}
         </List>}
         <Heading text="Bank account" info={INFO.payoutAccount} />
-        <List><ListRow icon="bank" title={config.demoMode ? '····4821' : 'Bank account'} sub={config.demoMode ? 'Paid in ₹' : 'Added with Razorpay before your first payout'} chevron last onPress={() => toast('Managed by Razorpay')} /></List>
+        <List><ListRow icon="bank" title={config.demoMode ? '····4821' : t('payBankT')} sub={config.demoMode ? 'Paid in ₹' : t('payBank')} chevron last onPress={() => toast('Managed by Razorpay')} /></List>
       </Body>
     </Screen>
   );
