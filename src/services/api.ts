@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Linking, Platform } from 'react-native';
 import { config } from './config';
 import { accessToken } from './supabase';
@@ -112,39 +111,4 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   if (res.status === 426) updateNeeded();
   if (!res.ok) throw new ApiError(res.status, data?.error ?? 'Something went wrong. Please try again.');
   return data as T;
-}
-
-/* ---------- offline: small changes wait in a queue and are sent when the server is back ---------- */
-const OUTBOX = 'pahun.outbox';
-type Pending = { path: string; method: string; body?: unknown; at: number; key?: string };
-
-/** For safe-to-repeat changes (follow, unfollow, connections). Sent now, or queued if offline. */
-export async function apiOrQueue(path: string, init: { method: string; body?: unknown }) {
-  const key = newId();
-  try {
-    await api(path, { ...init, key });
-  } catch (e) {
-    // Only network failures are queued; a refusal from the server is final.
-    if (e instanceof ApiError) throw e;
-    const list: Pending[] = JSON.parse((await AsyncStorage.getItem(OUTBOX)) ?? '[]');
-    // The newest change to the same thing wins (follow then unfollow = unfollow).
-    const next = list.filter((p) => p.path !== path).concat({ path, method: init.method, body: init.body, at: Date.now(), key }).slice(-200);
-    await AsyncStorage.setItem(OUTBOX, JSON.stringify(next));
-  }
-}
-
-/** Sends what waited while offline. Called at start and when the app comes back to the screen. */
-export async function flushOutbox() {
-  if (config.demoMode || !(await accessToken())) return;
-  const list: Pending[] = JSON.parse((await AsyncStorage.getItem(OUTBOX)) ?? '[]');
-  if (!list.length) return;
-  const left: Pending[] = [];
-  for (const p of list) {
-    try {
-      await api(p.path, { method: p.method, body: p.body, key: p.key });
-    } catch (e) {
-      if (!(e instanceof ApiError) && Date.now() - p.at < 14 * 86_400_000) left.push(p); // still offline: keep (two weeks at most)
-    }
-  }
-  await AsyncStorage.setItem(OUTBOX, JSON.stringify(left));
 }

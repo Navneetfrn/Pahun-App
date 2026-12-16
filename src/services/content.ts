@@ -4,7 +4,7 @@
  * config.contentUrl (the website), and cached on the device. If the network fails, the
  * bundled copy is loaded lazily as a separate chunk.
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readSaved, save } from './offline';
 import { Platform } from 'react-native';
 import { craftById, setCatalogue, type Craft } from '@/data/crafts';
 import { config } from './config';
@@ -23,7 +23,7 @@ export type CraftDetail = {
 
 const base = config.contentUrl || (Platform.OS === 'web' ? 'content/' : '');
 const memory = new Map<string, CraftDetail>();
-const key = (id: string) => `craft:v1:${id}`;
+const key = (id: string) => `craft:${id}`;
 
 /** Full URL of a file in the content pack, or null when no content host is set. */
 export function contentUri(path?: string) {
@@ -35,10 +35,9 @@ export async function loadCraft(id: string): Promise<CraftDetail | null> {
   const hit = memory.get(id);
   if (hit) return hit;
   try {
-    const cached = await AsyncStorage.getItem(key(id));
+    const d = await readSaved<CraftDetail>(key(id));
     const rev = craftById(id)?.rev;
-    if (cached) {
-      const d = JSON.parse(cached) as CraftDetail;
+    if (d) {
       // Edited in the admin since we cached it: fetch the new text first.
       if (rev && d.rev !== rev) {
         const fresh = await refresh(id);
@@ -60,7 +59,7 @@ async function refresh(id: string) {
     if (!r.ok) return null;
     const d = (await r.json()) as CraftDetail;
     memory.set(id, d);
-    AsyncStorage.setItem(key(id), JSON.stringify(d)).catch(() => null);
+    save(key(id), d);
     return d;
   } catch {
     return null;
@@ -74,15 +73,15 @@ async function bundled(id: string) {
   return d;
 }
 
-const INDEX_KEY = 'crafts:index:v1';
+const INDEX_KEY = 'crafts:index';
 /**
  * Loads the newest craft list published from the admin panel. The cached copy is applied at
  * once, then the network copy replaces it. Call once at launch (src/app/_layout.tsx).
  */
 export async function refreshCatalogue() {
   try {
-    const cached = await AsyncStorage.getItem(INDEX_KEY);
-    if (cached) setCatalogue((JSON.parse(cached) as { crafts: Craft[] }).crafts);
+    const saved = await readSaved<{ crafts: Craft[] }>(INDEX_KEY);
+    if (saved?.crafts?.length) setCatalogue(saved.crafts);
   } catch {}
   const url = contentUri('index.json');
   if (!url) return;
@@ -92,6 +91,6 @@ export async function refreshCatalogue() {
     const data = (await r.json()) as { crafts: Craft[] };
     if (!Array.isArray(data.crafts) || !data.crafts.length) return;
     setCatalogue(data.crafts);
-    AsyncStorage.setItem(INDEX_KEY, JSON.stringify(data)).catch(() => null);
+    save(INDEX_KEY, data);
   } catch {}
 }

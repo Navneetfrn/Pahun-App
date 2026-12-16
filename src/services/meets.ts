@@ -6,6 +6,7 @@
 import { MELAS_BUNDLED, type Mela } from '@/data/melas';
 import { api } from './api';
 import { config } from './config';
+import { readSaved, save } from './offline';
 import { supabase } from './supabase';
 
 export async function loadMelas(): Promise<Mela[]> {
@@ -13,11 +14,14 @@ export async function loadMelas(): Promise<Mela[]> {
   const { data, error } = await supabase.from('melas')
     .select('id, name, place, state, recurs, usual_month, starts_on, ends_on, dates_confirmed, about, link, image, pahun_artisans')
     .order('starts_on', { ascending: true, nullsFirst: false }).limit(200);
-  if (error || !data?.length) return MELAS_BUNDLED;
-  return data.map((r) => ({
-    id: r.id, name: r.name, place: r.place, state: r.state, recurs: r.recurs, usualMonth: r.usual_month,
+  // No internet or nothing yet: the last list this phone saw, else the one built into the app.
+  if (error || !data?.length) return (await readSaved<Mela[]>('melas')) ?? MELAS_BUNDLED;
+  const list: Mela[] = data.map((r) => ({
+    id: r.id, name: r.name, place: r.place, state: r.state, recurs: r.recurs === 'once' ? 'once' : 'yearly', usualMonth: r.usual_month,
     startsOn: r.starts_on, endsOn: r.ends_on, confirmed: r.dates_confirmed, about: r.about, link: r.link, image: r.image, pahunArtisans: r.pahun_artisans,
   }));
+  save('melas', list);
+  return list;
 }
 
 export type CityMeet = {

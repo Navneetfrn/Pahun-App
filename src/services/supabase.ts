@@ -7,6 +7,7 @@
 import { AppState, Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from '@/types/database';
 import { config } from './config';
 
 const CHUNK = 1800;
@@ -29,7 +30,7 @@ const secure = {
   },
 };
 
-export const supabase = createClient(config.supabaseUrl || 'https://demo.invalid', config.supabaseAnonKey || 'demo', {
+export const supabase = createClient<Database>(config.supabaseUrl || 'https://demo.invalid', config.supabaseAnonKey || 'demo', {
   auth: {
     storage: Platform.OS === 'web' ? undefined : secure,
     autoRefreshToken: true,
