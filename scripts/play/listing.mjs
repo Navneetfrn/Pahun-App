@@ -7,6 +7,9 @@ import { join } from 'node:path';
 import { API, UPLOAD_API, call, playToken, withEdit } from './auth.mjs';
 
 const ROOT = 'fastlane/metadata/android';
+// Play shows this language when a user's own language has no listing. A new app starts with an
+// empty en-US one, which blocks "Set up your store listing" on the dashboard.
+const DEFAULT_LANGUAGE = 'en-IN';
 const textOnly = process.argv.includes('--text-only');
 const LIMITS = { title: 30, shortDescription: 80, fullDescription: 4000 };
 const read = (lang, f) => readFileSync(join(ROOT, lang, f), 'utf8').trim();
@@ -28,6 +31,17 @@ const listings = langs.map((language) => {
 
 const token = await playToken();
 await withEdit(token, async (edit, auth) => {
+  if (!langs.includes(DEFAULT_LANGUAGE)) throw new Error(`${ROOT}/${DEFAULT_LANGUAGE} is missing.`);
+  await call(
+    `${API}/edits/${edit}/details`,
+    {
+      method: 'PATCH',
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ defaultLanguage: DEFAULT_LANGUAGE }),
+    },
+    'Default language',
+  );
+  console.log(`Default language: ${DEFAULT_LANGUAGE}`);
   for (const l of listings) {
     await call(
       `${API}/edits/${edit}/listings/${l.language}`,
@@ -66,6 +80,14 @@ await withEdit(token, async (edit, auth) => {
       }
       console.log(`${type} sent: ${l.language} (${files.length})`);
     }
+  }
+  // Drop listings that Play holds but the repo doesn't, if they were never filled in (such as
+  // the empty en-US one a new app starts with). Filled-in ones made in Play Console stay.
+  const held = (await call(`${API}/edits/${edit}/listings`, { headers: auth }, 'List listings')).listings ?? [];
+  for (const l of held) {
+    if (langs.includes(l.language) || l.shortDescription || l.fullDescription) continue;
+    await call(`${API}/edits/${edit}/listings/${l.language}`, { method: 'DELETE', headers: auth }, `Remove ${l.language}`);
+    console.log(`Empty listing removed: ${l.language}`);
   }
 });
 console.log('Store listing committed to Google Play.');
