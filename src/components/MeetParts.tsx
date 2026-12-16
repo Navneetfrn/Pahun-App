@@ -5,7 +5,7 @@
  * city, and can share the cost of bringing an artisan through a paid pass.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { IMG, type ImgKey } from '@/data/images';
 import { isOn, melaDates, melaPhotoKey, type Mela } from '@/data/melas';
 import { craftById } from '@/data/crafts';
@@ -30,19 +30,35 @@ export function MelaCard({ m }: { m: Mela }) {
   const flip = useApp((s) => s.flip);
   const known = !!m.startsOn && melaDates(m).indexOf('Usually') !== 0;
   return (
-    <Card row onPress={() => openStallMap(m.name)}>
-      <Thumb src={melaImg(m)} />
-      <Col gap="xxs" style={st.grow}>
-        <T v="headline" numberOfLines={2}>{m.name}</T>
-        <T v="subhead" tone="mute" numberOfLines={1}>{m.place} · {melaDates(m)}</T>
-        <Row gap="xs" wrap>
-          {isOn(m) && <Pill text="On now" kind="solid" />}
-          {known && !m.confirmed && !isOn(m) && <Pill text="Expected" kind="tint" />}
-          {m.pahunArtisans > 0 && <T v="footnote" tone="red">{m.pahunArtisans} Pahun artisans</T>}
-        </Row>
-      </Col>
-      <IconButton name="bell" label={known ? 'Remind me' : 'Tell me the dates'} color={reminders[m.id] ? colors.red : colors.ink}
-        onPress={() => toast(flip('reminders', m.id) ? (known ? 'Reminder set' : 'We’ll tell you when dates are out') : 'Reminder removed')} />
+    <Card row>
+      {/* The card opens the stall map; the bell beside it is its own button, not inside it. */}
+      <Pressable accessibilityRole="button" onPress={() => openStallMap(m.name)} style={st.melaMain}>
+        <Thumb src={melaImg(m)} />
+        <Col gap="xxs" style={st.grow}>
+          <T v="headline" numberOfLines={2}>
+            {m.name}
+          </T>
+          <T v="subhead" tone="mute" numberOfLines={1}>
+            {m.place} · {melaDates(m)}
+          </T>
+          <Row gap="xs" wrap>
+            {isOn(m) && <Pill text="On now" kind="solid" />}
+            {known && !m.confirmed && !isOn(m) && <Pill text="Expected" kind="tint" />}
+            {m.pahunArtisans > 0 && (
+              <T v="footnote" tone="red">
+                {m.pahunArtisans} Pahun artisans
+              </T>
+            )}
+          </Row>
+        </Col>
+      </Pressable>
+      <IconButton
+        name="bell"
+        label={known ? 'Remind me' : 'Tell me the dates'}
+        selected={!!reminders[m.id]}
+        color={reminders[m.id] ? colors.red : colors.ink}
+        onPress={() => toast(flip('reminders', m.id) ? (known ? 'Reminder set' : 'We’ll tell you when dates are out') : 'Reminder removed')}
+      />
     </Card>
   );
 }
@@ -69,39 +85,87 @@ export function MeetCard({ m, onChange }: { m: CityMeet; onChange: (m: CityMeet)
     <Card>
       <Col gap="xxs">
         <T v="headline">{m.title}</T>
-        <T v="subhead" tone="mute">{when(m.starts_at)}{m.venue ? ` · ${m.venue}` : ''}</T>
-        <T v="footnote" tone="mute">By {m.mine ? 'you' : m.host_name || 'a patron'}{m.artisan_name ? ` · with ${m.artisan_name}` : ''}</T>
+        <T v="subhead" tone="mute">
+          {when(m.starts_at)}
+          {m.venue ? ` · ${m.venue}` : ''}
+        </T>
+        <T v="footnote" tone="mute">
+          By {m.mine ? 'you' : m.host_name || 'a patron'}
+          {m.artisan_name ? ` · with ${m.artisan_name}` : ''}
+        </T>
       </Col>
       <Row gap="sm">
         <Pill text={m.pass_inr ? `${inr(m.pass_inr)} pass` : 'Free'} kind="tint" />
-        <T v="subhead" tone="mute" style={st.grow}>{m.going} going · {Math.max(m.seats - m.going, 0)} seats left</T>
+        <T v="subhead" tone="mute" style={st.grow}>
+          {m.going} going · {Math.max(m.seats - m.going, 0)} seats left
+        </T>
       </Row>
       {!m.mine && (
-        <Button kind={m.imGoing ? 'soft' : 'primary'} icon={m.imGoing ? 'check' : undefined} disabled={busy || full}
-          title={full ? 'Full' : m.imGoing ? 'Going' : m.pass_inr ? `RSVP · ${inr(m.pass_inr)}` : 'RSVP · free'} onPress={rsvp} />
+        <Button
+          kind={m.imGoing ? 'soft' : 'primary'}
+          icon={m.imGoing ? 'check' : undefined}
+          disabled={busy || full}
+          title={full ? 'Full' : m.imGoing ? 'Going' : m.pass_inr ? `RSVP · ${inr(m.pass_inr)}` : 'RSVP · free'}
+          onPress={rsvp}
+        />
       )}
     </Card>
   );
 }
 
 /** Popular cities to start from; anyone can type their own. */
-export const MEET_CITIES = ['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Hyderabad', 'Chennai', 'Kolkata', 'Jaipur', 'Ahmedabad', 'Lucknow', 'Chandigarh', 'Kochi', 'Indore', 'Bhopal', 'Patna', 'Guwahati', 'Bhubaneswar', 'Goa', 'Gurugram', 'Noida'];
+export const MEET_CITIES = [
+  'Mumbai',
+  'Delhi',
+  'Bengaluru',
+  'Pune',
+  'Hyderabad',
+  'Chennai',
+  'Kolkata',
+  'Jaipur',
+  'Ahmedabad',
+  'Lucknow',
+  'Chandigarh',
+  'Kochi',
+  'Indore',
+  'Bhopal',
+  'Patna',
+  'Guwahati',
+  'Bhubaneswar',
+  'Goa',
+  'Gurugram',
+  'Noida',
+];
 
 export function CitySearch({ city, onCity }: { city: string; onCity: (c: string) => void }) {
   const [q, setQ] = useState('');
   const needle = q.trim().toLowerCase();
   const hits = needle ? MEET_CITIES.filter((c) => c.toLowerCase().startsWith(needle)) : MEET_CITIES.slice(0, 6);
   const typed = q.trim().replace(/\b\w/g, (x) => x.toUpperCase());
-  const pick = (c: string) => { onCity(c); setQ(''); };
+  const pick = (c: string) => {
+    onCity(c);
+    setQ('');
+  };
   return (
     <Col gap="sm">
       <Row gap="sm" style={st.search}>
         <Icon name="search" size={size.iconSm} color={colors.mute} />
-        <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => typed && pick(typed)} returnKeyType="search" placeholder="Search your city" placeholderTextColor={colors.mute}
-          maxFontSizeMultiplier={maxFontScale} style={st.searchInput} accessibilityLabel="Search your city" />
+        <TextInput
+          value={q}
+          onChangeText={setQ}
+          onSubmitEditing={() => typed && pick(typed)}
+          returnKeyType="search"
+          placeholder="Search your city"
+          placeholderTextColor={colors.mute}
+          maxFontSizeMultiplier={maxFontScale}
+          style={st.searchInput}
+          accessibilityLabel="Search your city"
+        />
       </Row>
       <Row wrap gap="sm">
-        {hits.map((c) => <Chip key={c} text={c} on={c === city} onPress={() => pick(c)} />)}
+        {hits.map((c) => (
+          <Chip key={c} text={c} on={c === city} onPress={() => pick(c)} />
+        ))}
         {!!typed && !MEET_CITIES.some((c) => c.toLowerCase() === needle) && <Chip text={typed} onPress={() => pick(typed)} />}
       </Row>
     </Col>
@@ -109,7 +173,8 @@ export function CitySearch({ city, onCity }: { city: string; onCity: (c: string)
 }
 
 /* ---------- artisan picker (search by name or craft) ---------- */
-const sampleArtisans = (): ArtisanPick[] => Object.values(ARTISANS).map((a) => ({ id: a.id, name: a.name, craft: craftById(a.craft)?.name ?? a.craft, state: a.state }));
+const sampleArtisans = (): ArtisanPick[] =>
+  Object.values(ARTISANS).map((a) => ({ id: a.id, name: a.name, craft: craftById(a.craft)?.name ?? a.craft, state: a.state }));
 
 function ArtisanPicker({ value, onPick }: { value?: ArtisanPick; onPick: (a?: ArtisanPick) => void }) {
   const [all, setAll] = useState<ArtisanPick[] | null>(config.demoMode ? sampleArtisans() : null);
@@ -117,21 +182,52 @@ function ArtisanPicker({ value, onPick }: { value?: ArtisanPick; onPick: (a?: Ar
   const [failed, setFailed] = useState<unknown>(null);
   const [tries, setTries] = useState(0);
   useEffect(() => {
-    if (!config.demoMode) listArtisans().then(setAll).catch((e) => setFailed(e ?? 'error'));
+    if (!config.demoMode)
+      listArtisans()
+        .then(setAll)
+        .catch((e) => setFailed(e ?? 'error'));
   }, [tries]);
   const hits = useMemo(() => {
     const n = q.trim().toLowerCase();
     return (all ?? []).filter((a) => !n || `${a.name} ${a.craft} ${a.state}`.toLowerCase().includes(n)).slice(0, 5);
   }, [all, q]);
   if (value) {
-    return <ListRow icon="user" title={value.name} sub={[value.craft, value.state].filter(Boolean).join(' · ')} last right={<IconButton name="x" label="Change artisan" onPress={() => onPick(undefined)} />} />;
+    return (
+      <ListRow
+        icon="user"
+        title={value.name}
+        sub={[value.craft, value.state].filter(Boolean).join(' · ')}
+        last
+        right={<IconButton name="x" label="Change artisan" onPress={() => onPick(undefined)} />}
+      />
+    );
   }
   return (
     <Col gap="xs">
       <Field label="Artisan" value={q} onChangeText={setQ} placeholder="Name or craft, like Madhubani" />
-      {failed ? <LoadError error={failed} onRetry={() => { setFailed(null); setTries((n) => n + 1); }} /> : all === null ? <ActivityIndicator color={colors.red} /> : hits.map((a, i) => (
-        <ListRow key={a.id} icon="user" title={a.name} sub={[a.craft, a.state].filter(Boolean).join(' · ')} last={i === hits.length - 1} onPress={() => onPick(a)} chevron />
-      ))}
+      {failed ? (
+        <LoadError
+          error={failed}
+          onRetry={() => {
+            setFailed(null);
+            setTries((n) => n + 1);
+          }}
+        />
+      ) : all === null ? (
+        <ActivityIndicator color={colors.red} />
+      ) : (
+        hits.map((a, i) => (
+          <ListRow
+            key={a.id}
+            icon="user"
+            title={a.name}
+            sub={[a.craft, a.state].filter(Boolean).join(' · ')}
+            last={i === hits.length - 1}
+            onPress={() => onPick(a)}
+            chevron
+          />
+        ))
+      )}
     </Col>
   );
 }
@@ -148,7 +244,11 @@ function weekendDays() {
   }
   return out;
 }
-const TIMES: [string, number][] = [['11 am', 11], ['4 pm', 16], ['6 pm', 18]];
+const TIMES: [string, number][] = [
+  ['11 am', 11],
+  ['4 pm', 16],
+  ['6 pm', 18],
+];
 
 function OrganiseMeet({ city, onDone }: { city: string; onDone: (m: CityMeet) => void }) {
   const days = useMemo(() => weekendDays(), []);
@@ -174,8 +274,31 @@ function OrganiseMeet({ city, onDone }: { city: string; onDone: (m: CityMeet) =>
     setBusy(true);
     try {
       const m: CityMeet = config.demoMode
-        ? { id: `local-${at.getTime()}-${title.trim().length}`, host_name: 'You', city, title: title.trim(), venue: venue.trim(), starts_at: at.toISOString(), pass_inr: passInr, seats: n, artisan_name: artisan?.name ?? '', about: '', going: 1, mine: true, imGoing: true }
-        : await organiseMeet({ city, title: title.trim(), venue: venue.trim(), startsAt: at.toISOString(), passInr, seats: n, about: '', artisanId: artisan?.id });
+        ? {
+            id: `local-${at.getTime()}-${title.trim().length}`,
+            host_name: 'You',
+            city,
+            title: title.trim(),
+            venue: venue.trim(),
+            starts_at: at.toISOString(),
+            pass_inr: passInr,
+            seats: n,
+            artisan_name: artisan?.name ?? '',
+            about: '',
+            going: 1,
+            mine: true,
+            imGoing: true,
+          }
+        : await organiseMeet({
+            city,
+            title: title.trim(),
+            venue: venue.trim(),
+            startsAt: at.toISOString(),
+            passInr,
+            seats: n,
+            about: '',
+            artisanId: artisan?.id,
+          });
       closeSheet();
       onDone(m);
       toast(`Meet created. Patrons in ${city} are being told.`);
@@ -188,24 +311,51 @@ function OrganiseMeet({ city, onDone }: { city: string; onDone: (m: CityMeet) =>
 
   return (
     <>
-      <Heading text={`Organize a meet in ${city}`} info="Pick a day, a place and whether the pass is free or shared. Every patron in your city gets a notification and can RSVP. People going are reminded the day before." />
+      <Heading
+        text={`Organize a meet in ${city}`}
+        info="Pick a day, a place and whether the pass is free or shared. Every patron in your city gets a notification and can RSVP. People going are reminded the day before."
+      />
       <Field label="Name of the meet" value={title} onChangeText={setTitle} placeholder="Madhubani evening" maxLength={60} />
       <Heading text="Day" v="headline" />
       <Row wrap gap="sm">
-        {days.map((d, i) => <Chip key={d.toISOString()} text={fmtWeekday(d)} on={i === day} onPress={() => setDay(i)} />)}
+        {days.map((d, i) => (
+          <Chip key={d.toISOString()} text={fmtWeekday(d)} on={i === day} onPress={() => setDay(i)} />
+        ))}
       </Row>
-      <Row wrap gap="sm">{TIMES.map(([l], i) => <Chip key={l} text={l} on={i === time} onPress={() => setTime(i)} />)}</Row>
+      <Row wrap gap="sm">
+        {TIMES.map(([l], i) => (
+          <Chip key={l} text={l} on={i === time} onPress={() => setTime(i)} />
+        ))}
+      </Row>
       <Field label="Place" value={venue} onChangeText={setVenue} placeholder="A café, park or someone’s home" maxLength={120} />
-      <Heading text="Pass" v="headline" info="Free, or a shared pass when the group covers a cost together. For example, bringing an artisan for ₹20,000 shared by 20 patrons is ₹1,000 each." />
+      <Heading
+        text="Pass"
+        v="headline"
+        info="Free, or a shared pass when the group covers a cost together. For example, bringing an artisan for ₹20,000 shared by 20 patrons is ₹1,000 each."
+      />
       <Segmented items={['Free', 'Shared cost']} value={paid} onChange={setPaid} />
       <Row gap="sm">
-        {paid ? <View style={st.grow}><Field label="Each pass (₹)" value={pass} onChangeText={(t) => setPass(t.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" /></View> : null}
-        <View style={st.grow}><Field label="Seats" value={seats} onChangeText={(t) => setSeats(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" /></View>
+        {paid ? (
+          <View style={st.grow}>
+            <Field label="Each pass (₹)" value={pass} onChangeText={(t) => setPass(t.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" />
+          </View>
+        ) : null}
+        <View style={st.grow}>
+          <Field label="Seats" value={seats} onChangeText={(t) => setSeats(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" />
+        </View>
       </Row>
-      {paid ? <T v="footnote" tone="mute">{n} passes × {inr(passInr)} = {inr(n * passInr)} for the group</T> : null}
+      {paid ? (
+        <T v="footnote" tone="mute">
+          {n} passes × {inr(passInr)} = {inr(n * passInr)} for the group
+        </T>
+      ) : null}
       <Heading text="Bring an artisan (optional)" v="headline" />
       <ArtisanPicker value={artisan} onPick={setArtisan} />
-      {!!err && <T v="subhead" tone="red" accessibilityLiveRegion="polite">{err}</T>}
+      {!!err && (
+        <T v="subhead" tone="red" accessibilityLiveRegion="polite">
+          {err}
+        </T>
+      )}
       <Button title={busy ? 'Creating…' : 'Create and invite patrons'} disabled={busy} onPress={save} />
     </>
   );
@@ -238,13 +388,20 @@ function InviteArtisan({ city: city0 }: { city: string }) {
   };
   return (
     <>
-      <Heading text="Invite an artisan" info="Invite a named artisan to your city. Say which costs your group will cover. Pahun talks to the artisan, books the travel and organises the meet with you." />
+      <Heading
+        text="Invite an artisan"
+        info="Invite a named artisan to your city. Say which costs your group will cover. Pahun talks to the artisan, books the travel and organises the meet with you."
+      />
       <ArtisanPicker value={artisan} onPick={setArtisan} />
       <Field label="To city" value={city} onChangeText={setCity} maxLength={40} />
       <ListRow icon="truck" title="We cover travel" right={<Toggle label="We cover travel" value={travel} onChange={setTravel} />} />
       <ListRow icon="home" title="We cover the stay" last right={<Toggle label="We cover the stay" value={stay} onChange={setStay} />} />
       <Field label="Note (optional)" value={note} onChangeText={setNote} placeholder="About 20 of us will chip in" maxLength={500} multiline />
-      {!!err && <T v="subhead" tone="red" accessibilityLiveRegion="polite">{err}</T>}
+      {!!err && (
+        <T v="subhead" tone="red" accessibilityLiveRegion="polite">
+          {err}
+        </T>
+      )}
       <Button title={busy ? 'Sending…' : 'Send invite'} disabled={busy} onPress={send} />
     </>
   );
@@ -253,23 +410,93 @@ export const openInviteArtisan = (city: string) => openSheet(<InviteArtisan city
 
 /** Sample meets for the demo build. */
 export function sampleMeets(city: string): CityMeet[] {
-  const d = (days: number, h: number) => { const x = new Date(); x.setDate(x.getDate() + days); x.setHours(h, 0, 0, 0); return x.toISOString(); };
+  const d = (days: number, h: number) => {
+    const x = new Date();
+    x.setDate(x.getDate() + days);
+    x.setHours(h, 0, 0, 0);
+    return x.toISOString();
+  };
   const all: Record<string, CityMeet[]> = {
     Bengaluru: [
-      { id: 's-blr1', host_name: 'Rohit Verma', city, title: 'Weavers and patrons brunch', venue: 'Cubbon Park bandstand', starts_at: d(6, 11), pass_inr: 0, seats: 40, artisan_name: '', about: '', going: 32, mine: false, imGoing: false },
-      { id: 's-blr2', host_name: 'Maya Sharma', city, title: 'Pattachitra evening', venue: 'Karnataka Chitrakala Parishath', starts_at: d(13, 18), pass_inr: 1000, seats: 20, artisan_name: 'Rameshwar Lal', about: '', going: 14, mine: false, imGoing: false },
+      {
+        id: 's-blr1',
+        host_name: 'Rohit Verma',
+        city,
+        title: 'Weavers and patrons brunch',
+        venue: 'Cubbon Park bandstand',
+        starts_at: d(6, 11),
+        pass_inr: 0,
+        seats: 40,
+        artisan_name: '',
+        about: '',
+        going: 32,
+        mine: false,
+        imGoing: false,
+      },
+      {
+        id: 's-blr2',
+        host_name: 'Maya Sharma',
+        city,
+        title: 'Pattachitra evening',
+        venue: 'Karnataka Chitrakala Parishath',
+        starts_at: d(13, 18),
+        pass_inr: 1000,
+        seats: 20,
+        artisan_name: 'Rameshwar Lal',
+        about: '',
+        going: 14,
+        mine: false,
+        imGoing: false,
+      },
     ],
-    Mumbai: [{ id: 's-bom1', host_name: 'Karan Nair', city, title: 'Blue pottery chai meet', venue: 'Artisans Centre, Kala Ghoda', starts_at: d(7, 16), pass_inr: 0, seats: 30, artisan_name: '', about: '', going: 21, mine: false, imGoing: false }],
-    Delhi: [{ id: 's-del1', host_name: 'Dr. Priya Sen', city, title: 'Madhubani with Ananya', venue: 'Dilli Haat, INA', starts_at: d(9, 16), pass_inr: 800, seats: 50, artisan_name: 'Ananya Devi', about: '', going: 48, mine: false, imGoing: false }],
+    Mumbai: [
+      {
+        id: 's-bom1',
+        host_name: 'Karan Nair',
+        city,
+        title: 'Blue pottery chai meet',
+        venue: 'Artisans Centre, Kala Ghoda',
+        starts_at: d(7, 16),
+        pass_inr: 0,
+        seats: 30,
+        artisan_name: '',
+        about: '',
+        going: 21,
+        mine: false,
+        imGoing: false,
+      },
+    ],
+    Delhi: [
+      {
+        id: 's-del1',
+        host_name: 'Dr. Priya Sen',
+        city,
+        title: 'Madhubani with Ananya',
+        venue: 'Dilli Haat, INA',
+        starts_at: d(9, 16),
+        pass_inr: 800,
+        seats: 50,
+        artisan_name: 'Ananya Devi',
+        about: '',
+        going: 48,
+        mine: false,
+        imGoing: false,
+      },
+    ],
   };
   return all[city] ?? [];
 }
 
 export function MeetsLoading() {
-  return <Card center><ActivityIndicator color={colors.red} /></Card>;
+  return (
+    <Card center>
+      <ActivityIndicator color={colors.red} />
+    </Card>
+  );
 }
 
 const st = StyleSheet.create({
+  melaMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
   grow: { flex: 1 },
   search: { minHeight: size.input, paddingHorizontal: space.md, borderWidth: border.hairline, borderColor: colors.line, borderRadius: radius.md },
   searchInput: { ...type.body, flex: 1, minHeight: size.input },

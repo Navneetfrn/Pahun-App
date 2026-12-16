@@ -50,6 +50,8 @@ type AppState = {
   moreSocials: string[];
   /** Artisan: their own page or @handle on each platform (Profile > Social accounts), so the link opens. */
   socialLinks: Record<string, string>;
+  /** How many times Learn has been opened: each visit starts the videos one further along. */
+  learnVisits: number;
   /** Patron: the platforms shown as share buttons (Profile > My sharing platforms), in order. */
   sharePlatforms: string[];
   follows: Record<string, boolean>;
@@ -127,6 +129,7 @@ export const useApp = create<AppState>()(
       toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true },
       moreSocials: [],
       socialLinks: {},
+      learnVisits: 0,
       sharePlatforms: ['whatsapp', 'instagram'],
       follows: (demo ? { ananya: true, rameshwar: true } : {}) as Record<string, boolean>,
       afterSignIn: null,

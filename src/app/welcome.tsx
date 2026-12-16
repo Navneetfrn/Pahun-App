@@ -247,7 +247,7 @@ export default function Welcome() {
           {ROLES.map(([k, img, title, desc]) => (
             <View key={k} style={st.grow}>
               <Card center selected={role === k} onPress={() => setRole(k)}>
-                <Image source={IMG[img]} style={st.roleImg} contentFit="contain" />
+                <Image source={IMG[img]} accessibilityLabel="" style={st.roleImg} contentFit="contain" />
                 <T v="headline" center>{title}</T>
                 <T v="footnote" tone="mute" center>{desc}</T>
               </Card>

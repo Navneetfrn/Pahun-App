@@ -59,7 +59,7 @@ export default function Help() {
               <T v="subhead">{t('helpSafeB')}</T>
             </View>
           </Row>
-          <T v="subhead" tone="red" accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync('https://pahun.in/safety')}>
+          <T v="subhead" tone="red" accessibilityRole="link" style={st.link} onPress={() => WebBrowser.openBrowserAsync('https://pahun.in/safety')}>
             {t('helpSafeMore')}
           </T>
         </Card>
@@ -108,6 +108,7 @@ export default function Help() {
 }
 
 const st = StyleSheet.create({
+  link: { minHeight: size.touch, paddingVertical: space.sm },
   grow: { flex: 1, gap: space.xs },
   box: {
     ...type.body,

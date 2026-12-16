@@ -88,7 +88,7 @@ export const type = {
 export type TypeName = keyof typeof type;
 
 /** Larger-text support: allow scaling up to 1.6× before layouts would break. */
-export const maxFontScale = 1.6;
+export const maxFontScale = 2; // text follows the phone's text size up to 200%
 
 /* ---------- spacing (4-pt grid) ---------- */
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
@@ -99,8 +99,8 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
 /* ---------- component sizes ---------- */
 export const size = {
   touch: 48, // minimum tap target (Material 48 dp ≥ Apple 44 pt)
-  button: 52, // primary button height
-  buttonSmall: 44, // compact button (still meets Apple's 44 pt)
+  button: 56, // primary button height (56 dp for main actions)
+  buttonSmall: 48, // compact button (48 dp, the minimum for any control)
   input: 52,
   iconSm: 18,
   icon: 24,

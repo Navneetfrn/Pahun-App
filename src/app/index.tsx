@@ -36,7 +36,7 @@ export default function Splash() {
   if (still) {
     return (
       <View style={[st.root, st.center]} accessibilityLabel="Pahun">
-        <Image source={IMG.logo} style={st.logo} contentFit="contain" />
+        <Image source={IMG.logo} accessibilityLabel="Pahun" style={st.logo} contentFit="contain" />
       </View>
     );
   }

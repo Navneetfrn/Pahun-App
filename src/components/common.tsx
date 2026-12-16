@@ -16,7 +16,7 @@ export function CartButton() {
 
 /** The bell in headers. Opens the full Notifications page. */
 export function NotifButton({ badge }: { badge?: number }) {
-  return <IconButton name="bell" label="Notifications" badge={badge} onPress={() => router.push('/me/notifications')} />;
+  return <IconButton name="bell" label={badge ? `Notifications, ${badge} new` : 'Notifications'} badge={badge} onPress={() => router.push('/me/notifications')} />;
 }
 
 export const statusKind = (sc: Craft['sc']) => (sc === 'g' ? 'outline' : sc === 'm' ? 'panel' : 'tint') as 'outline' | 'panel' | 'tint';

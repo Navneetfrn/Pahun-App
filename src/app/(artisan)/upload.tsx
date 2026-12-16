@@ -79,7 +79,7 @@ export default function Upload() {
         <UploadProgress steps={[media.length > 0, !!title.trim(), !!story.trim(), pr > 0]} saved={!!(title || story || price)} />
         <View style={st.drop}>
           <Row wrap gap="sm" style={st.center}>
-            {(media.length ? media.map((a) => ({ uri: a.uri })) : [IMG.upload_thumb]).map((src, i) => <Image key={i} source={src} style={st.thumb} contentFit="cover" />)}
+            {(media.length ? media.map((a) => ({ uri: a.uri })) : [IMG.upload_thumb]).map((src, i) => <Image key={i} source={src} accessibilityLabel={`Photo ${i + 1}`} style={st.thumb} contentFit="cover" />)}
           </Row>
           <Row gap="sm">
             <Button small kind="outline" icon="plus" title="Photos" onPress={() => pick(false)} />
