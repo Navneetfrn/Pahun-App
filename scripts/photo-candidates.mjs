@@ -10,8 +10,9 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'content', 'crafts');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'content', 'crafts');
 const outPath = path.join(root, 'photo-candidates.json');
 const UA = 'PahunContentBot/1.0 (craft catalogue; contact via pahun.in)';
 const OK = /^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]?\d)/i;
