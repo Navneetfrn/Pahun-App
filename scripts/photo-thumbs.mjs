@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Downloads photos listed in content/crafts/photo-candidates*.json from Wikimedia, for review or for use.
- *   node scripts/photo-thumbs.mjs review          -> 330 px copies of every candidate, into review-thumbs/
+ *   node scripts/photo-thumbs.mjs review [list]   -> ~330 px copies of every candidate (default list:
+ *                                                   content/crafts/photo-candidates.json), into review-thumbs/
  *   node scripts/photo-thumbs.mjs final <file>    -> 960 px copies of the picked photos, into review-final/
  *        <file> is a JSON list of { id, url } (the picked candidate's "url").
  * Files are named by a hash of the URL, so a re-run skips what is already there.
- * Only Wikimedia files are fetched: other sources can be reached from the cloud.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -41,14 +41,16 @@ const [mode, list] = process.argv.slice(2);
 if (mode === 'review') {
   const out = path.join(repo, 'review-thumbs');
   await fs.mkdir(out, { recursive: true });
-  const data = JSON.parse(await fs.readFile(path.join(repo, 'content/crafts/photo-candidates.json'), 'utf8'));
-  const urls = Object.values(data).flatMap((v) => v.cands.slice(0, 6).map((c) => c.url)).filter((u) => u?.includes('upload.wikimedia.org'));
+  const data = JSON.parse(await fs.readFile(path.join(repo, list ?? 'content/crafts/photo-candidates.json'), 'utf8'));
+  const urls = Object.values(data).flatMap((v) => v.cands.slice(0, 6).map((c) => c.url)).filter(Boolean);
   let n = 0;
   for (const url of urls) {
-    const t = sized(url, 330);
+    // Wikimedia: a 330 px thumbnail. Flickr: its 320 px size (_n). Others: the file as listed.
+    const t = url.includes('upload.wikimedia.org') ? sized(url, 330)
+      : url.includes('staticflickr.com') ? url.replace(/_[a-z]\.jpg$/, '_n.jpg').replace(/(\/\d+_[0-9a-f]+)\.jpg$/, '$1_n.jpg') : url;
     // Small originals have no 330px thumbnail: fall back to the original file.
-    let res = await save(t, path.join(out, hash(url) + '.jpg'));
-    if (res === '404') res = await save(url.split('?')[0], path.join(out, hash(url) + '.jpg'));
+    let res = await save(t ?? url, path.join(out, hash(url) + '.jpg'));
+    if (res === '404' && t !== url) res = await save(url.split('?')[0], path.join(out, hash(url) + '.jpg'));
     console.log(`${++n}/${urls.length} ${res}`);
   }
 } else if (mode === 'final') {
