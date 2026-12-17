@@ -6,7 +6,7 @@ import { INFO } from '@/data/copy';
 import { MAP_CREDIT } from '@/data/indiaMap';
 import { MELA_PHOTO_CREDITS } from '@/data/melas';
 import { IMG } from '@/data/images';
-import { LANGS } from '@/i18n';
+import { LANGS, translate, type LangKey } from '@/i18n';
 import { deleteAccount, loadMyProfile, signOutRemote } from '@/services/auth';
 import { config } from '@/services/config';
 import { confirmAction } from '@/lib/confirm';
@@ -57,19 +57,29 @@ export function LangChip() {
 }
 
 
-async function signOutNow() {
-  await signOutRemote();
+async function signOutNow(everywhere = false) {
+  await signOutRemote(everywhere);
   useApp.getState().signOut();
   router.replace('/welcome');
 }
 
+/** Artisans read these in their own language; patrons in English (board 355). */
+function tr(k: LangKey) {
+  const st = useApp.getState();
+  return translate(st.role === 'artisan' ? st.artisanLang : 'en', k);
+}
+
 /** Asks first: signing out by mistake means waiting for a new code to get back in. */
 export function signOutAndLeave() {
-  confirmAction('Log out?', 'You will need a new code to sign in again.', 'Log out', () => { signOutNow().catch(() => null); });
+  confirmAction(tr('logout_q'), tr('logout_b'), tr('logout'), () => { signOutNow().catch(() => null); });
+}
+/** Ends the session on every device, for a lost phone or a shared computer. */
+export function signOutEverywhere() {
+  confirmAction(tr('logout_all') + '?', tr('logout_all_b'), tr('logout_all'), () => { signOutNow(true).catch(() => null); });
 }
 /** Both stores require that users can delete their account from inside the app. */
 export function confirmDeleteAccount() {
-  confirmAction('Delete your account?', 'Your profile and saved details are removed. Open orders finish first.', 'Delete', async () => {
+  confirmAction(tr('del_q'), tr('del_b'), tr('del_acct'), async () => {
     try { await deleteAccount(); useApp.getState().signOut(); router.replace('/welcome'); toast('Your account is deleted'); }
     catch (e) { toast((e as Error).message); }
   });

@@ -9,7 +9,7 @@ import { CLASSES, type OfflineClass } from '@/data/classes';
 import { config } from '@/services/config';
 
 export type Role = 'patron' | 'artisan';
-export type ToggleKey = 'ig' | 'wa' | 'x' | 'fb' | 'notif' | 'impact' | 'wall' | 'fsee' | 'clean' | 'lock';
+export type ToggleKey = 'ig' | 'wa' | 'x' | 'fb' | 'notif' | 'impact' | 'wall' | 'fsee' | 'clean' | 'lock' | 'errs';
 
 /** Patron-side order lifecycle, matching Razorpay Route escrow + Shiprocket tracking. */
 export const ORDER_STEPS = [
@@ -128,7 +128,7 @@ export const useApp = create<AppState>()(
       photoUrl: '',
       artisanLang: 'en',
       currency: 'USD',
-      toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true, lock: true },
+      toggles: { ig: true, wa: true, x: true, fb: false, notif: true, impact: true, wall: true, fsee: true, clean: true, lock: true, errs: true },
       moreSocials: [],
       socialLinks: {},
       learnVisits: 0,
@@ -178,8 +178,8 @@ export const useApp = create<AppState>()(
       },
       setLang: (artisanLang) => set({ artisanLang }),
       setCurrency: (currency) => set({ currency }),
-      // 'lock' was added later: older saved settings don't have it, and it counts as on.
-      toggle: (k) => set((s) => ({ toggles: { ...s.toggles, [k]: !(s.toggles[k] ?? k === 'lock') } })),
+      // 'lock' and 'errs' were added later: older saved settings don't have them, and they count as on.
+      toggle: (k) => set((s) => ({ toggles: { ...s.toggles, [k]: !(s.toggles[k] ?? (k === 'lock' || k === 'errs')) } })),
       toggleFollow: (id) => set((s) => ({ follows: { ...s.follows, [id]: !s.follows[id] } })),
       setAfterSignIn: (afterSignIn) => set({ afterSignIn }),
       unlock: (lessonId) => set((s) => ({ unlocked: { ...s.unlocked, [lessonId]: true } })),

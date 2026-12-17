@@ -20,12 +20,14 @@ import { translate } from '@/i18n';
 import { loadMyProfile, markActive, signingOutOnPurpose } from '@/services/auth';
 import { config } from '@/services/config';
 import { supabase } from '@/services/supabase';
-import { installErrorReporting } from '@/services/errors';
+import { installErrorReporting, setErrorReporting } from '@/services/errors';
 import { useApp } from '@/store/app';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 installErrorReporting();
+// Preferences > Send crash reports (off stops every report from this phone).
+useApp.subscribe((s) => setErrorReporting(s.toggles.errs !== false));
 SplashScreen.setOptions({ duration: 250, fade: true });
 
 export default function RootLayout() {
