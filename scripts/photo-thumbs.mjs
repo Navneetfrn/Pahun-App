@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const UA = 'CraftCatalogueBot/1.0';
+const UA = 'PahunContentBot/1.0 (craft catalogue; https://pahun.in)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hash = (s) => createHash('md5').update(s).digest('hex');
 

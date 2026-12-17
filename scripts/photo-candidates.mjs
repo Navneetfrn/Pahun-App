@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'content', 'crafts');
 const outPath = path.join(root, 'photo-candidates.json');
-const UA = 'PahunContentBot/1.0 (craft catalogue; contact via pahun.in)';
+const UA = 'PahunContentBot/1.0 (craft catalogue; https://pahun.in)';
 const OK = /^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]?\d)/i;
 const II = 'prop=imageinfo&iiprop=url|extmetadata|mime|size&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|ImageDescription';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

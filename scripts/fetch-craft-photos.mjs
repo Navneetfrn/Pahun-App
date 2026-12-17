@@ -15,7 +15,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'content', 'crafts');
-const UA = 'PahunContentBot/1.0 (craft catalogue; contact via pahun.in)';
+const UA = 'PahunContentBot/1.0 (craft catalogue; https://pahun.in)';
 const OK = /^(public domain|pd|cc0|cc[ -]by(-sa)?[ -]?\d)/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

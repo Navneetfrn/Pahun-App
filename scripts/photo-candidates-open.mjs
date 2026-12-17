@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'content', 'crafts');
 const outPath = path.join(root, 'photo-candidates-open.json');
-const UA = 'CraftCatalogueBot/1.0';
+const UA = 'PahunContentBot/1.0 (craft catalogue; https://pahun.in)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Throttled extends Error {}
