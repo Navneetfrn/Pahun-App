@@ -226,7 +226,9 @@ export default function Welcome() {
         openSheet(<OtpSheet email={e} role={role} />);
         return;
       }
-      const digits = phone.replace(/\D/g, '');
+      // A pasted "+91 98765 43210" or "098765 43210" still counts: keep the last 10 digits.
+      let digits = phone.replace(/\D/g, '');
+      if ((digits.length === 12 && digits.startsWith('91')) || (digits.length === 11 && digits.startsWith('0'))) digits = digits.slice(-10);
       if (digits.length !== 10) {
         toast('Enter a 10-digit mobile number');
         ref.current?.focus();
