@@ -17,12 +17,19 @@ const outPath = path.join(root, 'photo-candidates-open.json');
 const UA = 'CraftCatalogueBot/1.0';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+class Throttled extends Error {}
 async function js(u, gap = 1200) {
   for (let i = 0; i < 6; i++) {
     await sleep(gap);
     let r;
     try { r = await fetch(u, { headers: { 'User-Agent': UA, Accept: 'application/json' } }); } catch { await sleep(5000); continue; }
-    if (r.status === 429 || r.status >= 500) { await sleep(15000 * (i + 1)); continue; }
+    if (r.status === 429) {
+      // Openverse allows only so many anonymous requests a day: stop asking it for this run.
+      const wait = Number((await r.text()).match(/available in (\d+) seconds/)?.[1] ?? 0);
+      if (wait > 120) throw new Throttled(`throttled for ${wait}s`);
+      await sleep(Math.max(wait * 1000, 15000 * (i + 1))); continue;
+    }
+    if (r.status >= 500) { await sleep(15000 * (i + 1)); continue; }
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`${r.status} ${u}`);
     return r.json();
@@ -42,7 +49,7 @@ async function openverse(q) {
 }
 
 async function met(q) {
-  const s = await js(`https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&q=${encodeURIComponent(q)}`, 300);
+  const s = await js(`https://collectionapi.metmuseum.org/public/collection/v1.1/search?hasImages=true&limit=8&q=${encodeURIComponent(q)}`, 300);
   const out = [];
   for (const id of (s?.objectIDs ?? []).slice(0, 8)) {
     const o = await js(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`, 300);
@@ -73,16 +80,19 @@ const todo = index.filter((c) => !c.img && !c.photo);
 let done = {};
 try { done = JSON.parse(await fs.readFile(outPath, 'utf8')); } catch {}
 let n = 0;
+const off = new Set(); // sources that refused us for the rest of this run
 for (const c of todo) {
   n++;
-  if (done[c.id]) continue;
+  if (done[c.id]?.searched?.length === 3) continue;
   const q = clean(c.name, c.state);
-  const cands = [];
+  const entry = done[c.id] ?? { name: c.name, state: c.state, cat: c.category, q, cands: [], searched: [] };
   for (const [name, fn] of [['openverse', openverse], ['met', met], ['cleveland', cleveland]]) {
-    try { cands.push(...(await fn(q))); } catch (e) { console.log(`! ${c.id} ${name}: ${e.message}`); }
+    if (entry.searched.includes(name) || off.has(name)) continue;
+    try { entry.cands.push(...(await fn(q))); entry.searched.push(name); }
+    catch (e) { console.log(`! ${c.id} ${name}: ${e.message}`); if (e instanceof Throttled || name === 'openverse') off.add(name); }
   }
-  done[c.id] = { name: c.name, state: c.state, cat: c.category, q, cands };
+  done[c.id] = entry;
   await fs.writeFile(outPath, JSON.stringify(done, null, 1));
-  console.log(`${n}/${todo.length} ${c.id}: ${cands.length}`);
+  console.log(`${n}/${todo.length} ${c.id}: ${entry.cands.length}`);
 }
 console.log('done', Object.keys(done).length);
