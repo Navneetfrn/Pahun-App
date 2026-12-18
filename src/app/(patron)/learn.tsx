@@ -11,6 +11,8 @@ import { CRAFTS } from '@/data/crafts';
 import { INFO } from '@/data/copy';
 import { recordWatch } from '@/services/titles';
 import { LEARN_VIDEOS, type LearnVideo, youtubeThumb, youtubeUrl } from '@/data/learnVideos';
+import { STORIES } from '@/data/stories';
+import { StoryCard } from '@/components/StoryParts';
 import { useApp } from '@/store/app';
 import { border, colors, maxFontScale, radius, size, space, type } from '@/theme';
 
@@ -180,6 +182,8 @@ export default function Learn() {
         ) : (
           <T v="body" tone="mute">No videos match yet. Try another craft or state.</T>
         )}
+        <Heading text="Stories" right={<LinkText onPress={() => router.push('/stories')}>See all</LinkText>} />
+        <HScroll>{STORIES.slice(0, 8).map((s) => <StoryCard key={s.id} s={s} />)}</HScroll>
         <Heading text="Artisan teachers" info={INFO.learnTeachers} />
         <Button kind={following ? 'soft' : 'outline'} icon={following ? 'check' : 'plus'} title={following ? 'Following artisan teachers' : 'Follow artisan teachers'}
           onPress={() => { set({ subscribed: !following }); toast(following ? 'Unfollowed' : 'We’ll tell you about new classes'); }} />
