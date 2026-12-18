@@ -1566,7 +1566,8 @@
    "status": "GI since 2025",
    "sc": "m",
    "tags": [],
-   "summary": "A GI-registered craft from Jammu & Kashmir."
+   "summary": "A GI-registered craft from Jammu & Kashmir.",
+   "photo": "img/kashmircrewel.jpg"
   },
   {
    "id": "kashmirnamda",
@@ -3465,7 +3466,8 @@
    "status": "GI since 2008",
    "sc": "m",
    "tags": [],
-   "summary": "A GI-registered wood & toys from Rajasthan."
+   "summary": "A GI-registered wood & toys from Rajasthan.",
+   "photo": "img/kathputlisofrajasthan.jpg"
   },
   {
    "id": "kotadoria",
@@ -4285,7 +4287,8 @@
    "status": "GI since 2025",
    "sc": "m",
    "tags": [],
-   "summary": "A GI-registered wood & toys from Uttar Pradesh."
+   "summary": "A GI-registered wood & toys from Uttar Pradesh.",
+   "photo": "img/agrastoneinlaycraft.jpg"
   },
   {
    "id": "aligarhmetalstatuecraft",
@@ -4887,7 +4890,8 @@
    "sc": "m",
    "tags": [],
    "summary": "Engraved and enamelled brass from the \"brass city\".",
-   "giNo": "161"
+   "giNo": "161",
+   "photo": "img/moradabad.jpg"
   },
   {
    "id": "naginawoodcraftofuttarpradesh",
@@ -4965,7 +4969,8 @@
    "status": "GI since 2014",
    "sc": "m",
    "tags": [],
-   "summary": "A GI-registered wood & toys from Uttar Pradesh."
+   "summary": "A GI-registered wood & toys from Uttar Pradesh.",
+   "photo": "img/saharanpurwoodcraft.jpg"
   },
   {
    "id": "sambhalbonecraft",
