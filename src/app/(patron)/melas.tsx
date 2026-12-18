@@ -9,14 +9,14 @@ import { Avatar, Body, Button, Card, Heading, Header, Hero, List, ListRow, Scree
 import { CLASSES } from '@/data/classes';
 import { INFO } from '@/data/copy';
 import { IMG } from '@/data/images';
-import { byNextMonth, isOn, isUpcoming, melaDates, MELAS_BUNDLED, type Mela } from '@/data/melas';
+import { byNextMonth, isOn, isUpcoming, melaDates, MELAS_BUNDLED, pastMelas, type Mela } from '@/data/melas';
 import { ARTISANS } from '@/data/sample';
 import { config } from '@/services/config';
 import { loadMyProfile } from '@/services/auth';
 import { listMeets, loadMelas, type CityMeet } from '@/services/meets';
 import { useApp } from '@/store/app';
 
-const MELA_TABS = ['Now', 'Upcoming', 'Every year', 'Stalls'];
+const MELA_TABS = ['Now', 'Upcoming', 'Every year', 'Past', 'Stalls'];
 
 export default function Melas() {
   const { meet } = useLocalSearchParams<{ meet?: string }>();
@@ -28,8 +28,9 @@ export default function Melas() {
   const now = useMemo(() => melas.filter(isOn), [melas]);
   const upcoming = useMemo(() => melas.filter(isUpcoming).sort((a, b) => a.startsOn!.localeCompare(b.startsOn!)), [melas]);
   const yearly = useMemo(() => byNextMonth(melas), [melas]);
+  const past = useMemo(() => pastMelas(melas), [melas]);
   const hero = [...now, ...upcoming].sort((a, b) => b.pahunArtisans - a.pahunArtisans)[0];
-  const list = mTab === 0 ? now : mTab === 1 ? upcoming : mTab === 2 ? yearly : null;
+  const list = [now, upcoming, yearly, past][mTab] ?? null;
 
   return (
     <Screen>
@@ -45,7 +46,7 @@ export default function Melas() {
             {hero && <Hero src={melaImg(hero)} h="hero" title={hero.name} sub={`${melaDates(hero)}${hero.pahunArtisans ? ` · ${hero.pahunArtisans} artisans` : ''}`} onPress={() => openStallMap(hero.name)} />}
             <UnderlineTabs items={MELA_TABS} value={mTab} onChange={setMTab} />
             {list ? (
-              list.length ? list.map((m) => <MelaCard key={m.id} m={m} />) : <Card tone="panel"><T v="callout" tone="mute">{mTab === 0 ? 'No mela on right now.' : 'Dates for the next melas come soon.'}</T></Card>
+              list.length ? list.map((m) => <MelaCard key={m.id} m={m} />) : <Card tone="panel"><T v="callout" tone="mute">{mTab === 0 ? 'No mela on right now.' : mTab === 3 ? 'Melas and events show here once they are over.' : 'Dates for the next melas come soon.'}</T></Card>
             ) : !config.demoMode ? (
               <Card tone="panel"><T v="callout" tone="mute">Artisans' fair stalls show here once they add them.</T></Card>
             ) : (

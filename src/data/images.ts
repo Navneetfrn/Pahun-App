@@ -34,6 +34,8 @@ export const IMG = {
   mela_lucknow: require('../../assets/images/melas/lucknow.jpg'),
   mela_hampi: require('../../assets/images/melas/hampi.jpg'),
   mela_kullu: require('../../assets/images/melas/kullu.jpg'),
+  mela_mithila: require('../../assets/images/melas/mithila.jpg'),
+  mela_cottage: require('../../assets/images/melas/cottage.jpg'),
   priya: require('../../assets/images/priya.jpg'),
   radha: require('../../assets/images/radha.jpg'),
   rameshwar_av: require('../../assets/images/rameshwar_av.jpg'),

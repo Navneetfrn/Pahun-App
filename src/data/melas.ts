@@ -2,7 +2,8 @@
  * Craft fairs (melas) across India. Most come back every year, so a mela stays on the list after
  * it ends; Pahun staff type in next year's dates in the admin panel (Melas page) and the app
  * reads them from the `melas` table. This bundled copy is the same starting list, used offline
- * and in the demo.
+ * and in the demo. One-off events (exhibitions, craft weeks) have recurs 'once': they show under
+ * Now or Upcoming by their dates and move to Past by themselves the day after they end.
  */
 import { config } from '@/services/config';
 import type { ImgKey } from './images';
@@ -31,6 +32,8 @@ export type Mela = {
 const m = (id: string, name: string, place: string, state: string, usualMonth: number, startsOn: string | null, endsOn: string | null, image: ImgKey, pahunArtisans: number, about: string, confirmed = false): Mela =>
   ({ id, name, place, state, recurs: 'yearly', usualMonth, startsOn, endsOn, confirmed, about, link: '', image, pahunArtisans: config.demoMode ? pahunArtisans : 0 });
 // Artisan counts above are the demo's; a real build shows none until the server has real ones.
+const once = (id: string, name: string, place: string, state: string, startsOn: string, endsOn: string, image: ImgKey, about: string, link = ''): Mela =>
+  ({ id, name, place, state, recurs: 'once', usualMonth: null, startsOn, endsOn, confirmed: true, about, link, image, pahunArtisans: 0 });
 
 export const MELAS_BUNDLED: Mela[] = [
   m('surajkund', 'Surajkund International Crafts Mela', 'Faridabad', 'Haryana', 2, '2027-02-01', '2027-02-15', 'mela_surajkund', 38, 'India’s biggest crafts fair, with a partner state and country each year.'),
@@ -46,6 +49,10 @@ export const MELAS_BUNDLED: Mela[] = [
   m('lucknow', 'Lucknow Mahotsav', 'Lucknow', 'Uttar Pradesh', 11, null, null, 'mela_lucknow', 0, 'Chikankari, zardozi and Awadhi food.'),
   m('hampi', 'Hampi Utsav', 'Hampi', 'Karnataka', 1, null, null, 'mela_hampi', 0, 'Karnataka’s festival among the ruins, with crafts stalls.'),
   m('dastkar', 'Dastkar Nature Bazaar', 'Delhi', 'Delhi', 10, null, null, 'mela_dastkar', 0, 'Crafts groups from every state, at the Kisan Haat in Andheria Modh.'),
+  once('mithila-doyennes', 'Doyennes of Mithila Painting', 'National Museum, Delhi', 'Delhi', '2026-12-04', '2027-03-21', 'mela_mithila',
+    'From mud walls to paper, 1970s: the women who took Mithila painting onto paper. India Biennale ’26, Ajanta Gallery, 1st floor, Janpath. 10 am to 9 pm.'),
+  once('cottage-handicraft-week', 'Cottage Celebrating Handicraft Week', 'Cottage Emporium, Delhi', 'Delhi', '2026-12-08', '2026-12-14', 'mela_cottage',
+    'A week celebrating handicrafts at the Cottage on Janpath: inlay, brass, carved wood and textiles from across India.'),
   m('kullu', 'Kullu Dussehra', 'Kullu', 'Himachal Pradesh', 10, null, null, 'mela_kullu', 0, 'A week-long fair with Kullu shawls and woollens.'),
 ];
 
@@ -55,6 +62,7 @@ const PHOTO_BY_WORD: [RegExp, ImgKey][] = [
   [/kala ghoda/i, 'mela_kalaghoda'], [/taj/i, 'mela_taj'], [/hornbill/i, 'mela_hornbill'], [/rann/i, 'mela_rann'],
   [/pushkar/i, 'mela_pushkar'], [/trade fair|iitf/i, 'mela_iitf'], [/bali jatra/i, 'mela_balijatra'], [/lucknow/i, 'mela_lucknow'],
   [/hampi/i, 'mela_hampi'], [/dastkar|nature bazaar/i, 'mela_dastkar'], [/kullu/i, 'mela_kullu'],
+  [/mithila/i, 'mela_mithila'], [/handicraft week|cottage/i, 'mela_cottage'],
 ];
 /** The picture for a mela by its name (rows from the server carry only a generic image key). */
 export const melaPhotoKey = (name: string): ImgKey | undefined => PHOTO_BY_WORD.find(([re]) => re.test(name))?.[1];
@@ -75,19 +83,28 @@ export const MELA_PHOTO_CREDITS: Record<string, string> = {
   lucknow: 'Photo: museado, CC0, Wikimedia Commons',
   hampi: 'Photo: Daderot, CC0, Wikimedia Commons',
   kullu: 'Photo: RubyGoes, CC BY 2.0, Wikimedia Commons',
+  'mithila-doyennes': 'Photo: Pahun team, National Museum',
+  'cottage-handicraft-week': 'Photo: Pahun team, Central Cottage Industries Emporium',
 };
 
 // The phone's own date, not UTC (in India, UTC is still "yesterday" until 5:30 am).
 const today = () => localISODate();
 
-/** "1–15 Feb 2027", "28 Jan – 3 Feb 2027" or "Usually in Feb". */
+/** "1–15 Feb 2027", "28 Jan – 3 Feb 2027" or "Usually in Feb". A one-off event keeps its own dates after it ends. */
 export function melaDates(x: Mela) {
+  if (x.recurs === 'once' && x.startsOn) return fmtDateRange(x.startsOn, x.endsOn ?? x.startsOn);
   if (!x.startsOn || (x.endsOn ?? x.startsOn) < today()) return x.usualMonth ? `Usually in ${MONTHS[x.usualMonth - 1]}` : 'Dates soon';
   return fmtDateRange(x.startsOn, x.endsOn ?? x.startsOn);
 }
 
 export const isOn = (x: Mela) => !!x.startsOn && x.startsOn <= today() && (x.endsOn ?? x.startsOn) >= today();
 export const isUpcoming = (x: Mela) => !!x.startsOn && x.startsOn > today();
+/** Its dates are over (the day after it ends). */
+export const isPast = (x: Mela) => !!x.startsOn && (x.endsOn ?? x.startsOn) < today();
+
+/** Past events, the one that ended last first. */
+export const pastMelas = (list: Mela[]) =>
+  list.filter(isPast).sort((a, b) => (b.endsOn ?? b.startsOn!).localeCompare(a.endsOn ?? a.startsOn!));
 
 /** Every-year list, starting from this month: what's coming round next comes first. */
 export function byNextMonth(list: Mela[]) {

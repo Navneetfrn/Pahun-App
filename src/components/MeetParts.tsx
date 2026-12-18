@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { IMG, type ImgKey } from '@/data/images';
-import { isOn, melaDates, melaPhotoKey, type Mela } from '@/data/melas';
+import { isOn, isPast, melaDates, melaPhotoKey, type Mela } from '@/data/melas';
 import { craftById } from '@/data/crafts';
 import { ARTISANS } from '@/data/sample';
 import { inr } from '@/lib/money';
@@ -29,20 +29,23 @@ export function MelaCard({ m }: { m: Mela }) {
   const reminders = useApp((s) => s.reminders);
   const flip = useApp((s) => s.flip);
   const known = !!m.startsOn && melaDates(m).indexOf('Usually') !== 0;
+  // A one-off event that is over has nothing to remind about or RSVP to: it just stays in Past.
+  const over = m.recurs === 'once' && isPast(m);
   return (
     <Card row>
       {/* The card opens the stall map; the bell beside it is its own button, not inside it. */}
-      <Pressable accessibilityRole="button" onPress={() => openStallMap(m.name)} style={st.melaMain}>
+      <Pressable accessibilityRole="button" disabled={over} onPress={() => openStallMap(m.name)} style={st.melaMain}>
         <Thumb src={melaImg(m)} />
         <Col gap="xxs" style={st.grow}>
           <T v="headline" numberOfLines={2}>
             {m.name}
           </T>
-          <T v="subhead" tone="mute" numberOfLines={1}>
+          <T v="subhead" tone="mute" numberOfLines={2}>
             {m.place} · {melaDates(m)}
           </T>
           <Row gap="xs" wrap>
             {isOn(m) && <Pill text="On now" kind="solid" />}
+            {over && <Pill text="Ended" kind="tint" />}
             {known && !m.confirmed && !isOn(m) && <Pill text="Expected" kind="tint" />}
             {m.pahunArtisans > 0 && (
               <T v="footnote" tone="red">
@@ -52,13 +55,15 @@ export function MelaCard({ m }: { m: Mela }) {
           </Row>
         </Col>
       </Pressable>
-      <IconButton
-        name="bell"
-        label={known ? 'Remind me' : 'Tell me the dates'}
-        selected={!!reminders[m.id]}
-        color={reminders[m.id] ? colors.red : colors.ink}
-        onPress={() => toast(flip('reminders', m.id) ? (known ? 'Reminder set' : 'We’ll tell you when dates are out') : 'Reminder removed')}
-      />
+      {!over && (
+        <IconButton
+          name="bell"
+          label={known ? 'Remind me' : 'Tell me the dates'}
+          selected={!!reminders[m.id]}
+          color={reminders[m.id] ? colors.red : colors.ink}
+          onPress={() => toast(flip('reminders', m.id) ? (known ? 'Reminder set' : 'We’ll tell you when dates are out') : 'Reminder removed')}
+        />
+      )}
     </Card>
   );
 }
